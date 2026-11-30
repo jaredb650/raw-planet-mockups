@@ -295,7 +295,7 @@ export function defaultHomeContent(): HomeContent {
     heroMainPhoto: {
       src: SITE_MEDIA.heroMain.src,
       alt: SITE_MEDIA.heroMain.alt,
-      objectPosition: "38% 50%",
+      objectPosition: "50% 24%",
     },
     heroSnapPhoto: {
       src: SITE_MEDIA.heroSnap.src,

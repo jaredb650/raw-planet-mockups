@@ -539,16 +539,9 @@ export function HomeContentEditor({ initial, action }: { initial: HomeContent; a
 
             <SinglePhotoPicker
               label="Hero main photo"
-              hint="Large studio photo on the right side of the hero."
+              hint="Full-width photo behind the hero headline."
               value={s.heroMainPhoto}
               onChange={(p) => p && set("heroMainPhoto", p)}
-            />
-            <SinglePhotoPicker
-              label="Hero overlapping inset photo"
-              hint="Smaller inset photo tucked in the corner of the hero."
-              value={s.heroSnapPhoto}
-              onChange={(p) => p && set("heroSnapPhoto", p)}
-              compact
             />
           </div>
         </div>

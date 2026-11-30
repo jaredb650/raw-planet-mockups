@@ -10,7 +10,7 @@ import { meditationReel } from "@/components/site/media";
 import { MoodProvider } from "@/components/site/MoodContext";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
-import { pullQuote } from "@/components/site/format";
+import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
 import { businessJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
 import { Stars } from "@/components/site/Stars";
@@ -57,7 +57,18 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {/* Hero */}
       <section data-band="purple" className={styles.hero} aria-labelledby="hero-title">
-        <div className={`wrap ${styles.heroGrid}`}>
+        <div className={styles.heroBgWrap}>
+          <SiteImage
+            src={home.heroMainPhoto.src}
+            alt={home.heroMainPhoto.alt}
+            preload
+            sizes="100vw"
+            className={styles.heroBg}
+            style={home.heroMainPhoto.objectPosition ? { objectPosition: home.heroMainPhoto.objectPosition } : undefined}
+          />
+          <div className={styles.heroScrim} aria-hidden="true" />
+        </div>
+        <div className={`wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.heroTitle}>
               <span>{home.heroTitle}</span>{" "}
@@ -67,7 +78,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <a href="#experiences" className="btn btn--accent">
                 {home.heroPrimaryCta}
               </a>
-              <a href="#book" className="btn btn--ghost">
+              <a href="#book" className={`btn btn--ghost ${styles.heroGhost}`}>
                 {home.heroSecondaryCta}
               </a>
             </div>
@@ -95,30 +106,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 </dd>
               </div>
             </dl>
-          </div>
-          <div className={styles.heroArt}>
-            <div className={styles.heroMain}>
-              <SiteImage
-                src={home.heroMainPhoto.src}
-                alt={home.heroMainPhoto.alt}
-                preload
-                sizes="(max-width: 980px) 92vw, 540px"
-                className={styles.cover}
-                style={{ objectPosition: home.heroMainPhoto.objectPosition || "38% 50%" }}
-              />
-            </div>
-            <span className={styles.orb} aria-hidden="true" />
-            <div className={styles.snap}>
-              <div className={styles.snapImg}>
-                <SiteImage
-                  src={home.heroSnapPhoto.src}
-                  alt={home.heroSnapPhoto.alt}
-                  sizes="(max-width: 600px) 46vw, 230px"
-                  className={styles.cover}
-                  style={home.heroSnapPhoto.objectPosition ? { objectPosition: home.heroSnapPhoto.objectPosition } : undefined}
-                />
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -211,6 +198,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                     <Link href={`/reviews#review-${lead.id}`} className={`link ${styles.fullReview}`}>
                       Read the full review
                     </Link>
+                  </>
+                ) : null}
+                {lead.sourceUrl ? (
+                  <>
+                    {" "}
+                    <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className={`link ${styles.fullReview}`}>
+                      {reviewSourceLinkLabel(lead.source)}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
                   </>
                 ) : null}
               </figcaption>
