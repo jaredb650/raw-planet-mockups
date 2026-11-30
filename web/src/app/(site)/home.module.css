@@ -57,8 +57,7 @@
 
 /* Experiences */
 .exps { padding: 112px 0 16px; background: var(--mist); }
-.expsHead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 48px; margin-bottom: 88px; }
-.expsHead :global(.lede) { margin: 0; max-width: 34ch; }
+.expsHead { margin-bottom: 88px; }
 
 /* Host */
 .host { padding: 128px 0; }
@@ -149,7 +148,7 @@
   .heroTitle { font-size: min(11vw, 5.7rem); }
   .heroArt { max-width: 560px; width: 100%; margin: 24px auto 40px; }
   .snap { left: -12px; }
-  .expsHead { grid-template-columns: 1fr; margin-bottom: 64px; }
+  .expsHead { margin-bottom: 64px; }
   .hostGrid { gap: 64px; }
   .reelCol { max-width: 340px; }
 }

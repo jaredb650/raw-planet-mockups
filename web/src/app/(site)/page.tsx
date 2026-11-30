@@ -122,7 +122,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <h2 id="exps-title">
               Our <span className="tt">experiences</span>
             </h2>
-            <p className="lede">All sessions are public and open to individual and group bookings. Each one is 2 hours long.</p>
           </div>
           <ExperienceRows experiences={experiences} pickable />
         </div>
