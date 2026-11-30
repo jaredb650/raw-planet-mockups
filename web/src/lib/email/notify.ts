@@ -43,6 +43,7 @@ import { buildIcs, googleCalendarUrl, type IcsEvent } from "@/lib/ics";
 import { addDaysKey, fmt, fromLocal, isValidDateKey, localDateKey } from "@/lib/time";
 import { getStringSetting } from "@/lib/automation/settings";
 import { getDeliverableExperienceIds } from "@/lib/experience-meta-db";
+import { getBusinessContent } from "@/lib/site-content-db";
 import { renderEmail } from "@/emails/render";
 import { buildBookingView, bookingIcsFields, manageUrlFor, mapUrlFor, realAddress } from "@/emails/view";
 import { experienceName, fmtClock, fmtDay, fmtDayShort, fmtDayYear, fmtDur, fmtGuests, fmtRange, langOf, money, type Lang } from "@/emails/i18n";
@@ -123,7 +124,8 @@ async function deliver(opts: {
       .limit(1);
     if (dupe) return "skipped";
   }
-  const r = await renderEmail(opts.out);
+  const business = await getBusinessContent();
+  const r = await renderEmail(opts.out, business);
   const res = await sendEmail({
     to,
     subject: r.subject,
@@ -131,7 +133,7 @@ async function deliver(opts: {
     text: r.text,
     template: opts.template,
     bookingId: opts.bookingId ?? null,
-    replyTo: opts.replyTo,
+    replyTo: opts.replyTo ?? business.contactEmail,
     attachments: opts.ics
       ? [{ filename: opts.ics.filename, content: opts.ics.content, contentType: `text/calendar; charset=utf-8; method=${opts.ics.method ?? "PUBLISH"}` }]
       : undefined,
@@ -648,7 +650,7 @@ export async function tryEventRsvp(rsvpId: string): Promise<SendStatus> {
     const [row] = await db.select({ r: eventRsvps, ev: events }).from(eventRsvps).innerJoin(events, eq(eventRsvps.eventId, events.id)).where(eq(eventRsvps.id, rsvpId)).limit(1);
     if (!row || row.r.status === "pending_payment") return "skipped";
     const { r, ev } = row;
-    const lang = await customerLang(r.email, r.language);
+    const [lang, business] = await Promise.all([customerLang(r.email, r.language), getBusinessContent()]);
     const cancelled = r.status === "cancelled" || ev.status === "cancelled";
     const method = cancelled ? "CANCEL" : "PUBLISH";
     const address = realAddress(ev.address);
@@ -669,7 +671,7 @@ export async function tryEventRsvp(rsvpId: string): Promise<SendStatus> {
           dtstamp: ev.updatedAt,
         },
       ],
-      { name: BUSINESS.name, method, timeZone: BUSINESS.timeZone },
+      { name: business.name, method, timeZone: BUSINESS.timeZone },
     );
     return deliver({
       template: cancelled ? "event_rsvp_cancelled" : "event_rsvp",
@@ -687,7 +689,7 @@ export async function tryEventRsvp(rsvpId: string): Promise<SendStatus> {
         guests: r.guests,
         guestsLabel: fmtGuests(r.guests, lang),
         eventUrl,
-        meetupUrl: ev.meetupUrl || BUSINESS.meetupGroupUrl || null,
+        meetupUrl: ev.meetupUrl || business.meetupGroupUrl || null,
         googleCalendarUrl: googleCalendarUrl({ start: ev.startAt, end: ev.endAt, summary: ev.title, description: eventUrl, location: location || undefined }),
         cancelled,
       }),

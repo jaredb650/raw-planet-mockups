@@ -1,10 +1,10 @@
 import { Body, Column, Container, Head, Html, Img, Link, Preview, Row, Section, Text } from "@react-email/components";
 import type { ReactNode } from "react";
-import { BUSINESS, siteUrl } from "@/lib/config";
+import { siteUrl } from "@/lib/config";
+import { instagramHandleFromUrl } from "@/lib/site-content";
+import { useEmailBusiness } from "../context";
 import type { Lang } from "../i18n";
 import { accentFor, C, FONT_BODY, FONT_DISPLAY } from "../theme";
-
-const instagramHandle = "@" + BUSINESS.instagram.replace(/\/$/, "").split("/").pop();
 
 export type LayoutProps = {
   lang: Lang;
@@ -37,6 +37,8 @@ const footerCopy = {
 export function Layout({ lang, theme, preview, manageUrl, audience = "guest", children }: LayoutProps) {
   const accent = accentFor(theme);
   const f = footerCopy[lang];
+  const biz = useEmailBusiness();
+  const igHandle = instagramHandleFromUrl(biz.instagram);
   const logoSrc = siteUrl("/brand/logo-purple.png");
   return (
     <Html lang={lang} dir="ltr">
@@ -80,7 +82,7 @@ export function Layout({ lang, theme, preview, manageUrl, audience = "guest", ch
             <Link href={siteUrl(audience === "host" ? "/admin" : "/")} style={{ textDecoration: "none", display: "block" }}>
               <Row>
                 <Column style={{ width: "48px", verticalAlign: "middle" }}>
-                  <Img src={logoSrc} alt="Raw Planet" width={38} height={43} style={{ display: "block" }} />
+                  <Img src={logoSrc} alt={biz.shortName} width={38} height={43} style={{ display: "block" }} />
                 </Column>
                 <Column style={{ verticalAlign: "middle", paddingLeft: "6px" }}>
                   <Text
@@ -96,7 +98,7 @@ export function Layout({ lang, theme, preview, manageUrl, audience = "guest", ch
                       textTransform: "uppercase",
                     }}
                   >
-                    Raw Planet
+                    {biz.shortName}
                   </Text>
                   <Text
                     style={{
@@ -110,7 +112,7 @@ export function Layout({ lang, theme, preview, manageUrl, audience = "guest", ch
                       textTransform: "uppercase",
                     }}
                   >
-                    {audience === "host" ? "Host desk" : "Experiences · New York City"}
+                    {audience === "host" ? "Host desk" : `Experiences · ${biz.city}`}
                   </Text>
                 </Column>
               </Row>
@@ -134,18 +136,22 @@ export function Layout({ lang, theme, preview, manageUrl, audience = "guest", ch
                 ) : null}
                 <Text style={footText}>{f.reply}</Text>
                 <Text style={footText}>
-                  <Link href={`mailto:${BUSINESS.contactEmail}`} style={footLink}>
-                    {BUSINESS.contactEmail}
+                  <Link href={`mailto:${biz.contactEmail}`} style={footLink}>
+                    {biz.contactEmail}
                   </Link>
-                  {"  ·  "}
-                  <Link href={BUSINESS.instagram} style={footLink}>
-                    Instagram {instagramHandle}
-                  </Link>
+                  {biz.instagram ? (
+                    <>
+                      {"  ·  "}
+                      <Link href={biz.instagram} style={footLink}>
+                        {igHandle ? `Instagram ${igHandle}` : "Instagram"}
+                      </Link>
+                    </>
+                  ) : null}
                 </Text>
                 <Text style={{ ...footText, color: C.inkFaint, fontSize: "12px", margin: "12px 0 0" }}>
-                  {BUSINESS.name} · {f.tagline} {f.langs}.
+                  {biz.name} · {f.tagline} {f.langs}.
                   <br />
-                  {BUSINESS.legalName} · {BUSINESS.city}
+                  {biz.legalName} · {biz.city}
                 </Text>
               </>
             ) : (

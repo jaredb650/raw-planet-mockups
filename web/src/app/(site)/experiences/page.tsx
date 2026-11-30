@@ -8,6 +8,7 @@ import { breadcrumbJsonLd } from "@/components/site/schema";
 import { siteUrl } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
+import { getPagesContent } from "@/lib/site-content-db";
 import styles from "./experiences.module.css";
 
 export const metadata: Metadata = {
@@ -24,7 +25,8 @@ const TAKE_HOME: Record<string, string> = {
 };
 
 export default async function ExperiencesPage() {
-  const experiences = await getActiveExperiences();
+  const [experiences, pages] = await Promise.all([getActiveExperiences(), getPagesContent()]);
+  const copy = pages.experiences;
   return (
     <>
       <JsonLd
@@ -42,9 +44,9 @@ export default async function ExperiencesPage() {
       />
       <PageHeader
         crumbs={[{ name: "Experiences" }]}
-        eyebrow="New York City"
-        title="Experiences"
-        lede="Produce a track, learn to DJ or join a guided sound meditation. Every experience is 2 hours, open to individual and group bookings, and needs no experience."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        lede={copy.lede}
       />
 
       <section className={styles.compareWrap} aria-labelledby="compare-title">
@@ -142,11 +144,11 @@ export default async function ExperiencesPage() {
 
       <section className={styles.cta} aria-labelledby="cta-title">
         <div className={`wrap ${styles.ctaGrid}`}>
-          <h2 id="cta-title">Not sure which one?</h2>
-          <p>Tell us who&rsquo;s coming and what you&rsquo;re celebrating. Alex will suggest the session that fits, in English or Spanish.</p>
+          <h2 id="cta-title">{copy.ctaTitle}</h2>
+          <p>{copy.ctaBody}</p>
           <div className={styles.ctaBtns}>
             <Link href="/contact" className="btn btn--light">
-              Ask Alex
+              {copy.ctaButton}
             </Link>
             <Link href="/groups" className="btn btn--ghost">
               Groups &amp; inquiries

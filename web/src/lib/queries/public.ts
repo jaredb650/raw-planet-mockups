@@ -6,10 +6,11 @@ import "server-only";
 import { and, asc, avg, count, desc, eq, gte, ne, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { addons, eventRsvps, events, experiences, pricingRules, reviews, type Experience } from "@/lib/db/schema";
-import { BUSINESS } from "@/lib/config";
 import { defaultMetaForSlug, type ExperienceMeta } from "@/lib/experience-meta";
 import { getAllExperienceMeta } from "@/lib/experience-meta-db";
 import { isSafeHttpUrl } from "@/app/api/_lib/http";
+import { getAllReviewSourceUrls } from "@/lib/review-source-urls";
+import { getBusinessContent } from "@/lib/site-content-db";
 import { todayKey } from "@/lib/time";
 
 export type PublicExperience = Pick<
@@ -74,15 +75,18 @@ export type PublicReview = {
 
 export async function getPublishedReviews(opts: { experienceId?: string; limit?: number } = {}): Promise<PublicReview[]> {
   const db = await getDb();
-  const rows = await db
-    .select({ r: reviews, slug: experiences.slug, airbnbUrl: experiences.airbnbUrl })
-    .from(reviews)
-    .leftJoin(experiences, eq(reviews.experienceId, experiences.id))
-    .where(and(eq(reviews.status, "published"), opts.experienceId ? eq(reviews.experienceId, opts.experienceId) : undefined))
-    .orderBy(desc(reviews.featured), sql`coalesce(${reviews.reviewDate}, ${reviews.createdAt}) desc`)
-    .limit(opts.limit ?? 200);
+  const [rows, sourceUrls] = await Promise.all([
+    db
+      .select({ r: reviews, slug: experiences.slug, airbnbUrl: experiences.airbnbUrl })
+      .from(reviews)
+      .leftJoin(experiences, eq(reviews.experienceId, experiences.id))
+      .where(and(eq(reviews.status, "published"), opts.experienceId ? eq(reviews.experienceId, opts.experienceId) : undefined))
+      .orderBy(desc(reviews.featured), sql`coalesce(${reviews.reviewDate}, ${reviews.createdAt}) desc`)
+      .limit(opts.limit ?? 200),
+    getAllReviewSourceUrls(),
+  ]);
   return rows.map(({ r, slug, airbnbUrl }) => {
-    const rawSourceUrl = r.sourceUrl ?? (r.source === "airbnb" ? airbnbUrl : null);
+    const rawSourceUrl = sourceUrls.get(r.id) ?? (r.source === "airbnb" ? airbnbUrl : null);
     return {
       id: r.id, name: r.name, location: r.location, rating: r.rating, body: r.body, source: r.source,
       experienceSlug: slug, featured: r.featured, hostReply: r.hostReply, videoUrl: r.videoUrl,
@@ -99,15 +103,19 @@ export async function getPublishedReviews(opts: { experienceId?: string; limit?:
  */
 export async function getRatingSummary(): Promise<{ score: number; count: number }> {
   const db = await getDb();
-  const [nonAirbnb] = await db
-    .select({ n: count(), avg: avg(reviews.rating) })
-    .from(reviews)
-    .where(and(eq(reviews.status, "published"), ne(reviews.source, "airbnb")));
+  const [[nonAirbnb], biz] = await Promise.all([
+    db
+      .select({ n: count(), avg: avg(reviews.rating) })
+      .from(reviews)
+      .where(and(eq(reviews.status, "published"), ne(reviews.source, "airbnb"))),
+    getBusinessContent(),
+  ]);
   const n = Number(nonAirbnb?.n ?? 0);
   const a = Number(nonAirbnb?.avg ?? 0);
-  const base = BUSINESS.airbnbRating;
-  const total = base.count + n;
-  const score = n ? (base.score * base.count + a * n) / total : base.score;
+  const baseCount = biz.airbnbCount;
+  const baseScore = biz.airbnbScore;
+  const total = baseCount + n;
+  const score = total > 0 ? (baseScore * baseCount + a * n) / total : baseScore;
   return { score: Math.round(score * 100) / 100, count: total };
 }
 

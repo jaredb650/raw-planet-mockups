@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { FAQ_CATEGORIES } from "@/content/site";
 import { getActiveExperiences } from "@/lib/queries/public";
+import { getFaqContent } from "@/lib/site-content-db";
 import styles from "./faq.module.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqPage() {
-  const faq = resolveFaq(await getActiveExperiences());
+  const [experiences, faqContent] = await Promise.all([getActiveExperiences(), getFaqContent()]);
+  const faq = resolveFaq(experiences, faqContent.entries);
   const groups = FAQ_CATEGORIES.map((c) => ({ ...c, items: faq.filter((f) => f.category === c.id) })).filter((g) => g.items.length);
 
   return (
@@ -37,7 +39,7 @@ export default async function FaqPage() {
           ]),
         ]}
       />
-      <PageHeader crumbs={[{ name: "FAQ" }]} title="Questions & answers" lede="Everything people usually ask before they come. Can't find yours? Ask us and Alex will answer personally.">
+      <PageHeader crumbs={[{ name: "FAQ" }]} title={faqContent.title} lede={faqContent.lede}>
         <div className={styles.search}>
           <FaqSearch scopeId="faq-all" />
         </div>
@@ -70,8 +72,8 @@ export default async function FaqPage() {
 
       <section className={styles.ask} aria-labelledby="ask-title">
         <div className={`wrap ${styles.askGrid}`}>
-          <h2 id="ask-title">Still wondering?</h2>
-          <p>Write to Alex and you&rsquo;ll hear back from a real person, usually within a day. ¿Prefieres español? Escríbenos en español.</p>
+          <h2 id="ask-title">{faqContent.askTitle}</h2>
+          <p>{faqContent.askBody}</p>
           <div className={styles.askBtns}>
             <Link href="/contact" className="btn btn--light">
               Ask a question

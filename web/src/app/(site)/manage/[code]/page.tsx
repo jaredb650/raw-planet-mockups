@@ -8,6 +8,7 @@ import { MAX_CUSTOMER_RESCHEDULES, getBookingForCustomer } from "@/lib/booking/s
 import { refundForCancellation } from "@/lib/booking/pricing";
 import { BUSINESS } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
+import { getBusinessContent } from "@/lib/site-content-db";
 import { fmt, fmtDateLong, fmtTime } from "@/lib/time";
 import { bookingCalendarEvent } from "@/components/booking/server/calendar-event";
 import { BookingDetails } from "@/components/booking/server/BookingDetails";
@@ -50,13 +51,14 @@ export default async function ManageBookingPage({ params, searchParams }: Props)
   }
 
   const db = await getDb();
-  const [[e], events] = await Promise.all([
+  const [[e], events, business] = await Promise.all([
     db.select().from(experiences).where(eq(experiences.id, b.experienceId)).limit(1),
     db
       .select({ id: bookingEvents.id, type: bookingEvents.type, message: bookingEvents.message, at: bookingEvents.createdAt })
       .from(bookingEvents)
       .where(and(eq(bookingEvents.bookingId, b.id), eq(bookingEvents.public, true)))
       .orderBy(asc(bookingEvents.createdAt)),
+    getBusinessContent(),
   ]);
 
   const now = new Date();
@@ -174,8 +176,8 @@ export default async function ManageBookingPage({ params, searchParams }: Props)
                 {!canChange ? (
                   <p className="muted" style={{ margin: 0 }}>
                     Online changes close {noticeLabel(e.cancellationHours)} before your session. Need to change something? Email{" "}
-                    <a className="link" href={`mailto:${BUSINESS.contactEmail}?subject=${encodeURIComponent(`Booking ${b.code}`)}`}>
-                      {BUSINESS.contactEmail}
+                    <a className="link" href={`mailto:${business.contactEmail}?subject=${encodeURIComponent(`Booking ${b.code}`)}`}>
+                      {business.contactEmail}
                     </a>{" "}
                     and we&rsquo;ll do what we can.
                   </p>
@@ -253,8 +255,8 @@ export default async function ManageBookingPage({ params, searchParams }: Props)
             <BookingDetails booking={b} experience={e} />
             <p className="small muted" style={{ marginTop: 16 }}>
               Questions? Reply to your confirmation email or write to{" "}
-              <a className="link" href={`mailto:${BUSINESS.contactEmail}`}>
-                {BUSINESS.contactEmail}
+              <a className="link" href={`mailto:${business.contactEmail}`}>
+                {business.contactEmail}
               </a>
               .
             </p>

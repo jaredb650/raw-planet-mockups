@@ -4,8 +4,9 @@ import { InquiryForm } from "@/components/site/InquiryForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
-import { BUSINESS } from "@/lib/config";
 import { getActiveExperiences } from "@/lib/queries/public";
+import { socialLinksFromBusiness } from "@/lib/site-content";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,14 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const experiences = await getActiveExperiences();
+  const [experiences, pages, business] = await Promise.all([
+    getActiveExperiences(),
+    getPagesContent(),
+    getBusinessContent(),
+  ]);
+  const copy = pages.contact;
+  const socialLinks = socialLinksFromBusiness(business, { includeMeetup: true, includeWebsite: true });
+
   return (
     <>
       <JsonLd
@@ -25,11 +33,7 @@ export default async function ContactPage() {
           { name: "Contact", path: "/contact" },
         ])}
       />
-      <PageHeader
-        crumbs={[{ name: "Contact" }]}
-        title="Contact"
-        lede="A question before you book, a special request or an idea for a collab. Alex reads every message and replies personally, in English or Spanish."
-      />
+      <PageHeader crumbs={[{ name: "Contact" }]} title={copy.title} lede={copy.lede} />
       <section className={styles.section} aria-label="Contact options">
         <div className={`wrap ${styles.grid}`}>
           <div className={styles.formCard}>
@@ -40,49 +44,41 @@ export default async function ContactPage() {
             <div className={styles.tile}>
               <h2 className={styles.h3}>Email</h2>
               <p>
-                <a href={`mailto:${BUSINESS.contactEmail}`} className="link">
-                  {BUSINESS.contactEmail}
+                <a href={`mailto:${business.contactEmail}`} className="link">
+                  {business.contactEmail}
                 </a>
               </p>
             </div>
             <div className={styles.tile}>
               <h2 className={styles.h3}>Already booked?</h2>
-              <p>Reply to your confirmation email, or manage your booking yourself: move it to another time or cancel it.</p>
+              <p>{copy.alreadyBookedBody}</p>
               <Link href="/manage" className="btn btn--ghost btn--sm">
                 Manage a booking
               </Link>
             </div>
             <div className={styles.tile}>
               <h2 className={styles.h3}>Planning for a group?</h2>
-              <p>Book a private session online, or send a custom inquiry for corporate events, parties and larger groups.</p>
+              <p>{copy.groupsBody}</p>
               <Link href="/groups#request" className="btn btn--ghost btn--sm">
                 Custom inquiry
               </Link>
             </div>
-            <div className={styles.tile}>
-              <h2 className={styles.h3}>Follow along</h2>
-              <ul className={styles.social}>
-                <li>
-                  <a href={BUSINESS.instagram} className="link" target="_blank" rel="noopener">
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <a href={BUSINESS.soundcloud} className="link" target="_blank" rel="noopener">
-                    SoundCloud
-                  </a>
-                </li>
-                {BUSINESS.meetupGroupUrl ? (
-                  <li>
-                    <a href={BUSINESS.meetupGroupUrl} className="link" target="_blank" rel="noopener">
-                      Meetup
-                    </a>
-                  </li>
-                ) : null}
-              </ul>
-            </div>
+            {socialLinks.length ? (
+              <div className={styles.tile}>
+                <h2 className={styles.h3}>Follow along</h2>
+                <ul className={styles.social}>
+                  {socialLinks.map((item) => (
+                    <li key={`${item.label}:${item.url}`}>
+                      <a href={item.url} className="link" target="_blank" rel="noopener noreferrer">
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <p className={styles.note}>
-              The studio address is sent with your booking confirmation. We don&rsquo;t take walk-ins.{" "}
+              {copy.studioNote}{" "}
               <Link href="/faq" className="link">
                 Read the FAQ
               </Link>

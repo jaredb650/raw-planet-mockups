@@ -1,8 +1,8 @@
 /** Marketing emails: host-written campaigns and the win-back note (EN + ES). Plain letters, one button. */
 import { Fragment } from "react";
-import { BUSINESS } from "@/lib/config";
 import { Layout } from "../components/Layout";
 import { A, Actions, Btn, Divider, Eyebrow, H1, P } from "../components/ui";
+import { useEmailBusiness } from "../context";
 import { signoff } from "../copy";
 import { firstName, type Lang } from "../i18n";
 import type { EmailOutput } from "../types";
@@ -18,15 +18,16 @@ type Marketing = {
 /** CAN-SPAM: every marketing email says how to stop and where the sender is. */
 function MarketingFooter({ lang, unsubscribeUrl, postalAddress }: Marketing) {
   const es = lang === "es";
+  const biz = useEmailBusiness();
   return (
     <>
       <Divider />
       <P small muted style={{ marginBottom: "6px" }}>
-        {es ? "Recibes este correo porque aceptaste recibir novedades de Raw Planet. " : "You're getting this because you said yes to news from Raw Planet. "}
+        {es ? `Recibes este correo porque aceptaste recibir novedades de ${biz.shortName}. ` : `You're getting this because you said yes to news from ${biz.shortName}. `}
         <A href={unsubscribeUrl}>{es ? "Darme de baja" : "Unsubscribe"}</A>
       </P>
       <P small muted style={{ marginBottom: 0 }}>
-        {BUSINESS.legalName}, {postalAddress ?? (es ? "(falta la dirección postal)" : "(mailing address not set yet)")}
+        {biz.legalName}, {postalAddress ?? (es ? "(falta la dirección postal)" : "(mailing address not set yet)")}
       </P>
     </>
   );

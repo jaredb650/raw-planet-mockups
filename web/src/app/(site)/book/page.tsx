@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BookingPicker } from "@/components/booking/BookingPicker";
 import { getActiveExperiences } from "@/lib/queries/public";
+import { getPagesContent } from "@/lib/site-content-db";
 import styles from "@/components/booking/pages.module.css";
 
 export const metadata: Metadata = {
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function BookPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams;
-  const experiences = await getActiveExperiences();
+  const [sp, experiences, pages] = await Promise.all([searchParams, getActiveExperiences(), getPagesContent()]);
+  const bk = pages.book;
   const slug = one(sp.experience);
   const initialSlug = experiences.some((e) => e.slug === slug) ? slug : undefined;
   const guests = Number(one(sp.guests));
@@ -26,13 +27,10 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       <div className="wrap">
         <header className={styles.head}>
           <div>
-            <p className="eyebrow">Book a session</p>
-            <h1 className={styles.title}>Find your time</h1>
+            <p className="eyebrow">{bk.eyebrow}</p>
+            <h1 className={styles.title}>{bk.title}</h1>
           </div>
-          <p className="lede">
-            Sessions start every two hours from 10am. Book a shared session or toggle Private to reserve the entire studio
-            exclusively for your group. You&rsquo;ll see the full price before you pay.
-          </p>
+          <p className="lede">{bk.lede}</p>
         </header>
         <BookingPicker
           experiences={experiences}

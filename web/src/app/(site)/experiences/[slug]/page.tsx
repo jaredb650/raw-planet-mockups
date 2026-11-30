@@ -8,45 +8,48 @@ import { resolveFaq } from "@/components/site/faq";
 import { ageLabel, durationLabel, extraHourCents, groupLabel, priceLabel, priceUnit, themeOf } from "@/components/site/format";
 import { Gallery } from "@/components/site/Gallery";
 import { JsonLd } from "@/components/site/JsonLd";
-import { cardPhotoFor, photosFor, SITE_MEDIA, videosForExperience } from "@/components/site/media";
+import { cardPhotoFor, photosFor, videosForExperience } from "@/components/site/media";
 import { getExperienceRating } from "@/components/site/queries";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd, experienceJsonLd } from "@/components/site/schema";
 import { RatingBadge } from "@/components/site/Stars";
 import { StickyBookBar } from "@/components/site/StickyBookBar";
-import { EXPERIENCE_FAQ, HOST } from "@/content/site";
-import { BUSINESS } from "@/lib/config";
+import { Breadcrumbs } from "@/components/site/PageHeader";
+import { SiteImage } from "@/components/site/SiteImage";
+import { EXPERIENCE_FAQ } from "@/content/site";
 import { defaultMetaForSlug, isLocalAsset, isOriginalExperienceSlug } from "@/lib/experience-meta";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
-import { Breadcrumbs } from "@/components/site/PageHeader";
+import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-db";
 import styles from "./experience.module.css";
 
-const DEFAULT_CUSTOM_FAQ = [
-  "Do I need any musical experience?",
-  "What if I'm running late?",
-  "What if my plans change?",
-  "Are sessions in Spanish?",
-];
+const DEFAULT_CUSTOM_FAQ = ["experience-needed", "late", "plans-change", "spanish"];
+
+const SLUG_FAQ_KEY: Record<string, string> = {
+  "music-production": "production",
+  "dj-session": "dj",
+  "sound-meditation": "wellness",
+};
 
 export async function generateMetadata({ params }: PageProps<"/experiences/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const e = (await getActiveExperiences()).find((x) => x.slug === slug);
+  const [experiences, host, business] = await Promise.all([getActiveExperiences(), getHostContent(), getBusinessContent()]);
+  const e = experiences.find((x) => x.slug === slug);
   if (!e) return { title: "Experience not found" };
   const photo = cardPhotoFor(e);
   const ogImages = photo.src.startsWith("data:") ? undefined : [{ url: photo.src, alt: photo.alt }];
   return {
     title: `${e.name} in NYC`,
-    description: `${e.summary} ${priceLabel(e)}. ${durationLabel(e)}. Hosted by ${e.meta?.hostsLabel ?? BUSINESS.host}.`.slice(0, 300),
+    description: `${e.summary} ${priceLabel(e)}. ${durationLabel(e)}. Hosted by ${e.meta?.hostsLabel ?? host.name}.`.slice(0, 300),
     alternates: { canonical: `/experiences/${e.slug}` },
-    openGraph: { url: `/experiences/${e.slug}`, title: `${e.name} · ${BUSINESS.shortName}`, ...(ogImages ? { images: ogImages } : {}) },
+    openGraph: { url: `/experiences/${e.slug}`, title: `${e.name} · ${business.shortName}`, ...(ogImages ? { images: ogImages } : {}) },
   };
 }
 
 export default async function ExperiencePage({ params }: PageProps<"/experiences/[slug]">) {
   const { slug } = await params;
-  const experiences = await getActiveExperiences();
+  const [experiences, host, faqContent] = await Promise.all([getActiveExperiences(), getHostContent(), getFaqContent()]);
   const e = experiences.find((x) => x.slug === slug);
   if (!e) notFound();
 
@@ -65,10 +68,14 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
   const faq = meta.faqs.length
     ? meta.faqs
     : (() => {
-        const wanted = isOriginalExperienceSlug(e.slug) ? (EXPERIENCE_FAQ[theme] ?? []) : DEFAULT_CUSTOM_FAQ;
-        const resolved = resolveFaq(experiences).filter((f) => wanted.includes(f.q));
-        resolved.sort((a, b) => wanted.indexOf(a.q) - wanted.indexOf(b.q));
-        return resolved;
+        const wanted = isOriginalExperienceSlug(e.slug) ? (EXPERIENCE_FAQ[SLUG_FAQ_KEY[e.slug] ?? theme] ?? []) : DEFAULT_CUSTOM_FAQ;
+        const all = resolveFaq(experiences, faqContent.entries);
+        const matched = all.filter((f) => Boolean(f.id && wanted.includes(f.id)));
+        if (matched.length) {
+          matched.sort((a, b) => wanted.indexOf(a.id!) - wanted.indexOf(b.id!));
+          return matched;
+        }
+        return all.filter((f) => f.home).slice(0, 5);
       })();
   const others = experiences.filter((x) => x.slug !== e.slug);
   const isGroupOnly = e.minGuests >= 5;
@@ -76,8 +83,8 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
   const age = ageLabel(e);
   const extraHour = extraHourCents(e);
   const privateCents = meta.privateRateCents;
-  const hosts = meta.hostsLabel || HOST.name;
-  const isSoloHost = hosts === HOST.name;
+  const hosts = meta.hostsLabel || host.name;
+  const isSoloHost = hosts === host.name;
   const nameBySlug = Object.fromEntries(experiences.map((x) => [x.slug, x.shortName]));
 
   const facts: { k: string; v: string; ph?: boolean }[] = [
@@ -263,16 +270,22 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
 
           <section className={`${styles.block} ${styles.host}`} aria-labelledby="host-title">
             <div className={styles.hostImg}>
-              <Image src={SITE_MEDIA.host.src} alt={SITE_MEDIA.host.alt} fill sizes="120px" className={styles.cover} style={{ objectPosition: "28% 40%" }} />
+              <SiteImage
+                src={host.photo.src}
+                alt={host.photo.alt}
+                sizes="120px"
+                className={styles.cover}
+                style={host.photo.objectPosition ? { objectPosition: host.photo.objectPosition } : { objectPosition: "28% 40%" }}
+              />
             </div>
             <div>
-              <p className="eyebrow">{isSoloHost ? "Your host" : "Your hosts"}</p>
+              <p className="eyebrow">{isSoloHost ? host.eyebrow : "Your hosts"}</p>
               <h2 id="host-title" className={styles.h3}>
                 {hosts}
               </h2>
-              <p className="muted">{HOST.paragraphs[0]}</p>
+              {host.paragraphs[0] ? <p className="muted">{host.paragraphs[0]}</p> : null}
               <Link href="/about" className="link">
-                {isSoloHost ? "More about Alex" : "More about Alex and the co-hosts"}
+                {isSoloHost ? host.moreLinkLabel : `More about ${host.name} and the co-hosts`}
               </Link>
             </div>
           </section>
@@ -352,12 +365,12 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
       <section className={styles.reviews} id="reviews" aria-labelledby="reviews-title">
         <div className="wrap">
           <div className={styles.reviewsHead}>
-            <h2 id="reviews-title">{ownReviews.length ? "What guests say" : "Reviews from Alex’s sessions"}</h2>
+            <h2 id="reviews-title">{ownReviews.length ? "What guests say" : `Reviews from ${host.name}’s sessions`}</h2>
             {rating ? <RatingBadge score={rating.score} count={rating.count} /> : null}
           </div>
           {!ownReviews.length ? (
             <p className="muted">
-              {e.shortName} reviews will show up here after the first sessions booked on this site. Here&rsquo;s what guests said about Alex&rsquo;s
+              {e.shortName} reviews will show up here after the first sessions booked on this site. Here&rsquo;s what guests said about {host.name}&rsquo;s
               music production sessions.
             </p>
           ) : null}

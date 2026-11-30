@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { FaqList } from "@/components/site/FaqList";
 import { resolveFaq } from "@/components/site/faq";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { JsonLd } from "@/components/site/JsonLd";
-import { SITE_MEDIA } from "@/components/site/media";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd } from "@/components/site/schema";
+import { SiteImage } from "@/components/site/SiteImage";
 import { PRIVATE_SESSION_CENTS } from "@/content/site";
 import { formatMoney } from "@/lib/money";
 import { themeOf } from "@/components/site/format";
 import { getActiveExperiences, getPublishedReviews } from "@/lib/queries/public";
+import { getFaqContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./groups.module.css";
 
 export const metadata: Metadata = {
@@ -23,29 +23,22 @@ export const metadata: Metadata = {
   openGraph: { url: "/groups" },
 };
 
-const OCCASIONS = [
-  { t: "Birthdays", d: "Make a song for the birthday person, then play it back loud. Music production is open to ages 10 and up.", theme: "production" },
-  { t: "Bachelorettes & nights out", d: "Learn to DJ together and record your own mix, or produce a song as a group.", theme: "dj" },
-  { t: "Team building", d: "Nobody needs to be musical. Teams split into roles, build one track and leave with something they made together.", theme: "production" },
-  { t: "Corporate wellness", d: "A guided sound meditation for your team: crystal bowls, live soundscapes and projected visuals.", theme: "wellness" },
-];
-
-const STEPS = [
-  { t: "Tell us what you have in mind", d: "Share your group size, occasion, rough dates and any custom requests." },
-  { t: "We put together a plan", d: "Alex replies with availability, custom options and pricing — usually within a day." },
-  { t: "Lock it in", d: "Once everything looks good, we reserve the studio for your event." },
-];
-
 const GROUP_WORDS = /group|colleague|team|birthday|friends|party|bachelor/i;
 
 export default async function GroupsPage({ searchParams }: PageProps<"/groups">) {
   const sp = await searchParams;
-  const [experiences, reviews] = await Promise.all([getActiveExperiences(), getPublishedReviews({ limit: 60 })]);
+  const [experiences, reviews, pages, faqContent] = await Promise.all([
+    getActiveExperiences(),
+    getPublishedReviews({ limit: 60 }),
+    getPagesContent(),
+    getFaqContent(),
+  ]);
+  const copy = pages.groups;
   const requested = typeof sp.experience === "string" ? sp.experience : undefined;
   const initialExperience = experiences.some((e) => e.slug === requested) ? requested : undefined;
   const groupReviews = reviews.filter((r) => GROUP_WORDS.test(r.body)).slice(0, 3);
-  const faq = resolveFaq(experiences).filter((f) => f.category === "groups");
-  const img = SITE_MEDIA.groups;
+  const faq = resolveFaq(experiences, faqContent.entries).filter((f) => f.category === "groups");
+  const img = copy.photo;
 
   return (
     <>
@@ -57,13 +50,20 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
       />
       <PageHeader
         crumbs={[{ name: "Groups & custom inquiries" }]}
-        eyebrow="Groups & custom inquiries"
-        title="Custom events & groups"
-        lede="Need a private session for your group? You can book any experience privately right on our calendar. Planning a corporate event, bigger group, or something custom? Reach out below and we'll put it together with you."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        lede={copy.lede}
         aside={
           <div className={styles.art}>
             <div className={styles.img}>
-              <Image src={img.src} alt={img.alt} fill preload sizes="(max-width: 900px) 92vw, 460px" className={styles.cover} />
+              <SiteImage
+                src={img.src}
+                alt={img.alt}
+                preload
+                sizes="(max-width: 900px) 92vw, 460px"
+                className={styles.cover}
+                style={img.objectPosition ? { objectPosition: img.objectPosition } : undefined}
+              />
             </div>
           </div>
         }
@@ -110,44 +110,43 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
               );
             })}
           </ul>
-          <p className={styles.small}>
-            Private bookings reserve the whole time slot exclusively for your group (if your group&rsquo;s standard per-person total is higher than
-            the buyout minimum, standard per-person pricing applies). Need more guests, custom hours, or an off-site event? Use the inquiry form below.
-          </p>
+          <p className={styles.small}>{copy.ratesFootnote}</p>
         </div>
       </section>
 
-      <section className={styles.occasions} aria-labelledby="occ-title">
-        <div className="wrap">
-          <h2 id="occ-title" className={styles.h2}>
-            Made for
-          </h2>
-          <ul className={styles.occGrid}>
-            {OCCASIONS.map((o) => (
-              <li key={o.t} data-theme={o.theme}>
-                <h3>{o.t}</h3>
-                <p>{o.d}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {copy.occasions.length ? (
+        <section className={styles.occasions} aria-labelledby="occ-title">
+          <div className="wrap">
+            <h2 id="occ-title" className={styles.h2}>
+              {copy.occasionsTitle}
+            </h2>
+            <ul className={styles.occGrid}>
+              {copy.occasions.map((o, idx) => (
+                <li key={`${idx}-${o.title}`} data-theme={o.theme}>
+                  <h3>{o.title}</h3>
+                  <p>{o.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.request} id="request" aria-labelledby="req-title">
         <div className={`wrap ${styles.reqGrid}`}>
           <div className={styles.reqIntro}>
             <h2 id="req-title" className={styles.h2}>
-              Custom &amp; corporate inquiries
+              {copy.stepsTitle}
             </h2>
             <ol className={styles.steps}>
-              {STEPS.map((s, i) => (
-                <li key={s.t}>
+              {copy.steps.map((s, i) => (
+                <li key={`${i}-${s.title}`}>
                   <span className={styles.num} aria-hidden="true">
                     {i + 1}
                   </span>
                   <div>
-                    <strong>{s.t}</strong>
-                    <p>{s.d}</p>
+                    <strong>{s.title}</strong>
+                    <p>{s.description}</p>
                   </div>
                 </li>
               ))}

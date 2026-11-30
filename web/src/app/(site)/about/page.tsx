@@ -1,32 +1,63 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { cardPhotoFor, SITE_MEDIA } from "@/components/site/media";
+import { cardPhotoFor } from "@/components/site/media";
 import { JsonLd } from "@/components/site/JsonLd";
 import { priceLabel, reviewSourceLinkLabel, themeOf } from "@/components/site/format";
 import { breadcrumbJsonLd } from "@/components/site/schema";
+import { SiteImage } from "@/components/site/SiteImage";
 import { Stars } from "@/components/site/Stars";
-import { COHOSTS, HOST } from "@/content/site";
-import { BUSINESS, siteUrl } from "@/lib/config";
-import { isLocalAsset } from "@/lib/experience-meta";
+import { siteUrl } from "@/lib/config";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
+import { publicImageForMeta, sameAsUrlsFromBusiness, socialLinksFromBusiness } from "@/lib/site-content";
+import { getBusinessContent, getHostContent } from "@/lib/site-content-db";
 import { Breadcrumbs } from "@/components/site/PageHeader";
 import styles from "./about.module.css";
 
-export const metadata: Metadata = {
-  title: "About Alex",
-  description:
-    "Alex Gentil is a New York DJ, producer and audio engineer from Colombia with more than ten years in the studio. He leads every Raw Planet experience, in English or Spanish.",
-  alternates: { canonical: "/about" },
-  openGraph: { url: "/about", type: "profile" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const host = await getHostContent();
+  return {
+    title: `About ${host.name}`,
+    description: (host.paragraphs[0] || `${host.name} leads Raw Planet experiences in New York City.`).slice(0, 200),
+    alternates: { canonical: "/about" },
+    openGraph: { url: "/about", type: "profile" },
+  };
+}
 
 export default async function AboutPage() {
-  const [experiences, rating, reviews] = await Promise.all([getActiveExperiences(), getRatingSummary(), getPublishedReviews({ limit: 60 })]);
-  const aboutAlex = reviews.filter((r) => /alex|cristian|host/i.test(r.body) && r.body.length < 260).slice(0, 3);
-  const portrait = SITE_MEDIA.host;
-  const second = SITE_MEDIA.hostAlt;
-  const coHosted = experiences.filter((e) => COHOSTS[e.theme]?.count);
+  const [experiences, rating, reviews, host, business] = await Promise.all([
+    getActiveExperiences(),
+    getRatingSummary(),
+    getPublishedReviews({ limit: 60 }),
+    getHostContent(),
+    getBusinessContent(),
+  ]);
+  const firstWord = host.name.split(/\s+/)[0] || "Alex";
+  const hostRe = new RegExp(`${firstWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|cristian|host`, "i");
+  const aboutAlex = reviews.filter((r) => hostRe.test(r.body) && r.body.length < 260).slice(0, 3);
+  const portrait = host.photo;
+  const second = host.secondaryPhoto;
+
+  // Group co-host summary per experience theme for the top bullets
+  const coHostByTheme = new Map<string, typeof host.coHosts>();
+  for (const ch of host.coHosts) {
+    const list = coHostByTheme.get(ch.experienceTheme) ?? [];
+    list.push(ch);
+    coHostByTheme.set(ch.experienceTheme, list);
+  }
+  const expByTheme = new Map(experiences.map((e) => [e.theme, e]));
+  const coHostedExperiences = experiences
+    .map((e) => {
+      const people = coHostByTheme.get(e.theme) ?? [];
+      const extra = host.unlistedCoHosts[e.theme] ?? 0;
+      const total = people.length + extra;
+      return { exp: e, people, total };
+    })
+    .filter((x) => x.total > 0);
+  const hasAnyCoHosts = coHostedExperiences.length > 0 || host.coHosts.length > 0;
+
+  const sameAs = sameAsUrlsFromBusiness(business);
+  const followLinks = socialLinksFromBusiness(business, { includeWebsite: true, includeMeetup: true, soundcloudFirst: true });
+  const jsonLdImage = publicImageForMeta(portrait.src, siteUrl);
 
   return (
     <>
@@ -35,14 +66,14 @@ export default async function AboutPage() {
           {
             "@context": "https://schema.org",
             "@type": "Person",
-            name: "Alexander Gentil",
-            alternateName: ["Alex Gentil", "Cristian"],
-            jobTitle: "DJ, music producer and audio engineer",
-            image: siteUrl(portrait.src),
+            name: host.fullName || host.name,
+            alternateName: [host.name],
+            jobTitle: host.jobTitle,
+            ...(jsonLdImage ? { image: jsonLdImage } : {}),
             url: siteUrl("/about"),
             knowsLanguage: ["en", "es"],
-            sameAs: [BUSINESS.instagram, BUSINESS.soundcloud, BUSINESS.facebook, BUSINESS.website],
-            worksFor: { "@type": "Organization", name: BUSINESS.name, url: siteUrl("/") },
+            ...(sameAs.length ? { sameAs } : {}),
+            worksFor: { "@type": "Organization", name: business.name, url: siteUrl("/") },
           },
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
@@ -55,12 +86,12 @@ export default async function AboutPage() {
         <div className={`wrap ${styles.heroGrid}`}>
           <div>
             <Breadcrumbs crumbs={[{ name: "About" }]} />
-            <p className="eyebrow">Your host</p>
+            {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
             <h1 id="about-title" className={styles.title}>
-              {HOST.intro}
+              {host.intro}
             </h1>
-            {HOST.paragraphs.map((p) => (
-              <p key={p.slice(0, 20)} className={styles.para}>
+            {host.paragraphs.map((p, idx) => (
+              <p key={`${idx}-${p.slice(0, 20)}`} className={styles.para}>
                 {p}
               </p>
             ))}
@@ -75,69 +106,84 @@ export default async function AboutPage() {
           </div>
           <div className={styles.photos}>
             <div className={styles.photoMain}>
-              <Image src={portrait.src} alt={portrait.alt} fill preload sizes="(max-width: 900px) 80vw, 420px" className={styles.cover} style={{ objectPosition: "28% 40%" }} />
+              <SiteImage
+                src={portrait.src}
+                alt={portrait.alt}
+                preload
+                sizes="(max-width: 900px) 80vw, 420px"
+                className={styles.cover}
+                style={{ objectPosition: portrait.objectPosition || "28% 40%" }}
+              />
             </div>
             {second ? (
               <div className={styles.photoSmall}>
-                <Image src={second.src} alt={second.alt} fill sizes="(max-width: 900px) 40vw, 220px" className={styles.cover} />
+                <SiteImage
+                  src={second.src}
+                  alt={second.alt}
+                  sizes="(max-width: 900px) 40vw, 220px"
+                  className={styles.cover}
+                  style={second.objectPosition ? { objectPosition: second.objectPosition } : undefined}
+                />
               </div>
             ) : null}
           </div>
         </div>
       </section>
 
-      <section className={styles.credits} aria-labelledby="credits-title">
-        <div className="wrap">
-          <h2 id="credits-title" className="sr-only">
-            Background
-          </h2>
-          <dl className={styles.creditGrid}>
-            <div>
-              <dt>Years in the studio</dt>
-              <dd>10+</dd>
-            </div>
-            {HOST.credits.map((c) => (
-              <div key={c.label}>
-                <dt>{c.label}</dt>
-                <dd>{c.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      {host.yearsValue || host.credits.length ? (
+        <section className={styles.credits} aria-labelledby="credits-title">
+          <div className="wrap">
+            <h2 id="credits-title" className="sr-only">
+              Background
+            </h2>
+            <dl className={styles.creditGrid}>
+              {host.yearsLabel && host.yearsValue ? (
+                <div>
+                  <dt>{host.yearsLabel}</dt>
+                  <dd>{host.yearsValue}</dd>
+                </div>
+              ) : null}
+              {host.credits.map((c, idx) => (
+                <div key={`${idx}-${c.label}`}>
+                  <dt>{c.label}</dt>
+                  <dd>{c.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      ) : null}
 
-      {coHosted.length ? (
+      {hasAnyCoHosts ? (
         <section className={styles.team} aria-labelledby="team-title">
           <div className={`wrap ${styles.whyGrid}`}>
             <h2 id="team-title">Co-hosts</h2>
             <div>
-              <ul className={styles.teamList}>
-                {coHosted.map((e) => {
-                  const { count, people } = COHOSTS[e.theme];
-                  return (
-                    <li key={e.slug}>
-                      <strong>{e.name}</strong>
+              {coHostedExperiences.length ? (
+                <ul className={styles.teamList}>
+                  {coHostedExperiences.map(({ exp, people, total }) => (
+                    <li key={exp.slug}>
+                      <strong>{exp.name}</strong>
                       <span>
-                        Alex is joined by {count === 1 ? "one co-host" : count === 2 ? "two co-hosts" : `${count} co-hosts`}
+                        {firstWord} is joined by {total === 1 ? "one co-host" : total === 2 ? "two co-hosts" : `${total} co-hosts`}
                         {people.length ? `: ${people.map((p) => p.name).join(" and ")}` : ""}.
                       </span>
                     </li>
-                  );
-                })}
-              </ul>
-              <div className={styles.teamGrid}>
-                {coHosted.flatMap((e) =>
-                  COHOSTS[e.theme].people.map((p) => {
-                    const bioParagraphs = p.paragraphs?.length ? p.paragraphs : [p.bio];
+                  ))}
+                </ul>
+              ) : null}
+              {host.coHosts.length ? (
+                <div className={styles.teamGrid}>
+                  {host.coHosts.map((p) => {
+                    const expLabel = p.experienceLabel || expByTheme.get(p.experienceTheme)?.shortName || p.experienceTheme;
                     return (
-                      <article key={`${e.slug}-${p.name}`} className={styles.teamCard}>
+                      <article key={p.id} className={styles.teamCard}>
                         <div className={styles.teamHead}>
                           <div className={p.photo ? styles.teamImg : styles.teamAvatar}>
                             {p.photo ? (
-                              <Image
+                              <SiteImage
                                 src={p.photo.src}
                                 alt={p.photo.alt}
-                                fill
                                 sizes="76px"
                                 className={styles.cover}
                                 style={p.photo.objectPosition ? { objectPosition: p.photo.objectPosition } : undefined}
@@ -150,27 +196,29 @@ export default async function AboutPage() {
                             )}
                           </div>
                           <div className={styles.teamMeta}>
-                            <p className={styles.teamExp}>{e.shortName}</p>
+                            {expLabel ? <p className={styles.teamExp}>{expLabel}</p> : null}
                             <h3>{p.name}</h3>
                             {p.role ? <p className={styles.teamRole}>{p.role}</p> : null}
                           </div>
                         </div>
-                        <details className={styles.teamDetails}>
-                          <summary className={styles.teamToggle}>
-                            <span className={styles.toggleOpen}>Read bio</span>
-                            <span className={styles.toggleClose}>Hide bio</span>
-                          </summary>
-                          <div className={styles.teamBio}>
-                            {bioParagraphs.map((para) => (
-                              <p key={para.slice(0, 28)}>{para}</p>
-                            ))}
-                          </div>
-                        </details>
+                        {p.paragraphs.length ? (
+                          <details className={styles.teamDetails}>
+                            <summary className={styles.teamToggle}>
+                              <span className={styles.toggleOpen}>Read bio</span>
+                              <span className={styles.toggleClose}>Hide bio</span>
+                            </summary>
+                            <div className={styles.teamBio}>
+                              {p.paragraphs.map((para, i) => (
+                                <p key={`${i}-${para.slice(0, 28)}`}>{para}</p>
+                              ))}
+                            </div>
+                          </details>
+                        ) : null}
                       </article>
                     );
-                  }),
-                )}
-              </div>
+                  })}
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -178,16 +226,12 @@ export default async function AboutPage() {
 
       <section className={styles.why} aria-labelledby="why-title">
         <div className={`wrap ${styles.whyGrid}`}>
-          <h2 id="why-title">Why Raw Planet?</h2>
+          <h2 id="why-title">{host.whyTitle}</h2>
           <div>
-            <p className="lede">
-              Most people never get to stand in a real studio and hear their own idea come out of the big speakers. Raw Planet exists to make that easy:
-              no jargon, and a host who has spent a career making other people sound good.
-            </p>
-            <p>
-              Sessions are open to individual and group bookings. You don&rsquo;t need to sing, play an instrument or know any software. Alex
-              handles the technical side, so you can focus on the fun part.
-            </p>
+            {host.whyLead ? <p className="lede">{host.whyLead}</p> : null}
+            {host.whyBody.map((p, idx) => (
+              <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
+            ))}
           </div>
         </div>
       </section>
@@ -204,12 +248,7 @@ export default async function AboutPage() {
               return (
                 <Link key={e.slug} href={`/experiences/${e.slug}`} className={styles.room} data-theme={t}>
                   <div className={styles.roomImg}>
-                    {isLocalAsset(ph.src) ? (
-                      <Image src={ph.src} alt="" fill sizes="(max-width: 900px) 92vw, 380px" className={styles.cover} />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={ph.src} alt="" className={styles.cover} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-                    )}
+                    <SiteImage src={ph.src} alt="" sizes="(max-width: 900px) 92vw, 380px" className={styles.cover} />
                   </div>
                   <strong>{e.name}</strong>
                   <span className="muted">
@@ -226,7 +265,7 @@ export default async function AboutPage() {
         <section className={styles.quotes} aria-labelledby="quotes-title">
           <div className="wrap">
             <h2 id="quotes-title" className={styles.h2}>
-              What guests say about Alex
+              {host.reviewsHeading}
             </h2>
             <div className={styles.quoteGrid}>
               {aboutAlex.map((r) => (
@@ -259,26 +298,20 @@ export default async function AboutPage() {
 
       <section className={styles.follow} aria-labelledby="follow-title">
         <div className={`wrap ${styles.followGrid}`}>
-          <h2 id="follow-title">Listen and follow</h2>
-          <ul className={styles.links}>
-            <li>
-              <a href={BUSINESS.soundcloud} target="_blank" rel="noopener">
-                SoundCloud <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href={BUSINESS.instagram} target="_blank" rel="noopener">
-                Instagram <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href={BUSINESS.website} target="_blank" rel="noopener">
-                alexandergentil.net <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          </ul>
+          <h2 id="follow-title">{host.followHeading}</h2>
+          {followLinks.length ? (
+            <ul className={styles.links}>
+              {followLinks.map((item) => (
+                <li key={`${item.label}:${item.url}`}>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    {item.label} <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <Link href="/experiences" className="btn btn--light">
-            Book a session with Alex
+            {host.bookCtaLabel}
           </Link>
         </div>
       </section>

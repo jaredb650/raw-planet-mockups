@@ -10,6 +10,8 @@
  */
 import type { NextRequest } from "next/server";
 import { isAdmin } from "@/lib/auth";
+import { defaultBusinessContent } from "@/lib/site-content";
+import { getBusinessContent } from "@/lib/site-content-db";
 import { langOf } from "@/emails/i18n";
 import { renderEmail } from "@/emails/render";
 import { TEMPLATES } from "@/emails/samples";
@@ -54,7 +56,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ template: s
 
   const entry = TEMPLATES[template];
   if (!entry) return Response.json({ error: `Unknown template "${template}"`, templates: Object.keys(TEMPLATES) }, { status: 404 });
-  const out = await renderEmail(entry.render({ lang, theme }));
+  const business = await getBusinessContent().catch(() => defaultBusinessContent());
+  const out = await renderEmail(entry.render({ lang, theme }), business);
   const format = sp.get("format");
   if (format === "json") return Response.json(out);
   if (format === "text") return new Response(`Subject: ${out.subject}\n\n${out.text}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

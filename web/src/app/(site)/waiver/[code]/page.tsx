@@ -4,6 +4,7 @@ import { getExperienceSummary } from "@/components/site/queries";
 import { WaiverForm } from "@/components/site/WaiverForm";
 import { experienceName, fmtDayYear, fmtRange, langOf } from "@/emails/i18n";
 import { signingState, WAIVER_COPY, type WaiverLang } from "@/lib/waiver";
+import { getWaiverContent } from "@/lib/site-content-db";
 import { countWaivers, getBookingForWaiver } from "@/lib/waiver-token";
 import styles from "./waiver.module.css";
 
@@ -35,9 +36,13 @@ export default async function WaiverPage({
   }
 
   const lang = picked ?? langOf(booking.language);
-  const c = WAIVER_COPY[lang];
-  const t = c.ui;
-  const [exp, signed] = await Promise.all([getExperienceSummary(booking.experienceId), countWaivers(booking.id)]);
+  const t = WAIVER_COPY[lang].ui;
+  const [exp, signed, waiver] = await Promise.all([
+    getExperienceSummary(booking.experienceId),
+    countWaivers(booking.id),
+    getWaiverContent(),
+  ]);
+  const c = waiver[lang];
   const state = signingState(booking, signed);
 
   if (state !== "open") {
@@ -68,8 +73,8 @@ export default async function WaiverPage({
         <div className={styles.doc}>
           <h2>{c.title}</h2>
           <p>{c.intro}</p>
-          {c.sections.map((s) => (
-            <section key={s.heading}>
+          {c.sections.map((s, idx) => (
+            <section key={`${idx}-${s.heading}`}>
               <h3>{s.heading}</h3>
               <p>{s.body}</p>
             </section>
@@ -83,7 +88,14 @@ export default async function WaiverPage({
             <p>{c.minor.body}</p>
           </section>
         </div>
-        <WaiverForm code={booking.code} token={token} lang={lang} guests={booking.guests} signed={signed} />
+        <WaiverForm
+          code={booking.code}
+          token={token}
+          lang={lang}
+          guests={booking.guests}
+          signed={signed}
+          labels={{ agree: c.agreeLabel, recording: c.recordingLabel, recordingHint: c.recordingHint }}
+        />
       </div>
     </Shell>
   );

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { EventCard } from "@/components/site/EventCard";
 import { JsonLd } from "@/components/site/JsonLd";
-import { SITE_MEDIA } from "@/components/site/media";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd, eventJsonLd } from "@/components/site/schema";
-import { BUSINESS } from "@/lib/config";
+import { SiteImage } from "@/components/site/SiteImage";
 import { getUpcomingEvents } from "@/lib/queries/public";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./events.module.css";
 
 export const metadata: Metadata = {
@@ -18,16 +17,15 @@ export const metadata: Metadata = {
   openGraph: { url: "/events" },
 };
 
-const WHAT_HAPPENS = [
-  { t: "Bring a track", d: "Finished, half-finished or a voice memo. Play it on the big speakers if you want to." },
-  { t: "Get real feedback", d: "Kind, specific notes from producers, DJs and curious listeners. You choose how deep it goes." },
-  { t: "Meet your people", d: "Collaborators, vocalists, someone to go to shows with. The best part is often after the music stops." },
-];
-
 export default async function EventsPage() {
-  const events = await getUpcomingEvents(24);
-  const meetup = BUSINESS.meetupGroupUrl || events.find((e) => e.meetupUrl)?.meetupUrl || "";
-  const img = SITE_MEDIA.community;
+  const [events, pages, business] = await Promise.all([
+    getUpcomingEvents(24),
+    getPagesContent(),
+    getBusinessContent(),
+  ]);
+  const copy = pages.events;
+  const meetup = business.meetupGroupUrl;
+  const img = copy.photo;
 
   return (
     <>
@@ -42,13 +40,20 @@ export default async function EventsPage() {
       />
       <PageHeader
         crumbs={[{ name: "Events" }]}
-        eyebrow="Community events & meetups"
-        title="Community events"
-        lede="Every three weeks we host a free meetup at Mercy Sound Studios for electronic music producers, DJs and musicians in New York: production talk, live demos and track feedback. Beginners are welcome."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        lede={copy.lede}
         aside={
           <div className={styles.headArt}>
             <div className={styles.headImg}>
-              <Image src={img.src} alt={img.alt} fill preload sizes="(max-width: 900px) 92vw, 440px" className={styles.cover} />
+              <SiteImage
+                src={img.src}
+                alt={img.alt}
+                preload
+                sizes="(max-width: 900px) 92vw, 440px"
+                className={styles.cover}
+                style={img.objectPosition ? { objectPosition: img.objectPosition } : undefined}
+              />
             </div>
           </div>
         }
@@ -100,27 +105,29 @@ export default async function EventsPage() {
         </div>
       </section>
 
-      <section className={styles.how} aria-labelledby="how-title">
-        <div className="wrap">
-          <h2 id="how-title" className={styles.howTitle}>
-            What happens at a meetup
-          </h2>
-          <ul className={styles.howList}>
-            {WHAT_HAPPENS.map((w) => (
-              <li key={w.t}>
-                <h3>{w.t}</h3>
-                <p>{w.d}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {copy.whatHappens.length ? (
+        <section className={styles.how} aria-labelledby="how-title">
+          <div className="wrap">
+            <h2 id="how-title" className={styles.howTitle}>
+              {copy.whatHappensTitle}
+            </h2>
+            <ul className={styles.howList}>
+              {copy.whatHappens.map((w, idx) => (
+                <li key={`${idx}-${w.title}`}>
+                  <h3>{w.title}</h3>
+                  <p>{w.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.next} aria-labelledby="next-title">
         <div className={`wrap ${styles.nextGrid}`}>
           <div>
-            <h2 id="next-title">Want more than a meetup?</h2>
-            <p>Book an experience and produce your own track, or learn to DJ with Alex.</p>
+            <h2 id="next-title">{copy.ctaTitle}</h2>
+            <p>{copy.ctaBody}</p>
           </div>
           <div className={styles.nextBtns}>
             <Link href="/experiences" className="btn btn--light">

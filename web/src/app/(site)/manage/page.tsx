@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BUSINESS } from "@/lib/config";
 import { ManageFinder } from "@/components/booking/ManageFinder";
 import { noticeLabel } from "@/components/booking/format";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "@/components/booking/pages.module.css";
 import { requestManageLinks } from "./actions";
 
@@ -15,16 +15,17 @@ export const metadata: Metadata = {
 };
 
 export default async function ManagePage() {
-  const experiences = await getActiveExperiences();
+  const [experiences, pages, business] = await Promise.all([getActiveExperiences(), getPagesContent(), getBusinessContent()]);
+  const mg = pages.manage;
   return (
     <section className={styles.page}>
       <div className="wrap">
         <header className={styles.head}>
           <div>
-            <p className="eyebrow">Your booking</p>
-            <h1 className={styles.title}>Manage it</h1>
+            <p className="eyebrow">{mg.eyebrow}</p>
+            <h1 className={styles.title}>{mg.title}</h1>
           </div>
-          <p className="lede">Move your session, cancel, or grab your confirmation again. No account or password needed.</p>
+          <p className="lede">{mg.lede}</p>
         </header>
         <div className={styles.layout}>
           <div className={styles.card}>
@@ -50,8 +51,8 @@ export default async function ManagePage() {
               </ul>
               <p className="small" style={{ margin: "16px 0 0" }}>
                 Something else?{" "}
-                <a className="link" href={`mailto:${BUSINESS.contactEmail}`}>
-                  {BUSINESS.contactEmail}
+                <a className="link" href={`mailto:${business.contactEmail}`}>
+                  {business.contactEmail}
                 </a>{" "}
                 or <Link className="link" href="/contact">send us a message</Link>.
               </p>

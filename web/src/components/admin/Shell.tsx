@@ -34,6 +34,7 @@ const GROUPS: { label?: string; items: Item[] }[] = [
     label: "Set up",
     items: [
       { href: "/admin/experiences", label: "Experiences", icon: "experiences" },
+      { href: "/admin/content", label: "Website & legal", icon: "content" },
       { href: "/admin/availability", label: "Availability", icon: "availability", badgeKey: "availability" },
       { href: "/admin/gift-cards", label: "Gift cards & promos", icon: "gift", match: ["/admin/promos"] },
       { href: "/admin/reviews", label: "Reviews", icon: "reviews", badgeKey: "reviews" },

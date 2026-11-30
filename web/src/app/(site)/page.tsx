@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { EventCard } from "@/components/site/EventCard";
 import { ExperienceRows } from "@/components/site/ExperienceRow";
@@ -7,17 +6,19 @@ import { FaqList } from "@/components/site/FaqList";
 import { resolveFaq } from "@/components/site/faq";
 import { HomeBooking } from "@/components/site/HomeBooking";
 import { JsonLd } from "@/components/site/JsonLd";
-import { meditationReel, SITE_MEDIA } from "@/components/site/media";
+import { meditationReel } from "@/components/site/media";
 import { MoodProvider } from "@/components/site/MoodContext";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
-import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
+import { pullQuote } from "@/components/site/format";
 import { businessJsonLd } from "@/components/site/schema";
+import { SiteImage } from "@/components/site/SiteImage";
 import { Stars } from "@/components/site/Stars";
-import { HOST, PRIVATE_SESSION_CENTS } from "@/content/site";
+import { PRIVATE_SESSION_CENTS } from "@/content/site";
 import { BUSINESS } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary, getUpcomingEvents } from "@/lib/queries/public";
+import { getAllSiteContent } from "@/lib/site-content-db";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
@@ -30,53 +31,44 @@ export const metadata: Metadata = {
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
-  const [experiences, rating, reviews, events] = await Promise.all([
+  const [experiences, rating, reviews, events, content] = await Promise.all([
     getActiveExperiences(),
     getRatingSummary(),
     getPublishedReviews({ limit: 12 }),
     getUpcomingEvents(3),
+    getAllSiteContent(),
   ]);
+  const { home, host, business, faq: faqContent } = content;
   const requested = typeof sp.experience === "string" ? sp.experience : undefined;
   const requestedSlug = experiences.find((e) => e.slug === requested)?.slug;
   const initialSlug = requestedSlug ?? experiences[0]?.slug ?? "";
-  const faq = resolveFaq(experiences).filter((f) => f.home);
+  const faq = resolveFaq(experiences, faqContent.entries).filter((f) => f.home);
   const [lead, ...rest] = reviews;
   const leadQuote = lead ? pullQuote(lead.body) : null;
   const quotes = rest.slice(0, 4);
   const nameBySlug = Object.fromEntries(experiences.map((e) => [e.slug, e.shortName]));
-  const { heroMain, host } = SITE_MEDIA;
   const privateRates = experiences
     .map((e) => ({ e, cents: e.meta ? e.meta.privateRateCents : (PRIVATE_SESSION_CENTS[e.theme] ?? null) }))
     .filter((x): x is { e: (typeof experiences)[number]; cents: number } => Boolean(x.cents && x.cents > 0));
 
   return (
     <MoodProvider items={experiences.map((e) => ({ slug: e.slug, theme: e.theme }))} initialSlug={initialSlug} initialPicked={Boolean(requestedSlug)}>
-      <JsonLd data={businessJsonLd(rating, heroMain.src)} />
+      <JsonLd data={businessJsonLd(rating, home.heroMainPhoto.src, business, host.fullName || host.name)} />
 
       {/* Hero */}
       <section data-band="purple" className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroBgWrap}>
-          <Image
-            src={heroMain.src}
-            alt={heroMain.alt}
-            fill
-            preload
-            sizes="100vw"
-            className={styles.heroBg}
-          />
-          <div className={styles.heroScrim} aria-hidden="true" />
-        </div>
-        <div className={`wrap ${styles.heroInner}`}>
+        <div className={`wrap ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.heroTitle}>
-              <span>Music experiences</span> <span className={styles.heroTitleAccent}>in New York City</span>
+              <span>{home.heroTitle}</span>{" "}
+              {home.heroTitleAccent ? <span className={styles.heroTitleAccent}>{home.heroTitleAccent}</span> : null}
             </h1>
             <div className={styles.heroCtas}>
               <a href="#experiences" className="btn btn--accent">
-                See the experiences
+                {home.heroPrimaryCta}
               </a>
-              <a href="#book" className={`btn btn--ghost ${styles.heroGhost}`}>
-                See open times
+              <a href="#book" className="btn btn--ghost">
+                {home.heroSecondaryCta}
               </a>
             </div>
             <dl className={styles.heroMeta}>
@@ -91,18 +83,42 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <div>
                 <dt className="sr-only">Length</dt>
                 <dd>
-                  <strong>2 hours</strong>
-                  <span>every experience</span>
+                  <strong>{home.heroStatLengthValue}</strong>
+                  <span>{home.heroStatLengthLabel}</span>
                 </dd>
               </div>
               <div>
                 <dt className="sr-only">Languages</dt>
                 <dd>
-                  <strong>EN / ES</strong>
-                  <span>hablamos español</span>
+                  <strong>{home.heroStatLangValue}</strong>
+                  <span>{home.heroStatLangLabel}</span>
                 </dd>
               </div>
             </dl>
+          </div>
+          <div className={styles.heroArt}>
+            <div className={styles.heroMain}>
+              <SiteImage
+                src={home.heroMainPhoto.src}
+                alt={home.heroMainPhoto.alt}
+                preload
+                sizes="(max-width: 980px) 92vw, 540px"
+                className={styles.cover}
+                style={{ objectPosition: home.heroMainPhoto.objectPosition || "38% 50%" }}
+              />
+            </div>
+            <span className={styles.orb} aria-hidden="true" />
+            <div className={styles.snap}>
+              <div className={styles.snapImg}>
+                <SiteImage
+                  src={home.heroSnapPhoto.src}
+                  alt={home.heroSnapPhoto.alt}
+                  sizes="(max-width: 600px) 46vw, 230px"
+                  className={styles.cover}
+                  style={home.heroSnapPhoto.objectPosition ? { objectPosition: home.heroSnapPhoto.objectPosition } : undefined}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -112,7 +128,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className="wrap">
           <div className={styles.expsHead}>
             <h2 id="exps-title">
-              Our <span className="tt">experiences</span>
+              {home.experiencesTitle}{" "}
+              {home.experiencesTitleAccent ? <span className="tt">{home.experiencesTitleAccent}</span> : null}
             </h2>
           </div>
           <ExperienceRows experiences={experiences} pickable />
@@ -124,27 +141,35 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className={`wrap ${styles.hostGrid}`}>
           <div className={styles.hostPhoto}>
             <div className={styles.hostImg}>
-              <Image src={host.src} alt={host.alt} fill sizes="(max-width: 980px) 92vw, 560px" className={styles.cover} style={{ objectPosition: "28% 50%" }} />
+              <SiteImage
+                src={host.photo.src}
+                alt={host.photo.alt}
+                sizes="(max-width: 980px) 92vw, 560px"
+                className={styles.cover}
+                style={{ objectPosition: host.photo.objectPosition || "28% 50%" }}
+              />
             </div>
           </div>
           <div>
-            <p className="eyebrow">Your host</p>
+            {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
             <h2 id="alex-title" className={styles.hostTitle}>
-              {HOST.intro}
+              {host.intro}
             </h2>
-            {HOST.paragraphs.map((p) => (
-              <p key={p.slice(0, 20)}>{p}</p>
+            {host.paragraphs.map((p, idx) => (
+              <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
             ))}
-            <dl className={styles.credits}>
-              {HOST.credits.map((c) => (
-                <div key={c.label}>
-                  <dt>{c.label}</dt>
-                  <dd>{c.value}</dd>
-                </div>
-              ))}
-            </dl>
+            {host.credits.length ? (
+              <dl className={styles.credits}>
+                {host.credits.map((c, idx) => (
+                  <div key={`${idx}-${c.label}`}>
+                    <dt>{c.label}</dt>
+                    <dd>{c.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             <Link href="/about" className="link">
-              More about Alex
+              {host.moreLinkLabel}
             </Link>
           </div>
         </div>
@@ -156,7 +181,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div className={styles.head}>
             <div className={styles.reviewsTitle}>
               <h2 id="reviews-title">
-                Guest <span className="tt">reviews</span>
+                {home.reviewsTitle}{" "}
+                {home.reviewsTitleAccent ? <span className="tt">{home.reviewsTitleAccent}</span> : null}
               </h2>
               <Link href="/reviews" className="btn btn--ghost btn--sm">
                 Read all reviews
@@ -187,15 +213,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                     </Link>
                   </>
                 ) : null}
-                {lead.sourceUrl ? (
-                  <>
-                    {" "}
-                    <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className={`link ${styles.fullReview}`}>
-                      {reviewSourceLinkLabel(lead.source)}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </>
-                ) : null}
               </figcaption>
             </figure>
           ) : null}
@@ -207,10 +224,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </div>
             {meditationReel ? (
               <div className={styles.reelCol} data-theme="wellness">
-                <p className="eyebrow">Inside the meditation</p>
+                <p className="eyebrow">{home.reelEyebrow}</p>
                 <ReelPlayer video={meditationReel} title="Meditation Experience: a look inside a session" />
                 <p className={styles.reelNote}>
-                  A look inside the <Link href="/experiences/sound-meditation" className="link">Meditation Experience</Link>.
+                  {home.reelNote}{" "}
+                  <Link href="/experiences/sound-meditation" className="link">
+                    Explore
+                  </Link>
                 </p>
               </div>
             ) : null}
@@ -224,13 +244,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div className={styles.head}>
             <div>
               <h2 id="book-title">
-                Book an <span className="tt">experience</span>
+                {home.bookingTitle}{" "}
+                {home.bookingTitleAccent ? <span className="tt">{home.bookingTitleAccent}</span> : null}
               </h2>
             </div>
-            <p>
-              Pick an experience, choose Shared or Private, and grab a time. You&rsquo;ll see the full total before you pay, and you can move or
-              cancel yourself from your confirmation email.
-            </p>
+            <p>{home.bookingIntro}</p>
           </div>
           <HomeBooking experiences={experiences} />
         </div>
@@ -241,26 +259,26 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className={`wrap ${styles.extrasGrid}`}>
           <div className={`${styles.extra} ${styles.extraGift}`}>
             <div>
-              <h3>Gift cards</h3>
-              <p>A gift card for any of the experiences, used whenever suits them.</p>
+              <h3>{home.giftTitle}</h3>
+              <p>{home.giftBody}</p>
             </div>
             <div className={styles.extraFoot}>
-              <ul className={styles.chips} aria-label="Gift card features">
-                <li>Any experience</li>
-                <li>Sent by email</li>
-                <li>Pick the delivery day</li>
-              </ul>
+              {home.giftChips.length ? (
+                <ul className={styles.chips} aria-label="Gift card features">
+                  {home.giftChips.map((chip) => (
+                    <li key={chip}>{chip}</li>
+                  ))}
+                </ul>
+              ) : null}
               <Link href="/gift-cards" className="btn btn--light">
-                Buy a gift card
+                {home.giftCta}
               </Link>
             </div>
           </div>
           <div className={`${styles.extra} ${styles.extraGroup}`}>
             <div>
-              <h3>Groups &amp; custom inquiries</h3>
-              <p>
-                Book any experience privately right on the calendar — or reach out for corporate events, larger groups, or custom studio setups.
-              </p>
+              <h3>{home.groupsTitle}</h3>
+              <p>{home.groupsBody}</p>
             </div>
             <div className={styles.extraFoot}>
               <ul className={styles.chips} aria-label="Private session buyout minimums">
@@ -288,18 +306,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className={`wrap ${styles.communityGrid}`}>
           <div className={styles.communityIntro}>
             <h2 id="community-title">
-              Community <span className="tt">events</span>
+              {home.communityTitle}{" "}
+              {home.communityTitleAccent ? <span className="tt">{home.communityTitleAccent}</span> : null}
             </h2>
-            <p>
-              Every three weeks we host a free meetup for electronic music producers, DJs and musicians at Mercy Sound Studios: production
-              talk, live demos and track feedback. Beginners welcome.
-            </p>
+            <p>{home.communityBody}</p>
             <div className={styles.communityCtas}>
               <Link href="/events" className="btn">
                 All events
               </Link>
-              {BUSINESS.meetupGroupUrl ? (
-                <a href={BUSINESS.meetupGroupUrl} className="btn btn--ghost" target="_blank" rel="noopener">
+              {business.meetupGroupUrl ? (
+                <a href={business.meetupGroupUrl} className="btn btn--ghost" target="_blank" rel="noopener">
                   Join us on Meetup <span aria-hidden="true">↗</span>
                 </a>
               ) : null}
@@ -311,10 +327,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             ) : (
               <div className={styles.eventsEmpty}>
                 <p>
-                  <strong>The next meetup is being scheduled.</strong>
+                  <strong>{home.communityEmptyTitle}</strong>
                 </p>
                 <p className="muted">
-                  {BUSINESS.meetupGroupUrl ? "Follow the group on Meetup to hear first." : "Check back soon, or ask about it when you book."}
+                  {business.meetupGroupUrl ? home.communityEmptyBody : "Check back soon, or ask about it when you book."}
                 </p>
               </div>
             )}
@@ -327,7 +343,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className={`wrap ${styles.faqGrid}`}>
           <div>
             <h2 id="faq-title">
-              Questions <span className="tt">&amp; answers</span>
+              {home.faqTitle}{" "}
+              {home.faqTitleAccent ? <span className="tt">{home.faqTitleAccent}</span> : null}
             </h2>
             <p className="muted">
               Can&rsquo;t find yours? <Link href="/faq" className="link">See all questions</Link> or{" "}

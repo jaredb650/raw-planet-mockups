@@ -1,28 +1,37 @@
 /** schema.org builders shared by pages. */
 import { BUSINESS, siteUrl } from "@/lib/config";
 import type { PublicEvent, PublicExperience, PublicReview } from "@/lib/queries/public";
+import { publicImageForMeta, sameAsUrlsFromBusiness, type BusinessContent } from "@/lib/site-content";
 import { fromPriceCents } from "./format";
 
 export const ORG_ID = `${siteUrl("/")}#business`;
 
-export function businessJsonLd(rating: { score: number; count: number }, image: string) {
+export function businessJsonLd(
+  rating: { score: number; count: number },
+  image: string,
+  biz?: Partial<BusinessContent>,
+  founderName?: string,
+) {
+  const resolvedImage = publicImageForMeta(image, siteUrl);
+  const sameAs = sameAsUrlsFromBusiness(biz);
   return {
     "@context": "https://schema.org",
     "@type": "EntertainmentBusiness",
     "@id": ORG_ID,
-    name: BUSINESS.name,
-    legalName: BUSINESS.legalName,
+    name: biz?.name ?? BUSINESS.name,
+    legalName: biz?.legalName ?? BUSINESS.legalName,
     url: siteUrl("/"),
-    image: siteUrl(image),
+    ...(resolvedImage ? { image: resolvedImage } : {}),
     logo: siteUrl("/brand/logo-mark.png"),
-    email: BUSINESS.contactEmail,
+    email: biz?.contactEmail ?? BUSINESS.contactEmail,
     description:
+      biz?.footerTagline ??
       "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. No experience needed.",
     areaServed: { "@type": "City", name: "New York" },
     address: { "@type": "PostalAddress", addressLocality: "New York", addressRegion: "NY", addressCountry: "US" },
     knowsLanguage: ["en", "es"],
-    founder: { "@type": "Person", name: "Alexander Gentil" },
-    sameAs: [BUSINESS.instagram, BUSINESS.soundcloud, BUSINESS.facebook, BUSINESS.website],
+    founder: { "@type": "Person", name: founderName ?? "Alexander Gentil" },
+    ...(sameAs.length ? { sameAs } : {}),
     aggregateRating: { "@type": "AggregateRating", ratingValue: rating.score, reviewCount: rating.count, bestRating: 5 },
   };
 }

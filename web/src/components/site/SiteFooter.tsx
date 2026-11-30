@@ -1,8 +1,16 @@
 import Link from "next/link";
-import { BUSINESS } from "@/lib/config";
+import { defaultBusinessContent, socialLinksFromBusiness, type BusinessContent } from "@/lib/site-content";
 import styles from "./SiteFooter.module.css";
 
-export function SiteFooter({ experiences }: { experiences: { slug: string; shortName: string }[] }) {
+export function SiteFooter({
+  experiences,
+  business,
+}: {
+  experiences: { slug: string; shortName: string }[];
+  business?: BusinessContent;
+}) {
+  const biz = business ?? defaultBusinessContent();
+  const socialLinks = socialLinksFromBusiness(biz, { includeMeetup: true, includeWebsite: false });
   const year = new Date().getFullYear();
   return (
     <footer className={styles.foot}>
@@ -14,8 +22,8 @@ export function SiteFooter({ experiences }: { experiences: { slug: string; short
             </Link>
           </p>
           <p className={styles.bigSide}>
-            Music production, DJ and meditation experiences in New York City. No experience needed.
-            <span className={styles.lang}>English &amp; Español</span>
+            {biz.footerTagline}
+            {biz.footerLangNote ? <span className={styles.lang}>{biz.footerLangNote}</span> : null}
           </p>
         </div>
         <div className={styles.cols}>
@@ -36,7 +44,7 @@ export function SiteFooter({ experiences }: { experiences: { slug: string; short
             <Link href="/events">Community events</Link>
           </div>
           <div>
-            <h2 className={styles.h}>Raw Planet</h2>
+            <h2 className={styles.h}>{biz.shortName}</h2>
             <Link href="/about">About</Link>
             <Link href="/reviews">Reviews</Link>
             <Link href="/faq">FAQ</Link>
@@ -44,20 +52,20 @@ export function SiteFooter({ experiences }: { experiences: { slug: string; short
           </div>
           <div>
             <h2 className={styles.h}>Say hello</h2>
-            <a href={`mailto:${BUSINESS.contactEmail}`}>{BUSINESS.contactEmail}</a>
+            <a href={`mailto:${biz.contactEmail}`}>{biz.contactEmail}</a>
             <Link href="/contact">Contact form</Link>
-            <a href={BUSINESS.instagram} rel="noopener" target="_blank">Instagram</a>
-            <a href={BUSINESS.soundcloud} rel="noopener" target="_blank">SoundCloud</a>
-            {BUSINESS.meetupGroupUrl ? (
-              <a href={BUSINESS.meetupGroupUrl} rel="noopener" target="_blank">Meetup</a>
-            ) : null}
+            {socialLinks.map((item) => (
+              <a key={`${item.label}:${item.url}`} href={item.url} rel="noopener noreferrer" target="_blank">
+                {item.label}
+              </a>
+            ))}
           </div>
         </div>
         <div className={styles.legal}>
           <span className={styles.legalMark}>
-            © {year} {BUSINESS.legalName}
+            © {year} {biz.legalName}
           </span>
-          <span>New York City</span>
+          <span>{biz.city}</span>
           <Link href="/policies#privacy">Privacy</Link>
           <Link href="/policies#terms">Terms</Link>
           <Link href="/policies#cookies">Cookies</Link>

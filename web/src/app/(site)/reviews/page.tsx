@@ -2,24 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { themeOf } from "@/components/site/format";
 import { JsonLd } from "@/components/site/JsonLd";
-import { meditationReel, productionReel, SITE_MEDIA } from "@/components/site/media";
+import { meditationReel, productionReel } from "@/components/site/media";
 import { PageHeader } from "@/components/site/PageHeader";
 import { GuestVideo } from "@/components/site/GuestVideo";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd, businessJsonLd, reviewJsonLd } from "@/components/site/schema";
 import { Stars } from "@/components/site/Stars";
-import { BUSINESS } from "@/lib/config";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
+import { getBusinessContent, getHomeContent, getHostContent, getPagesContent } from "@/lib/site-content-db";
 import { videoEmbed } from "@/lib/video";
 import styles from "./reviews.module.css";
 
-export const metadata: Metadata = {
-  title: "Reviews",
-  description: `Rated ${BUSINESS.airbnbRating.score} out of 5 by guests. Read what people say about Raw Planet's music production, DJ and meditation experiences in NYC.`,
-  alternates: { canonical: "/reviews" },
-  openGraph: { url: "/reviews" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [business, pages] = await Promise.all([getBusinessContent(), getPagesContent()]);
+  return {
+    title: pages.reviews.title,
+    description: `Rated ${business.airbnbScore} out of 5 by guests. ${pages.reviews.lede}`.slice(0, 300),
+    alternates: { canonical: "/reviews" },
+    openGraph: { url: "/reviews" },
+  };
+}
 
 const VIDEOS = [
   meditationReel && {
@@ -37,8 +40,17 @@ const VIDEOS = [
 ].filter(Boolean) as { video: NonNullable<typeof meditationReel>; theme: string; title: string; note: string }[];
 
 export default async function ReviewsPage({ searchParams }: PageProps<"/reviews">) {
-  const sp = await searchParams;
-  const [experiences, rating, all] = await Promise.all([getActiveExperiences(), getRatingSummary(), getPublishedReviews({ limit: 200 })]);
+  const [sp, experiences, rating, all, pages, business, host, home] = await Promise.all([
+    searchParams,
+    getActiveExperiences(),
+    getRatingSummary(),
+    getPublishedReviews({ limit: 200 }),
+    getPagesContent(),
+    getBusinessContent(),
+    getHostContent(),
+    getHomeContent(),
+  ]);
+  const rv = pages.reviews;
   const filter = typeof sp.experience === "string" && experiences.some((e) => e.slug === sp.experience) ? sp.experience : null;
   const list = filter ? all.filter((r) => r.experienceSlug === filter) : all;
   const nameBySlug = Object.fromEntries(experiences.map((e) => [e.slug, e.shortName]));
@@ -51,18 +63,18 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
     <>
       <JsonLd
         data={[
-          { ...businessJsonLd(rating, SITE_MEDIA.heroMain.src), review: all.slice(0, 20).map(reviewJsonLd) },
+          { ...businessJsonLd(rating, home.heroMainPhoto.src, business, host.name), review: all.slice(0, 20).map(reviewJsonLd) },
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: "Reviews", path: "/reviews" },
+            { name: rv.title, path: "/reviews" },
           ]),
         ]}
       />
       <PageHeader
-        crumbs={[{ name: "Reviews" }]}
-        title="Reviews"
+        crumbs={[{ name: rv.title }]}
+        title={rv.title}
         tone="accent"
-        lede="Real words from real guests: birthdays, first-timers, colleagues and couples who came in curious and left with a track."
+        lede={rv.lede}
         aside={
           <div className={styles.summary}>
             <div className={styles.score}>
@@ -84,9 +96,11 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                 </li>
               ))}
             </ul>
-            <p className={styles.source}>
-              Includes {BUSINESS.airbnbRating.count} ratings from our Airbnb Experiences listing plus reviews from guests who booked here.
-            </p>
+            {business.airbnbCount > 0 ? (
+              <p className={styles.source}>
+                Includes {business.airbnbCount} ratings from our Airbnb Experiences listing plus reviews from guests who booked here.
+              </p>
+            ) : null}
           </div>
         }
       />
@@ -120,11 +134,8 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                 </figure>
               ))}
               <div className={styles.videoAsk}>
-                <h3>Been to a session?</h3>
-                <p>
-                  We&rsquo;d love a 30-second video about how it felt, especially after the Meditation Experience. Film it on your phone and send it with your
-                  review link, or reply to your thank-you email.
-                </p>
+                <h3>{rv.videoAskTitle}</h3>
+                <p>{rv.videoAskBody}</p>
                 <Link href="/contact" className="btn btn--ghost btn--sm">
                   Share your story
                 </Link>
@@ -175,8 +186,8 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
 
       <section className={styles.cta} aria-labelledby="cta-title">
         <div className={`wrap ${styles.ctaGrid}`}>
-          <h2 id="cta-title">Book an experience</h2>
-          <p>No experience needed. Pick an experience and a time.</p>
+          <h2 id="cta-title">{rv.ctaTitle}</h2>
+          <p>{rv.ctaBody}</p>
           <Link href="/experiences" className="btn btn--light">
             Find your session
           </Link>

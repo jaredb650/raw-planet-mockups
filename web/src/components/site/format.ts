@@ -19,10 +19,9 @@ export function shortestMinutes(e: Pick<PublicExperience, "durationOptions">): n
   return Math.min(...e.durationOptions.map((o) => o.minutes));
 }
 
-/** "$150 per person" / "From $300 per session" ("From" only when the price really varies) */
+/** "From $150 per person": always a floor, since seasonal/smart pricing can move any slot's price. */
 export function priceLabel(e: PublicExperience, opts: { from?: boolean } = {}): string {
-  const many = new Set(e.durationOptions.map((o) => o.priceCents)).size > 1 || e.priceVaries;
-  const from = opts.from ?? many;
+  const from = opts.from ?? true;
   const unit = e.pricingMode === "per_session" ? "per session" : "per person";
   return `${from ? "From " : ""}${formatMoney(fromPriceCents(e))} ${unit}`;
 }

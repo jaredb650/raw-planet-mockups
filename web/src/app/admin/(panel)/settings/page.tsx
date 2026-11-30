@@ -54,6 +54,30 @@ export default async function SettingsPage() {
     <div className={`${a.page} ${a.pageNarrow}`}>
       <PageHeader title="Settings" sub={`${BUSINESS.name} · ${siteUrl()}`} />
       <div className={a.stack}>
+        <Panel
+          title="Public website copy, photos, links & legal"
+          action={
+            <div className={a.row}>
+              <Link href="/admin/content?tab=business" className={`${a.btn} ${a.btnSm}`}>
+                Social &amp; external links
+              </Link>
+              <Link href="/admin/content" className={`${a.btn} ${a.btnSm} ${a.btnPrimary}`}>
+                Open Website &amp; legal
+              </Link>
+            </div>
+          }
+        >
+          <div className={a.panelBody}>
+            <p className={a.hint} style={{ margin: 0 }}>
+              Edit Alex&rsquo;s bio, host &amp; hero photos, co-hosts, page descriptions, FAQs, Terms of Service, Privacy Policy, bilingual waiver, and all social &amp; external links directly from{" "}
+              <Link href="/admin/content" className={a.link}>
+                Website &amp; legal
+              </Link>
+              .
+            </p>
+          </div>
+        </Panel>
+
         <Panel title="Your contact details in emails">
           <div className={a.panelBody}>
             <ActionForm action={saveContactAction}>

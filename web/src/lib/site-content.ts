@@ -1,0 +1,1305 @@
+/**
+ * Editable public site content: host profile & co-hosts, home page copy & photos,
+ * secondary page copy & photos, FAQs, policies & legal sections, participation
+ * waiver (EN + ES), and business/brand details & links.
+ *
+ * Pure module (no DB / server-only imports) so resolvers, defaults, formatters
+ * and validation can be shared across server components, client editors and tests.
+ */
+import { SITE_MEDIA } from "@/components/site/media";
+import { COHOSTS, FAQ, FAQ_CATEGORIES, HOST, type FaqCategory, type FaqEntry } from "@/content/site";
+import { BUSINESS } from "@/lib/config";
+import { isSafePhotoSrc } from "@/lib/experience-meta";
+import { WAIVER_COPY, WAIVER_VERSION, type WaiverLang } from "@/lib/waiver";
+
+/* ------------------------------------------------------------------ */
+/* Shared media & URL helpers                                          */
+/* ------------------------------------------------------------------ */
+
+export type EditablePhoto = {
+  src: string;
+  alt: string;
+  objectPosition?: string;
+};
+
+export function isSafeLinkUrl(raw: string): boolean {
+  const s = raw.trim();
+  if (!s) return false;
+  if (s.startsWith("/") && !s.startsWith("//")) return true;
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(s)) return true;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function sanitizePhoto(raw: unknown, fallback: EditablePhoto): EditablePhoto {
+  if (!raw || typeof raw !== "object") return fallback;
+  const r = raw as Record<string, unknown>;
+  const src = typeof r.src === "string" ? r.src.trim() : "";
+  if (!src || !isSafePhotoSrc(src)) return fallback;
+  const alt = typeof r.alt === "string" ? r.alt.trim().slice(0, 240) : "";
+  const pos = typeof r.objectPosition === "string" ? r.objectPosition.trim().slice(0, 40) : "";
+  return {
+    src,
+    alt: alt || fallback.alt,
+    ...(pos ? { objectPosition: pos } : fallback.objectPosition && src === fallback.src ? { objectPosition: fallback.objectPosition } : {}),
+  };
+}
+
+export function sanitizeOptionalPhoto(raw: unknown): EditablePhoto | null {
+  if (raw === null) return null;
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const src = typeof r.src === "string" ? r.src.trim() : "";
+  if (!src || !isSafePhotoSrc(src)) return null;
+  const alt = typeof r.alt === "string" ? r.alt.trim().slice(0, 240) : "";
+  const pos = typeof r.objectPosition === "string" ? r.objectPosition.trim().slice(0, 40) : "";
+  return {
+    src,
+    alt: alt || "Studio photo",
+    ...(pos ? { objectPosition: pos } : {}),
+  };
+}
+
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\r?\n\s*\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Host & About                                                     */
+/* ------------------------------------------------------------------ */
+
+export type HostCredit = {
+  label: string;
+  value: string;
+};
+
+export type EditableCoHost = {
+  id: string;
+  name: string;
+  role: string;
+  /** Experience theme key ("production" | "dj" | "wellness") or custom label */
+  experienceTheme: string;
+  /** Optional custom experience badge text shown above the co-host name */
+  experienceLabel?: string;
+  paragraphs: string[];
+  photo: EditablePhoto | null;
+};
+
+export type HostContent = {
+  eyebrow: string;
+  name: string;
+  fullName: string;
+  jobTitle: string;
+  intro: string;
+  paragraphs: string[];
+  credits: HostCredit[];
+  yearsLabel: string;
+  yearsValue: string;
+  moreLinkLabel: string;
+  bookCtaLabel: string;
+  photo: EditablePhoto;
+  secondaryPhoto: EditablePhoto | null;
+  whyTitle: string;
+  whyLead: string;
+  whyBody: string[];
+  reviewsHeading: string;
+  followHeading: string;
+  coHosts: EditableCoHost[];
+  /** Extra co-host counts for themes without individual bios yet (e.g. wellness: 1). */
+  unlistedCoHosts: Record<string, number>;
+};
+
+export function defaultHostContent(): HostContent {
+  const coHosts: EditableCoHost[] = [];
+  const unlistedCoHosts: Record<string, number> = {};
+  for (const [theme, entry] of Object.entries(COHOSTS)) {
+    entry.people.forEach((p, idx) => {
+      coHosts.push({
+        id: `${theme}-${idx + 1}`,
+        name: p.name,
+        role: p.role ?? "",
+        experienceTheme: theme,
+        paragraphs: p.paragraphs?.length ? [...p.paragraphs] : [p.bio],
+        photo: p.photo
+          ? {
+              src: p.photo.src,
+              alt: p.photo.alt,
+              ...(p.photo.objectPosition ? { objectPosition: p.photo.objectPosition } : {}),
+            }
+          : null,
+      });
+    });
+    const extra = Math.max(0, entry.count - entry.people.length);
+    if (extra > 0) unlistedCoHosts[theme] = extra;
+  }
+
+  return {
+    eyebrow: "Your host",
+    name: HOST.name,
+    fullName: HOST.fullName,
+    jobTitle: "DJ, music producer and audio engineer",
+    intro: HOST.intro,
+    paragraphs: [...HOST.paragraphs],
+    credits: HOST.credits.map((c) => ({ ...c })),
+    yearsLabel: "Years in the studio",
+    yearsValue: "10+",
+    moreLinkLabel: "More about Alex",
+    bookCtaLabel: "Book a session with Alex",
+    photo: {
+      src: SITE_MEDIA.host.src,
+      alt: SITE_MEDIA.host.alt,
+      objectPosition: "28% 50%",
+    },
+    secondaryPhoto: SITE_MEDIA.hostAlt
+      ? {
+          src: SITE_MEDIA.hostAlt.src,
+          alt: SITE_MEDIA.hostAlt.alt,
+        }
+      : null,
+    whyTitle: "Why Raw Planet?",
+    whyLead:
+      "Most people never get to stand in a real studio and hear their own idea come out of the big speakers. Raw Planet exists to make that easy: no jargon, and a host who has spent a career making other people sound good.",
+    whyBody: [
+      "Sessions are open to individual and group bookings. You don't need to sing, play an instrument or know any software. Alex handles the technical side, so you can focus on the fun part.",
+    ],
+    reviewsHeading: "What guests say about Alex",
+    followHeading: "Listen and follow",
+    coHosts,
+    unlistedCoHosts,
+  };
+}
+
+export function resolveHostContent(stored?: Partial<HostContent> | null): HostContent {
+  const base = defaultHostContent();
+  if (!stored || typeof stored !== "object") return base;
+
+  const paragraphs =
+    Array.isArray(stored.paragraphs) && stored.paragraphs.length > 0
+      ? stored.paragraphs.map((p) => String(p).trim()).filter(Boolean)
+      : base.paragraphs;
+
+  const credits = Array.isArray(stored.credits)
+    ? stored.credits
+        .filter((c): c is HostCredit => Boolean(c && typeof c === "object"))
+        .map((c) => ({ label: String(c.label ?? "").trim(), value: String(c.value ?? "").trim() }))
+        .filter((c) => c.label && c.value)
+    : base.credits;
+
+  const coHosts = Array.isArray(stored.coHosts)
+    ? stored.coHosts
+        .filter((c): c is EditableCoHost => Boolean(c && typeof c === "object" && String(c.name ?? "").trim()))
+        .map((c, idx) => ({
+          id: typeof c.id === "string" && c.id.trim() ? c.id.trim() : `cohost-${idx + 1}`,
+          name: String(c.name).trim(),
+          role: String(c.role ?? "").trim(),
+          experienceTheme: String(c.experienceTheme ?? "production").trim() || "production",
+          ...(typeof c.experienceLabel === "string" && c.experienceLabel.trim()
+            ? { experienceLabel: c.experienceLabel.trim() }
+            : {}),
+          paragraphs: Array.isArray(c.paragraphs)
+            ? c.paragraphs.map((p) => String(p).trim()).filter(Boolean)
+            : [],
+          photo: sanitizeOptionalPhoto(c.photo),
+        }))
+    : base.coHosts;
+
+  const unlistedCoHosts =
+    stored.unlistedCoHosts && typeof stored.unlistedCoHosts === "object"
+      ? Object.fromEntries(
+          Object.entries(stored.unlistedCoHosts)
+            .map(([k, v]) => [k, Math.max(0, Math.min(20, Math.round(Number(v) || 0)))])
+            .filter(([, v]) => (v as number) > 0),
+        )
+      : base.unlistedCoHosts;
+
+  return {
+    eyebrow: strOr(stored.eyebrow, base.eyebrow),
+    name: strOr(stored.name, base.name),
+    fullName: strOr(stored.fullName, base.fullName),
+    jobTitle: strOr(stored.jobTitle, base.jobTitle),
+    intro: strOr(stored.intro, base.intro),
+    paragraphs,
+    credits,
+    yearsLabel: typeof stored.yearsLabel === "string" ? stored.yearsLabel.trim() : base.yearsLabel,
+    yearsValue: typeof stored.yearsValue === "string" ? stored.yearsValue.trim() : base.yearsValue,
+    moreLinkLabel: strOr(stored.moreLinkLabel, base.moreLinkLabel),
+    bookCtaLabel: strOr(stored.bookCtaLabel, base.bookCtaLabel),
+    photo: sanitizePhoto(stored.photo, base.photo),
+    secondaryPhoto: stored.secondaryPhoto === undefined ? base.secondaryPhoto : sanitizeOptionalPhoto(stored.secondaryPhoto),
+    whyTitle: strOr(stored.whyTitle, base.whyTitle),
+    whyLead: typeof stored.whyLead === "string" ? stored.whyLead.trim() : base.whyLead,
+    whyBody: Array.isArray(stored.whyBody) ? stored.whyBody.map((p) => String(p).trim()).filter(Boolean) : base.whyBody,
+    reviewsHeading: strOr(stored.reviewsHeading, base.reviewsHeading),
+    followHeading: strOr(stored.followHeading, base.followHeading),
+    coHosts,
+    unlistedCoHosts,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Home page copy & photos                                          */
+/* ------------------------------------------------------------------ */
+
+export type HomeContent = {
+  heroTitle: string;
+  heroTitleAccent: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroStatLengthValue: string;
+  heroStatLengthLabel: string;
+  heroStatLangValue: string;
+  heroStatLangLabel: string;
+  heroMainPhoto: EditablePhoto;
+  heroSnapPhoto: EditablePhoto;
+  experiencesTitle: string;
+  experiencesTitleAccent: string;
+  reviewsTitle: string;
+  reviewsTitleAccent: string;
+  reelEyebrow: string;
+  reelNote: string;
+  bookingTitle: string;
+  bookingTitleAccent: string;
+  bookingIntro: string;
+  giftTitle: string;
+  giftBody: string;
+  giftChips: string[];
+  giftCta: string;
+  groupsTitle: string;
+  groupsBody: string;
+  communityTitle: string;
+  communityTitleAccent: string;
+  communityBody: string;
+  communityEmptyTitle: string;
+  communityEmptyBody: string;
+  faqTitle: string;
+  faqTitleAccent: string;
+};
+
+export function defaultHomeContent(): HomeContent {
+  return {
+    heroTitle: "Music experiences",
+    heroTitleAccent: "in New York City",
+    heroPrimaryCta: "See the experiences",
+    heroSecondaryCta: "See open times",
+    heroStatLengthValue: "2 hours",
+    heroStatLengthLabel: "every experience",
+    heroStatLangValue: "EN / ES",
+    heroStatLangLabel: "hablamos español",
+    heroMainPhoto: {
+      src: SITE_MEDIA.heroMain.src,
+      alt: SITE_MEDIA.heroMain.alt,
+      objectPosition: "38% 50%",
+    },
+    heroSnapPhoto: {
+      src: SITE_MEDIA.heroSnap.src,
+      alt: SITE_MEDIA.heroSnap.alt,
+    },
+    experiencesTitle: "Our",
+    experiencesTitleAccent: "experiences",
+    reviewsTitle: "Guest",
+    reviewsTitleAccent: "reviews",
+    reelEyebrow: "Inside the meditation",
+    reelNote: "A look inside the Meditation Experience.",
+    bookingTitle: "Book an",
+    bookingTitleAccent: "experience",
+    bookingIntro:
+      "Pick an experience, choose Shared or Private, and grab a time. You'll see the full total before you pay, and you can move or cancel yourself from your confirmation email.",
+    giftTitle: "Gift cards",
+    giftBody: "A gift card for any of the experiences, used whenever suits them.",
+    giftChips: ["Any experience", "Sent by email", "Pick the delivery day"],
+    giftCta: "Buy a gift card",
+    groupsTitle: "Groups & custom inquiries",
+    groupsBody:
+      "Book any experience privately right on the calendar — or reach out for corporate events, larger groups, or custom studio setups.",
+    communityTitle: "Community",
+    communityTitleAccent: "events",
+    communityBody:
+      "Every three weeks we host a free meetup for electronic music producers, DJs and musicians at Mercy Sound Studios: production talk, live demos and track feedback. Beginners welcome.",
+    communityEmptyTitle: "The next meetup is being scheduled.",
+    communityEmptyBody: "Follow the group on Meetup to hear first.",
+    faqTitle: "Questions",
+    faqTitleAccent: "& answers",
+  };
+}
+
+export function resolveHomeContent(stored?: Partial<HomeContent> | null): HomeContent {
+  const base = defaultHomeContent();
+  if (!stored || typeof stored !== "object") return base;
+  return {
+    heroTitle: strOr(stored.heroTitle, base.heroTitle),
+    heroTitleAccent: typeof stored.heroTitleAccent === "string" ? stored.heroTitleAccent.trim() : base.heroTitleAccent,
+    heroPrimaryCta: strOr(stored.heroPrimaryCta, base.heroPrimaryCta),
+    heroSecondaryCta: strOr(stored.heroSecondaryCta, base.heroSecondaryCta),
+    heroStatLengthValue: strOr(stored.heroStatLengthValue, base.heroStatLengthValue),
+    heroStatLengthLabel: strOr(stored.heroStatLengthLabel, base.heroStatLengthLabel),
+    heroStatLangValue: strOr(stored.heroStatLangValue, base.heroStatLangValue),
+    heroStatLangLabel: strOr(stored.heroStatLangLabel, base.heroStatLangLabel),
+    heroMainPhoto: sanitizePhoto(stored.heroMainPhoto, base.heroMainPhoto),
+    heroSnapPhoto: sanitizePhoto(stored.heroSnapPhoto, base.heroSnapPhoto),
+    experiencesTitle: strOr(stored.experiencesTitle, base.experiencesTitle),
+    experiencesTitleAccent: typeof stored.experiencesTitleAccent === "string" ? stored.experiencesTitleAccent.trim() : base.experiencesTitleAccent,
+    reviewsTitle: strOr(stored.reviewsTitle, base.reviewsTitle),
+    reviewsTitleAccent: typeof stored.reviewsTitleAccent === "string" ? stored.reviewsTitleAccent.trim() : base.reviewsTitleAccent,
+    reelEyebrow: strOr(stored.reelEyebrow, base.reelEyebrow),
+    reelNote: strOr(stored.reelNote, base.reelNote),
+    bookingTitle: strOr(stored.bookingTitle, base.bookingTitle),
+    bookingTitleAccent: typeof stored.bookingTitleAccent === "string" ? stored.bookingTitleAccent.trim() : base.bookingTitleAccent,
+    bookingIntro: strOr(stored.bookingIntro, base.bookingIntro),
+    giftTitle: strOr(stored.giftTitle, base.giftTitle),
+    giftBody: strOr(stored.giftBody, base.giftBody),
+    giftChips: Array.isArray(stored.giftChips) ? stored.giftChips.map((s) => String(s).trim()).filter(Boolean) : base.giftChips,
+    giftCta: strOr(stored.giftCta, base.giftCta),
+    groupsTitle: strOr(stored.groupsTitle, base.groupsTitle),
+    groupsBody: strOr(stored.groupsBody, base.groupsBody),
+    communityTitle: strOr(stored.communityTitle, base.communityTitle),
+    communityTitleAccent: typeof stored.communityTitleAccent === "string" ? stored.communityTitleAccent.trim() : base.communityTitleAccent,
+    communityBody: strOr(stored.communityBody, base.communityBody),
+    communityEmptyTitle: strOr(stored.communityEmptyTitle, base.communityEmptyTitle),
+    communityEmptyBody: strOr(stored.communityEmptyBody, base.communityEmptyBody),
+    faqTitle: strOr(stored.faqTitle, base.faqTitle),
+    faqTitleAccent: typeof stored.faqTitleAccent === "string" ? stored.faqTitleAccent.trim() : base.faqTitleAccent,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Other public pages copy & photos                                 */
+/* ------------------------------------------------------------------ */
+
+export type OccasionItem = { title: string; description: string; theme: "production" | "dj" | "wellness" };
+export type TitleDescItem = { title: string; description: string };
+
+export type PagesContent = {
+  experiences: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    ctaTitle: string;
+    ctaBody: string;
+    ctaButton: string;
+  };
+  groups: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    photo: EditablePhoto;
+    ratesFootnote: string;
+    occasionsTitle: string;
+    occasions: OccasionItem[];
+    stepsTitle: string;
+    steps: TitleDescItem[];
+  };
+  events: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    photo: EditablePhoto;
+    whatHappensTitle: string;
+    whatHappens: TitleDescItem[];
+    ctaTitle: string;
+    ctaBody: string;
+  };
+  contact: {
+    title: string;
+    lede: string;
+    alreadyBookedBody: string;
+    groupsBody: string;
+    studioNote: string;
+  };
+  giftCards: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    giftTimeTitle: string;
+    giftTimeBody: string;
+  };
+  reviews: {
+    title: string;
+    lede: string;
+    videoAskTitle: string;
+    videoAskBody: string;
+    ctaTitle: string;
+    ctaBody: string;
+  };
+  book: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+  };
+  manage: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+  };
+};
+
+export function defaultPagesContent(): PagesContent {
+  return {
+    experiences: {
+      eyebrow: "New York City",
+      title: "Experiences",
+      lede: "Produce a track, learn to DJ or join a guided sound meditation. Every experience is 2 hours, open to individual and group bookings, and needs no experience.",
+      ctaTitle: "Not sure which one?",
+      ctaBody: "Tell us who's coming and what you're celebrating. Alex will suggest the session that fits, in English or Spanish.",
+      ctaButton: "Ask Alex",
+    },
+    groups: {
+      eyebrow: "Groups & custom inquiries",
+      title: "Custom events & groups",
+      lede: "Need a private session for your group? You can book any experience privately right on our calendar. Planning a corporate event, bigger group, or something custom? Reach out below and we'll put it together with you.",
+      photo: { src: SITE_MEDIA.groups.src, alt: SITE_MEDIA.groups.alt },
+      ratesFootnote:
+        "Private bookings reserve the whole time slot exclusively for your group (if your group's standard per-person total is higher than the buyout minimum, standard per-person pricing applies). Need more guests, custom hours, or an off-site event? Use the inquiry form below.",
+      occasionsTitle: "Made for",
+      occasions: [
+        { title: "Birthdays", description: "Make a song for the birthday person, then play it back loud. Music production is open to ages 10 and up.", theme: "production" },
+        { title: "Bachelorettes & nights out", description: "Learn to DJ together and record your own mix, or produce a song as a group.", theme: "dj" },
+        { title: "Team building", description: "Nobody needs to be musical. Teams split into roles, build one track and leave with something they made together.", theme: "production" },
+        { title: "Corporate wellness", description: "A guided sound meditation for your team: crystal bowls, live soundscapes and projected visuals.", theme: "wellness" },
+      ],
+      stepsTitle: "Custom & corporate inquiries",
+      steps: [
+        { title: "Tell us what you have in mind", description: "Share your group size, occasion, rough dates and any custom requests." },
+        { title: "We put together a plan", description: "Alex replies with availability, custom options and pricing — usually within a day." },
+        { title: "Lock it in", description: "Once everything looks good, we reserve the studio for your event." },
+      ],
+    },
+    events: {
+      eyebrow: "Community events & meetups",
+      title: "Community events",
+      lede: "Every three weeks we host a free meetup at Mercy Sound Studios for electronic music producers, DJs and musicians in New York: production talk, live demos and track feedback. Beginners are welcome.",
+      photo: { src: SITE_MEDIA.community.src, alt: SITE_MEDIA.community.alt },
+      whatHappensTitle: "What happens at a meetup",
+      whatHappens: [
+        { title: "Bring a track", description: "Finished, half-finished or a voice memo. Play it on the big speakers if you want to." },
+        { title: "Get real feedback", description: "Kind, specific notes from producers, DJs and curious listeners. You choose how deep it goes." },
+        { title: "Meet your people", description: "Collaborators, vocalists, someone to go to shows with. The best part is often after the music stops." },
+      ],
+      ctaTitle: "Want more than a meetup?",
+      ctaBody: "Book an experience and produce your own track, or learn to DJ with Alex.",
+    },
+    contact: {
+      title: "Contact",
+      lede: "A question before you book, a special request or an idea for a collab. Alex reads every message and replies personally, in English or Spanish.",
+      alreadyBookedBody: "Reply to your confirmation email, or manage your booking yourself: move it to another time or cancel it.",
+      groupsBody: "Book a private session online, or send a custom inquiry for corporate events, parties and larger groups.",
+      studioNote: "The studio address is sent with your booking confirmation. We don't take walk-ins.",
+    },
+    giftCards: {
+      eyebrow: "Gift cards",
+      title: "Give them two hours to lose track",
+      lede: "Good for any experience: music production, learning to DJ or meditation.",
+      giftTimeTitle: "Rather gift a set time?",
+      giftTimeBody:
+        "Book the session yourself and tick “This session is a gift” at checkout. We'll send them a card with the date, and they can move it if it doesn't suit.",
+    },
+    reviews: {
+      title: "Reviews",
+      lede: "Real words from real guests: birthdays, first-timers, colleagues and couples who came in curious and left with a track.",
+      videoAskTitle: "Been to a session?",
+      videoAskBody:
+        "We'd love a 30-second video about how it felt, especially after the Meditation Experience. Film it on your phone and send it with your review link, or reply to your thank-you email.",
+      ctaTitle: "Book an experience",
+      ctaBody: "No experience needed. Pick an experience and a time.",
+    },
+    book: {
+      eyebrow: "Book a session",
+      title: "Find your time",
+      lede: "Sessions start every two hours from 10am. Book a shared session or toggle Private to reserve the entire studio exclusively for your group. You'll see the full price before you pay.",
+    },
+    manage: {
+      eyebrow: "Your booking",
+      title: "Manage it",
+      lede: "Move your session, cancel, or grab your confirmation again. No account or password needed.",
+    },
+  };
+}
+
+export function resolvePagesContent(stored?: Partial<PagesContent> | null): PagesContent {
+  const base = defaultPagesContent();
+  if (!stored || typeof stored !== "object") return base;
+  const ex = stored.experiences;
+  const gr = stored.groups;
+  const ev = stored.events;
+  const co = stored.contact;
+  const gc = stored.giftCards;
+  const rv = stored.reviews;
+  const bk = stored.book;
+  const mg = stored.manage;
+
+  return {
+    experiences: {
+      eyebrow: strOr(ex?.eyebrow, base.experiences.eyebrow),
+      title: strOr(ex?.title, base.experiences.title),
+      lede: strOr(ex?.lede, base.experiences.lede),
+      ctaTitle: strOr(ex?.ctaTitle, base.experiences.ctaTitle),
+      ctaBody: strOr(ex?.ctaBody, base.experiences.ctaBody),
+      ctaButton: strOr(ex?.ctaButton, base.experiences.ctaButton),
+    },
+    groups: {
+      eyebrow: strOr(gr?.eyebrow, base.groups.eyebrow),
+      title: strOr(gr?.title, base.groups.title),
+      lede: strOr(gr?.lede, base.groups.lede),
+      photo: sanitizePhoto(gr?.photo, base.groups.photo),
+      ratesFootnote: strOr(gr?.ratesFootnote, base.groups.ratesFootnote),
+      occasionsTitle: strOr(gr?.occasionsTitle, base.groups.occasionsTitle),
+      occasions: Array.isArray(gr?.occasions)
+        ? gr.occasions
+            .filter((o): o is OccasionItem => Boolean(o && typeof o === "object" && String(o.title ?? "").trim()))
+            .map((o) => ({
+              title: String(o.title).trim(),
+              description: String(o.description ?? "").trim(),
+              theme: o.theme === "dj" || o.theme === "wellness" ? o.theme : "production",
+            }))
+        : base.groups.occasions,
+      stepsTitle: strOr(gr?.stepsTitle, base.groups.stepsTitle),
+      steps: Array.isArray(gr?.steps)
+        ? gr.steps
+            .filter((s): s is TitleDescItem => Boolean(s && typeof s === "object" && String(s.title ?? "").trim()))
+            .map((s) => ({ title: String(s.title).trim(), description: String(s.description ?? "").trim() }))
+        : base.groups.steps,
+    },
+    events: {
+      eyebrow: strOr(ev?.eyebrow, base.events.eyebrow),
+      title: strOr(ev?.title, base.events.title),
+      lede: strOr(ev?.lede, base.events.lede),
+      photo: sanitizePhoto(ev?.photo, base.events.photo),
+      whatHappensTitle: strOr(ev?.whatHappensTitle, base.events.whatHappensTitle),
+      whatHappens: Array.isArray(ev?.whatHappens)
+        ? ev.whatHappens
+            .filter((s): s is TitleDescItem => Boolean(s && typeof s === "object" && String(s.title ?? "").trim()))
+            .map((s) => ({ title: String(s.title).trim(), description: String(s.description ?? "").trim() }))
+        : base.events.whatHappens,
+      ctaTitle: strOr(ev?.ctaTitle, base.events.ctaTitle),
+      ctaBody: strOr(ev?.ctaBody, base.events.ctaBody),
+    },
+    contact: {
+      title: strOr(co?.title, base.contact.title),
+      lede: strOr(co?.lede, base.contact.lede),
+      alreadyBookedBody: strOr(co?.alreadyBookedBody, base.contact.alreadyBookedBody),
+      groupsBody: strOr(co?.groupsBody, base.contact.groupsBody),
+      studioNote: strOr(co?.studioNote, base.contact.studioNote),
+    },
+    giftCards: {
+      eyebrow: strOr(gc?.eyebrow, base.giftCards.eyebrow),
+      title: strOr(gc?.title, base.giftCards.title),
+      lede: strOr(gc?.lede, base.giftCards.lede),
+      giftTimeTitle: strOr(gc?.giftTimeTitle, base.giftCards.giftTimeTitle),
+      giftTimeBody: strOr(gc?.giftTimeBody, base.giftCards.giftTimeBody),
+    },
+    reviews: {
+      title: strOr(rv?.title, base.reviews.title),
+      lede: strOr(rv?.lede, base.reviews.lede),
+      videoAskTitle: strOr(rv?.videoAskTitle, base.reviews.videoAskTitle),
+      videoAskBody: strOr(rv?.videoAskBody, base.reviews.videoAskBody),
+      ctaTitle: strOr(rv?.ctaTitle, base.reviews.ctaTitle),
+      ctaBody: strOr(rv?.ctaBody, base.reviews.ctaBody),
+    },
+    book: {
+      eyebrow: strOr(bk?.eyebrow, base.book.eyebrow),
+      title: strOr(bk?.title, base.book.title),
+      lede: strOr(bk?.lede, base.book.lede),
+    },
+    manage: {
+      eyebrow: strOr(mg?.eyebrow, base.manage.eyebrow),
+      title: strOr(mg?.title, base.manage.title),
+      lede: strOr(mg?.lede, base.manage.lede),
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Brand, Business info & Social links                              */
+/* ------------------------------------------------------------------ */
+
+export type ExternalLink = {
+  label: string;
+  url: string;
+};
+
+export type BusinessContent = {
+  name: string;
+  shortName: string;
+  legalName: string;
+  city: string;
+  contactEmail: string;
+  footerTagline: string;
+  footerLangNote: string;
+  instagram: string;
+  soundcloud: string;
+  facebook: string;
+  website: string;
+  meetupGroupUrl: string;
+  extraLinks: ExternalLink[];
+  airbnbScore: number;
+  airbnbCount: number;
+};
+
+export function instagramHandleFromUrl(raw: string | null | undefined): string | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  try {
+    const u = new URL(s);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    const seg = u.pathname.split("/").filter(Boolean)[0];
+    if (!seg) return null;
+    const clean = seg.replace(/^@+/, "");
+    return clean ? `@${clean}` : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatExternalHostLabel(raw: string): string {
+  return raw.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+}
+
+export function socialLinksFromBusiness(
+  biz: Pick<BusinessContent, "instagram" | "soundcloud" | "facebook" | "website" | "meetupGroupUrl" | "extraLinks">,
+  opts?: { includeWebsite?: boolean; includeMeetup?: boolean; soundcloudFirst?: boolean },
+): ExternalLink[] {
+  const includeWebsite = opts?.includeWebsite ?? false;
+  const includeMeetup = opts?.includeMeetup ?? true;
+  const out: ExternalLink[] = [];
+  const push = (label: string, url: string) => {
+    const clean = url.trim();
+    if (!clean) return;
+    if (out.some((x) => x.url === clean)) return;
+    out.push({ label, url: clean });
+  };
+  if (opts?.soundcloudFirst) {
+    if (biz.soundcloud) push("SoundCloud", biz.soundcloud);
+    if (biz.instagram) push("Instagram", biz.instagram);
+  } else {
+    if (biz.instagram) push("Instagram", biz.instagram);
+    if (biz.soundcloud) push("SoundCloud", biz.soundcloud);
+  }
+  if (biz.facebook) push("Facebook", biz.facebook);
+  if (includeMeetup && biz.meetupGroupUrl) push("Meetup", biz.meetupGroupUrl);
+  if (includeWebsite && biz.website) push(formatExternalHostLabel(biz.website), biz.website);
+  for (const extra of biz.extraLinks ?? []) {
+    if (extra.label && extra.url) push(extra.label, extra.url);
+  }
+  return out;
+}
+
+export function sameAsUrlsFromBusiness(biz?: Partial<BusinessContent>): string[] {
+  const raw = [
+    biz?.instagram ?? BUSINESS.instagram,
+    biz?.soundcloud ?? BUSINESS.soundcloud,
+    biz?.facebook ?? BUSINESS.facebook,
+    biz?.website ?? BUSINESS.website,
+    biz?.meetupGroupUrl ?? BUSINESS.meetupGroupUrl,
+    ...(biz?.extraLinks ?? []).map((l) => l.url),
+  ];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const url of raw) {
+    const clean = (url ?? "").trim();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+  }
+  return out;
+}
+
+export function defaultBusinessContent(): BusinessContent {
+  return {
+    name: BUSINESS.name,
+    shortName: BUSINESS.shortName,
+    legalName: BUSINESS.legalName,
+    city: BUSINESS.city,
+    contactEmail: BUSINESS.contactEmail,
+    footerTagline: "Music production, DJ and meditation experiences in New York City. No experience needed.",
+    footerLangNote: "English & Español",
+    instagram: BUSINESS.instagram,
+    soundcloud: BUSINESS.soundcloud,
+    facebook: BUSINESS.facebook,
+    website: BUSINESS.website,
+    meetupGroupUrl: BUSINESS.meetupGroupUrl,
+    extraLinks: [],
+    airbnbScore: BUSINESS.airbnbRating.score,
+    airbnbCount: BUSINESS.airbnbRating.count,
+  };
+}
+
+export function resolveBusinessContent(stored?: Partial<BusinessContent> | null): BusinessContent {
+  const base = defaultBusinessContent();
+  if (!stored || typeof stored !== "object") return base;
+  const optUrl = (v: unknown, fallback: string) => {
+    if (v === undefined) return fallback;
+    if (typeof v !== "string") return "";
+    const trimmed = v.trim();
+    if (!trimmed) return "";
+    return /^https?:\/\/\S+$/i.test(trimmed) ? trimmed : fallback;
+  };
+  const extraLinks: ExternalLink[] = Array.isArray(stored.extraLinks)
+    ? stored.extraLinks
+        .filter((item): item is ExternalLink => Boolean(item && typeof item === "object"))
+        .map((item) => ({
+          label: String(item.label ?? "").trim().slice(0, 60),
+          url: String(item.url ?? "").trim().slice(0, 300),
+        }))
+        .filter((item) => Boolean(item.label) && /^https?:\/\/\S+$/i.test(item.url))
+        .slice(0, 12)
+    : base.extraLinks;
+  const scoreRaw = typeof stored.airbnbScore === "number" ? stored.airbnbScore : Number(stored.airbnbScore);
+  const countRaw = typeof stored.airbnbCount === "number" ? stored.airbnbCount : Number(stored.airbnbCount);
+
+  return {
+    name: strOr(stored.name, base.name),
+    shortName: strOr(stored.shortName, base.shortName),
+    legalName: strOr(stored.legalName, base.legalName),
+    city: strOr(stored.city, base.city),
+    contactEmail:
+      typeof stored.contactEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(stored.contactEmail.trim())
+        ? stored.contactEmail.trim()
+        : base.contactEmail,
+    footerTagline: strOr(stored.footerTagline, base.footerTagline),
+    footerLangNote: typeof stored.footerLangNote === "string" ? stored.footerLangNote.trim() : base.footerLangNote,
+    instagram: optUrl(stored.instagram, base.instagram),
+    soundcloud: optUrl(stored.soundcloud, base.soundcloud),
+    facebook: optUrl(stored.facebook, base.facebook),
+    website: optUrl(stored.website, base.website),
+    meetupGroupUrl: optUrl(stored.meetupGroupUrl, base.meetupGroupUrl),
+    extraLinks,
+    airbnbScore: Number.isFinite(scoreRaw) && scoreRaw >= 1 && scoreRaw <= 5 ? Math.round(scoreRaw * 100) / 100 : base.airbnbScore,
+    airbnbCount: Number.isFinite(countRaw) && countRaw >= 0 ? Math.round(countRaw) : base.airbnbCount,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. FAQs                                                             */
+/* ------------------------------------------------------------------ */
+
+export type EditableFaqContent = {
+  title: string;
+  lede: string;
+  askTitle: string;
+  askBody: string;
+  entries: FaqEntry[];
+};
+
+const VALID_FAQ_CATS = new Set<string>(FAQ_CATEGORIES.map((c) => c.id));
+
+export function defaultFaqContent(): EditableFaqContent {
+  return {
+    title: "Questions & answers",
+    lede: "Everything people usually ask before they come. Can't find yours? Ask us and Alex will answer personally.",
+    askTitle: "Still wondering?",
+    askBody: "Write to Alex and you'll hear back from a real person, usually within a day. ¿Prefieres español? Escríbenos en español.",
+    entries: FAQ.map((f) => ({ ...f })),
+  };
+}
+
+export function resolveFaqContent(stored?: Partial<EditableFaqContent> | null): EditableFaqContent {
+  const base = defaultFaqContent();
+  if (!stored || typeof stored !== "object") return base;
+  const entries = Array.isArray(stored.entries)
+    ? stored.entries
+        .filter((e): e is FaqEntry => Boolean(e && typeof e === "object"))
+        .map((e) => ({
+          ...(typeof e.id === "string" && e.id.trim() ? { id: e.id.trim() } : {}),
+          category: (VALID_FAQ_CATS.has(String(e.category)) ? String(e.category) : "experiences") as FaqCategory,
+          q: String(e.q ?? "").trim(),
+          a: String(e.a ?? "").trim(),
+          home: Boolean(e.home),
+          ...(typeof e.requiresSlug === "string" && e.requiresSlug.trim() ? { requiresSlug: e.requiresSlug.trim() } : {}),
+        }))
+        .filter((e) => e.q && e.a)
+    : base.entries;
+
+  return {
+    title: strOr(stored.title, base.title),
+    lede: strOr(stored.lede, base.lede),
+    askTitle: strOr(stored.askTitle, base.askTitle),
+    askBody: strOr(stored.askBody, base.askBody),
+    entries,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Policies & Legal                                                 */
+/* ------------------------------------------------------------------ */
+
+export type PolicySection = {
+  id: string;
+  navLabel: string;
+  title: string;
+  body: string;
+  showCancellationTable?: boolean;
+  showCookiesTable?: boolean;
+  showContactBox?: boolean;
+};
+
+export type CookieRow = {
+  technology: string;
+  purpose: string;
+  type: string;
+};
+
+export type PoliciesContent = {
+  title: string;
+  lede: string;
+  lastUpdated: string;
+  sections: PolicySection[];
+  cookiesTable: CookieRow[];
+};
+
+export function defaultPoliciesContent(): PoliciesContent {
+  return {
+    title: "Policies & legal",
+    lede: "Cancel for free up to the cutoff, move your session yourself, and read our full Terms of Service, Privacy Policy, Cookie Policy, and Accessibility Statement.",
+    lastUpdated: "November 25, 2026",
+    cookiesTable: [
+      {
+        technology: "Cloudflare Turnstile",
+        purpose: "Protects booking, inquiry, waitlist, gift card, and RSVP forms from bots and automated spam.",
+        type: "Strictly necessary (security)",
+      },
+      {
+        technology: "Stripe Checkout",
+        purpose: "Processes payments securely and prevents payment fraud when you are redirected to Stripe to pay.",
+        type: "Strictly necessary (payment, third-party domain)",
+      },
+      {
+        technology: "`rp_admin` cookie",
+        purpose: "Signed, HTTP-only authentication cookie set only when studio staff sign into the private admin dashboard. Never set for guests.",
+        type: "Strictly necessary (staff auth)",
+      },
+    ],
+    sections: [
+      {
+        id: "cancellations",
+        navLabel: "Cancelling & moving",
+        title: "Cancelling & moving",
+        showCancellationTable: true,
+        body: [
+          "- **Full refund before the cutoff.** Cancel from the “Manage your booking” link in your confirmation email and the money goes back to your original payment method. Any portion paid with a gift card is credited back to that gift card.",
+          "- **Reschedule online.** Pick another open time from your manage link up to the same cutoff. You can reschedule online up to {{rescheduleLimit}}; after that, contact us directly.",
+          "- **After the cutoff.** Bookings cannot be cancelled or rescheduled online after the cutoff because studio time and host availability are reserved exclusively for your session. Reply to your confirmation email anyway: if we can refill the slot, we will do what we can.",
+          "- **No-shows.** Guests who do not arrive for a scheduled session without notice before the cutoff are not eligible for a refund.",
+          "- **If we must cancel.** In the rare event we need to cancel or reschedule (such as illness, studio emergency, or severe weather), you may choose either a rescheduled time or a 100% refund.",
+          "- Card refunds typically appear on your statement within 5 to 10 business days, depending on your financial institution.",
+        ].join("\n"),
+      },
+      {
+        id: "arrival",
+        navLabel: "On the day & safety",
+        title: "On the day & safety",
+        body: [
+          "- **Studio address & entry.** Because sessions take place in working private studios, the street address and entry instructions are sent after booking confirmation. We do not accept walk-ins.",
+          "- **Punctuality.** Please arrive on time. Sessions are scheduled back-to-back, so late arrivals cannot be guaranteed extra time or extensions.",
+          "- **Age & minors.** Anyone under 18 must have a parent or legal guardian complete the booking and sign the participation waiver on their behalf. Music production sessions welcome ages 10 and up.",
+          "- **Studio equipment & conduct.** All instruments, studio gear, and DJ equipment are provided. Please follow your host's instructions and treat all equipment with care. We reserve the right to end a session without refund if a guest arrives visibly intoxicated, behaves unsafely or abusively, or intentionally damages studio property.",
+          "- **Sound & wellness notice.** Music production and DJ sessions take place in active studios and may involve elevated sound levels; let your host know if you have sound sensitivity or need lower volume. Sound meditation sessions are for relaxation and creative enjoyment only and are not medical, psychological, or therapeutic treatment.",
+        ].join("\n"),
+      },
+      {
+        id: "gift-cards",
+        navLabel: "Gift cards",
+        title: "Gift cards",
+        body: [
+          "- Gift cards are issued by {{legalName}} and can be redeemed toward any bookable experience on our website.",
+          "- **No expiration or fees.** In accordance with New York law (NY Gen. Bus. Law § 396-i), gift cards do not expire and carry no inactivity, dormancy, or service fees.",
+          "- Unused balances stay on the card for future bookings until the balance reaches zero.",
+          "- Gift cards are delivered electronically by email immediately or on your chosen delivery date. Please double-check the recipient's email address before checkout.",
+          "- Gift cards are non-refundable and cannot be redeemed for cash, except where required by law (including New York's right to redeem a remaining gift card balance of less than $5.00 for cash upon request). If a booking paid with a gift card is cancelled within the free cancellation window, the redeemed amount returns to the same gift card.",
+        ].join("\n"),
+      },
+      {
+        id: "terms",
+        navLabel: "Terms of Service",
+        title: "Terms of Service",
+        body: [
+          "These Terms of Service (“Terms”) govern your access to this website and your booking or attendance at any session, workshop, or community event offered by **{{legalName}}** (“{{businessName}},” “we,” “us,” or “our”) in {{city}}. By accessing the site, purchasing a gift card, or booking an experience, you agree to these Terms.",
+          "",
+          "### 1. Bookings, pricing & payment",
+          "All prices are listed in US dollars (USD). Bookings are confirmed once full payment is authorized through our payment processor, Stripe (or covered by a valid gift card or promo code). During checkout, a time slot is temporarily held for up to 30 minutes while payment completes; unpaid holds expire automatically. You represent that you are authorized to use the payment method submitted and agree to contact us directly to resolve any billing issue before initiating a payment dispute.",
+          "",
+          "### 2. Shared vs. private sessions",
+          "Standard online bookings are shared sessions up to the listed maximum party size unless you book a dedicated private session. Full private buyouts are arranged separately through our [Private sessions & groups](/groups) request form.",
+          "",
+          "### 3. Participation waiver & assumption of risk",
+          "Before attending a session, each participant (or a parent/legal guardian for minors) may be required to sign our online Participation & Recording Release waiver. Participating in an in-person studio experience involves ordinary risks associated with audio equipment, cables, sound levels, and studio facilities. By attending, you voluntarily assume those ordinary risks to the fullest extent permitted by New York law.",
+          "",
+          "### 4. Intellectual property & recordings",
+          "Tracks, mixes, and audio bounces created during your session are provided to you for your personal, non-commercial listening and sharing (such as social media or sharing with friends and family). Any commercial release or monetization involving pre-existing studio instrumentals, samples, or host compositions requires separate written agreement. All website copy, logos, photography, branding, and instructional materials remain the property of {{legalName}} or its licensors.",
+          "",
+          "### 5. Photos & video during sessions",
+          "Promotional photography or video recording of guests is optional. We only feature identifiable photos or clips of you publicly if you give consent (via the optional release checkbox on your waiver or verbally on the day). You may withdraw consent for future promotional use at any time by emailing [{{contactEmail}}](mailto:{{contactEmail}}).",
+          "",
+          "### 6. Limitation of liability & indemnification",
+          "To the maximum extent permitted by applicable law, {{legalName}}, its owners, hosts, contractors, and studio partners shall not be liable for any indirect, incidental, consequential, special, or punitive damages, or for loss of personal belongings brought into a studio. To the extent permitted by New York law, our total aggregate liability arising out of or relating to any booking or use of this website shall not exceed the total amount actually paid by you for the specific session giving rise to the claim. Nothing in these Terms limits liability for gross negligence, willful misconduct, or any right that cannot legally be waived under New York law.",
+          "",
+          "### 7. Force majeure",
+          "We are not liable for delays or cancellations caused by events beyond our reasonable control, including severe weather, transit or utility outages, building emergencies, public health orders, or third-party service interruptions. In such cases, we will work with you to reschedule or issue a full refund.",
+          "",
+          "### 8. Governing law, disputes & changes",
+          "These Terms are governed by the laws of the State of New York, without regard to conflict-of-law principles. Any dispute arising under these Terms that cannot be resolved informally shall be brought in the state or federal courts located in New York, New York. If any provision of these Terms is held unenforceable, the remaining provisions stay in full effect. We may update these Terms from time to time by posting a revised date at the bottom of this page; the version in effect when you complete a booking applies to that booking.",
+        ].join("\n"),
+      },
+      {
+        id: "privacy",
+        navLabel: "Privacy Policy",
+        title: "Privacy Policy",
+        body: [
+          "This Privacy Policy explains how **{{legalName}}** collects, uses, stores, and protects personal information when you visit our website, submit an inquiry, RSVP to an event, purchase a gift card, or book a session.",
+          "",
+          "### 1. Information we collect",
+          "- **Booking & contact details:** name, email address, phone number (if provided), preferred language (English or Spanish), session date/experience, party size, occasion, gift recipient details, and any notes you include.",
+          "- **Payment information:** payments are processed directly by **Stripe**. We receive payment confirmation status, totals, and Stripe reference IDs, but your full credit/debit card number and CVC never touch or pass through our servers.",
+          "- **Waiver & review records:** when you sign a waiver or submit a review, we store your typed name, minor's name (if applicable), consent selections, timestamp, and—for signed waivers—your IP address and browser user agent as a verification record.",
+          "- **Technical & security data:** IP addresses and request metadata are processed transiently for rate limiting, abuse prevention, and Cloudflare Turnstile bot verification.",
+          "",
+          "### 2. How we use your information",
+          "- To schedule, confirm, reschedule, refund, and deliver your booked experiences and audio/mix deliverables.",
+          "- To send transactional emails (booking confirmations, calendar invites, 24-hour reminders, track delivery, and post-session review invites).",
+          "- To prevent double bookings across our studio calendars and detect fraud, spam, or automated abuse.",
+          "- To send occasional news, community meetup updates, or offers **only if you opt in**.",
+          "",
+          "### 3. Service providers & data sharing",
+          "**We do not sell your personal information** and do not share it with third parties for cross-context behavioral advertising. We share data only with the infrastructure providers needed to run our business:",
+          "- **Stripe** (payment processing and refunds)",
+          "- **Resend** (transactional and opted-in email delivery)",
+          "- **Cloudflare Turnstile** (bot and spam protection on public forms)",
+          "- **Vercel & Neon Postgres** (website hosting and encrypted database storage)",
+          "- **Google Calendar / Cal.com** (scheduling and conflict sync so times are never double-booked)",
+          "",
+          "We may also disclose information if required by law, subpoena, or to protect the safety and legal rights of our guests and business.",
+          "",
+          "### 4. Email marketing & opt-out (CAN-SPAM)",
+          "Opting into promotional emails is never required to book a session. Every promotional email includes a working one-click unsubscribe link and our physical mailing address. Unsubscribing stops marketing emails immediately while keeping transactional booking messages active.",
+          "",
+          "### 5. Data retention & security",
+          "We retain booking, payment, and signed waiver records for as long as needed to deliver sessions, comply with tax/accounting obligations, and maintain legal records. Connections to our website and database use TLS encryption, administrative access is protected by signed HTTP-only sessions and rate-limited authentication, and guest manage/waiver/review links use unique cryptographic tokens.",
+          "",
+          "### 6. Your privacy rights",
+          "Regardless of where you live, you may request to access, correct, export, or delete personal information we hold about you (subject to records we must keep for legal, tax, or signed waiver compliance), or opt out of marketing emails at any time by writing to [{{contactEmail}}](mailto:{{contactEmail}}). We will respond within 30 days.",
+          "",
+          "### 7. Children's privacy",
+          "Our website and checkout are intended for adults aged 18 and older. While children aged 10+ may attend music production sessions with a parent or guardian, we do not knowingly collect personal information directly from children under 13 without parental involvement. If you believe a child under 13 submitted personal information directly, please contact us and we will promptly delete it.",
+        ].join("\n"),
+      },
+      {
+        id: "cookies",
+        navLabel: "Cookie Policy",
+        title: "Cookie & storage policy",
+        showCookiesTable: true,
+        body: [
+          "We keep this website clean and lightweight. **We do not use third-party advertising cookies, tracking pixels, or behavioral ad networks.** Only strictly necessary cookies and security storage are used:",
+          "",
+          "{{cookiesTable}}",
+          "",
+          "You can configure your browser to block cookies at any time, though blocking strictly necessary security or payment cookies may prevent Cloudflare Turnstile or Stripe Checkout from completing your booking.",
+        ].join("\n"),
+      },
+      {
+        id: "accessibility",
+        navLabel: "Accessibility",
+        title: "Accessibility statement",
+        body: [
+          "{{legalName}} is committed to making our website and in-person studio experiences accessible to everyone. We aim to conform with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA, including keyboard navigation, clear focus states, semantic headings, screen-reader labels, sufficient color contrast, and reduced-motion support.",
+          "",
+          "Because sessions take place in historic New York City buildings that may involve stairs or specific studio setups, please reach out before booking if you have mobility, sensory, or other accessibility needs—we will gladly provide details on each studio space and work with you on accommodations. If you encounter any barrier on this website, email [{{contactEmail}}](mailto:{{contactEmail}}) and we will help you book directly and fix the issue.",
+        ].join("\n"),
+      },
+      {
+        id: "contact-legal",
+        navLabel: "Business & legal contact",
+        title: "Business & legal contact",
+        showContactBox: true,
+        body: "For questions about these policies, privacy requests, accessibility assistance, or legal notices, contact:",
+      },
+    ],
+  };
+}
+
+export function slugifyAnchor(raw: string, fallback = "section"): string {
+  const s = raw
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 48);
+  return s || fallback;
+}
+
+export function resolvePoliciesContent(stored?: Partial<PoliciesContent> | null): PoliciesContent {
+  const base = defaultPoliciesContent();
+  if (!stored || typeof stored !== "object") return base;
+
+  const sections = Array.isArray(stored.sections)
+    ? stored.sections
+        .filter((s): s is PolicySection => Boolean(s && typeof s === "object" && String(s.title ?? "").trim()))
+        .map((s, idx) => {
+          const title = String(s.title).trim();
+          const id = slugifyAnchor(String(s.id ?? title), `section-${idx + 1}`);
+          return {
+            id,
+            navLabel: String(s.navLabel ?? title).trim() || title,
+            title,
+            body: String(s.body ?? "").trim(),
+            ...(s.showCancellationTable ? { showCancellationTable: true } : {}),
+            ...(s.showCookiesTable ? { showCookiesTable: true } : {}),
+            ...(s.showContactBox ? { showContactBox: true } : {}),
+          };
+        })
+    : base.sections;
+
+  const cookiesTable = Array.isArray(stored.cookiesTable)
+    ? stored.cookiesTable
+        .filter((r): r is CookieRow => Boolean(r && typeof r === "object" && String(r.technology ?? "").trim()))
+        .map((r) => ({
+          technology: String(r.technology).trim(),
+          purpose: String(r.purpose ?? "").trim(),
+          type: String(r.type ?? "").trim(),
+        }))
+    : base.cookiesTable;
+
+  return {
+    title: strOr(stored.title, base.title),
+    lede: strOr(stored.lede, base.lede),
+    lastUpdated: strOr(stored.lastUpdated, base.lastUpdated),
+    sections: sections.length ? sections : base.sections,
+    cookiesTable,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Participation Waiver & Recording Release (EN + ES)               */
+/* ------------------------------------------------------------------ */
+
+export type WaiverClause = {
+  heading: string;
+  body: string;
+};
+
+export type WaiverLangContent = {
+  title: string;
+  intro: string;
+  sections: WaiverClause[];
+  recording: WaiverClause;
+  minor: WaiverClause;
+  agreeLabel: string;
+  recordingLabel: string;
+  recordingHint: string;
+};
+
+export type EditableWaiverContent = {
+  version: string;
+  en: WaiverLangContent;
+  es: WaiverLangContent;
+};
+
+export function defaultWaiverContent(): EditableWaiverContent {
+  return {
+    version: WAIVER_VERSION,
+    en: {
+      title: WAIVER_COPY.en.title,
+      intro: WAIVER_COPY.en.intro,
+      sections: WAIVER_COPY.en.sections.map((s) => ({ ...s })),
+      recording: { ...WAIVER_COPY.en.recording },
+      minor: { ...WAIVER_COPY.en.minor },
+      agreeLabel: WAIVER_COPY.en.ui.agree,
+      recordingLabel: WAIVER_COPY.en.ui.recording,
+      recordingHint: WAIVER_COPY.en.ui.recordingHint,
+    },
+    es: {
+      title: WAIVER_COPY.es.title,
+      intro: WAIVER_COPY.es.intro,
+      sections: WAIVER_COPY.es.sections.map((s) => ({ ...s })),
+      recording: { ...WAIVER_COPY.es.recording },
+      minor: { ...WAIVER_COPY.es.minor },
+      agreeLabel: WAIVER_COPY.es.ui.agree,
+      recordingLabel: WAIVER_COPY.es.ui.recording,
+      recordingHint: WAIVER_COPY.es.ui.recordingHint,
+    },
+  };
+}
+
+function resolveWaiverLang(raw: Partial<WaiverLangContent> | undefined, base: WaiverLangContent): WaiverLangContent {
+  if (!raw || typeof raw !== "object") return base;
+  const sections = Array.isArray(raw.sections)
+    ? raw.sections
+        .filter((s): s is WaiverClause => Boolean(s && typeof s === "object"))
+        .map((s) => ({ heading: String(s.heading ?? "").trim(), body: String(s.body ?? "").trim() }))
+        .filter((s) => s.heading || s.body)
+    : base.sections;
+  return {
+    title: strOr(raw.title, base.title),
+    intro: strOr(raw.intro, base.intro),
+    sections: sections.length ? sections : base.sections,
+    recording: {
+      heading: strOr(raw.recording?.heading, base.recording.heading),
+      body: strOr(raw.recording?.body, base.recording.body),
+    },
+    minor: {
+      heading: strOr(raw.minor?.heading, base.minor.heading),
+      body: strOr(raw.minor?.body, base.minor.body),
+    },
+    agreeLabel: strOr(raw.agreeLabel, base.agreeLabel),
+    recordingLabel: strOr(raw.recordingLabel, base.recordingLabel),
+    recordingHint: strOr(raw.recordingHint, base.recordingHint),
+  };
+}
+
+export function resolveWaiverContent(stored?: Partial<EditableWaiverContent> | null): EditableWaiverContent {
+  const base = defaultWaiverContent();
+  if (!stored || typeof stored !== "object") return base;
+  return {
+    version: strOr(stored.version, base.version),
+    en: resolveWaiverLang(stored.en, base.en),
+    es: resolveWaiverLang(stored.es, base.es),
+  };
+}
+
+/** Exact text snapshot stored with a guest's waiver signature. */
+export function waiverSnapshotFromContent(waiver: EditableWaiverContent, lang: WaiverLang): string {
+  const c = waiver[lang];
+  return [c.title, c.intro, ...[...c.sections, c.recording, c.minor].map((s) => `${s.heading}\n${s.body}`)].join("\n\n");
+}
+
+/** Version string stored with a signature: `<version>-<lang>`. */
+export function waiverVersionFromContent(waiver: EditableWaiverContent, lang: WaiverLang): string {
+  return `${waiver.version}-${lang}`;
+}
+
+/** Auto-increment version suffix (e.g. "2026-11-v2" -> "2026-11-v3") when wording changes. */
+export function bumpWaiverVersion(current: string, todayIso = new Date().toISOString().slice(0, 10)): string {
+  const m = current.trim().match(/^(.+?)-v(\d+)$/i);
+  if (m) return `${m[1]}-v${Number(m[2]) + 1}`;
+  return `${todayIso}-v2`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Aggregate type                                                      */
+/* ------------------------------------------------------------------ */
+
+export type AllSiteContent = {
+  host: HostContent;
+  home: HomeContent;
+  pages: PagesContent;
+  business: BusinessContent;
+  faq: EditableFaqContent;
+  policies: PoliciesContent;
+  waiver: EditableWaiverContent;
+};
+
+/* ------------------------------------------------------------------ */
+/* Policy markdown block parser (pure, safe, zero raw HTML)            */
+/* ------------------------------------------------------------------ */
+
+export type PolicyBlock =
+  | { kind: "h3"; text: string }
+  | { kind: "p"; text: string }
+  | { kind: "ul"; items: string[] }
+  | { kind: "cookiesTable" };
+
+export function parsePolicyBlocks(body: string, tokens: Record<string, string>): PolicyBlock[] {
+  const expanded = body.replace(/\{\{(\w+)\}\}/g, (match, k: string) => {
+    if (k === "cookiesTable") return match;
+    return tokens[k] ?? "";
+  });
+  const lines = expanded.split(/\r?\n/);
+  const blocks: PolicyBlock[] = [];
+  let para: string[] = [];
+  let list: string[] = [];
+
+  const flushPara = () => {
+    if (para.length) {
+      blocks.push({ kind: "p", text: para.join(" ").trim() });
+      para = [];
+    }
+  };
+  const flushList = () => {
+    if (list.length) {
+      blocks.push({ kind: "ul", items: list });
+      list = [];
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushPara();
+      flushList();
+      continue;
+    }
+    if (line === "{{cookiesTable}}") {
+      flushPara();
+      flushList();
+      blocks.push({ kind: "cookiesTable" });
+      continue;
+    }
+    if (line.startsWith("### ")) {
+      flushPara();
+      flushList();
+      blocks.push({ kind: "h3", text: line.slice(4).trim() });
+      continue;
+    }
+    if (line.startsWith("- ") || line.startsWith("* ")) {
+      flushPara();
+      list.push(line.slice(2).trim());
+      continue;
+    }
+    flushList();
+    para.push(line);
+  }
+  flushPara();
+  flushList();
+  return blocks;
+}
+
+export type InlineToken =
+  | { kind: "text"; text: string }
+  | { kind: "strong"; text: string }
+  | { kind: "code"; text: string }
+  | { kind: "link"; label: string; href: string };
+
+export function parseInlineTokens(text: string): InlineToken[] {
+  const out: InlineToken[] = [];
+  const re = /(\*\*[^*]+?\*\*|`[^`]+?`|\[[^\]]+?\]\([^)]+?\))/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push({ kind: "text", text: text.slice(last, m.index) });
+    const tok = m[0];
+    if (tok.startsWith("**") && tok.endsWith("**")) {
+      out.push({ kind: "strong", text: tok.slice(2, -2) });
+    } else if (tok.startsWith("`") && tok.endsWith("`")) {
+      out.push({ kind: "code", text: tok.slice(1, -1) });
+    } else if (tok.startsWith("[")) {
+      const sep = tok.indexOf("](");
+      const label = tok.slice(1, sep);
+      const href = tok.slice(sep + 2, -1).trim();
+      if (isSafeLinkUrl(href)) out.push({ kind: "link", label, href });
+      else out.push({ kind: "text", text: label });
+    }
+    last = m.index + tok.length;
+  }
+  if (last < text.length) out.push({ kind: "text", text: text.slice(last) });
+  return out;
+}
+
+/** Public URL helper for JSON-LD / OG metadata (skips data: URIs). */
+export function publicImageForMeta(src: string | null | undefined, siteUrlFn: (p: string) => string): string | undefined {
+  if (!src) return undefined;
+  const s = src.trim();
+  if (!s || s.startsWith("data:")) return undefined;
+  if (/^https?:\/\//i.test(s)) return s;
+  if (s.startsWith("/")) return siteUrlFn(s);
+  return undefined;
+}
+
+function strOr(v: unknown, fallback: string): string {
+  return typeof v === "string" && v.trim() ? v.trim() : fallback;
+}

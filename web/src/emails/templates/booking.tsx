@@ -1,6 +1,7 @@
 /** Guest-facing booking lifecycle emails (EN + ES). */
 import { Text } from "@react-email/components";
 import { siteUrl } from "@/lib/config";
+import { instagramHandleFromUrl } from "@/lib/site-content";
 import { Layout } from "../components/Layout";
 import {
   A,
@@ -19,12 +20,54 @@ import {
   Panel,
   PriceTable,
 } from "../components/ui";
-import { alexNote, INSTAGRAM_HANDLE, signoff, t, whatToBring } from "../copy";
-import { firstName, nyTime, tr, withDot } from "../i18n";
+import { useEmailBusiness } from "../context";
+import { alexNote, signoff, t, whatToBring } from "../copy";
+import { firstName, nyTime, tr, withDot, type Lang } from "../i18n";
 import { accentFor, C, FONT_BODY } from "../theme";
 import type { BookingView, EmailOutput } from "../types";
 
 const es = (v: { lang: string }) => v.lang === "es";
+
+function InstagramTagNote({ lang, variant }: { lang: Lang; variant: "followup" | "deliverable" }) {
+  const biz = useEmailBusiness();
+  const handle = instagramHandleFromUrl(biz.instagram);
+  const isEs = lang === "es";
+  if (variant === "followup") {
+    if (!biz.instagram || !handle) return null;
+    return (
+      <P small muted>
+        {isEs ? (
+          <>
+            ¿Vas a publicar algo? Etiqueta a <A href={biz.instagram}>{handle}</A> en Instagram y lo compartimos.
+          </>
+        ) : (
+          <>
+            Posting about it? Tag <A href={biz.instagram}>{handle}</A> on Instagram and we&rsquo;ll share it.
+          </>
+        )}
+      </P>
+    );
+  }
+  return (
+    <P small style={{ margin: 0 }}>
+      {biz.instagram && handle ? (
+        isEs ? (
+          <>
+            Súbela a tus historias y etiqueta a <A href={biz.instagram}>{handle}</A>. Nos encanta escuchar lo que se crea aquí sonando por ahí.
+          </>
+        ) : (
+          <>
+            Put it on your story and tag <A href={biz.instagram}>{handle}</A>. We love hearing music made here out in the world.
+          </>
+        )
+      ) : isEs ? (
+        "Súbela a tus historias y compártela con quien quieras. Nos encanta escuchar lo que se crea aquí sonando por ahí."
+      ) : (
+        "Share it on your story or with friends. We love hearing music made here out in the world."
+      )}
+    </P>
+  );
+}
 
 function whenValue(v: BookingView) {
   return (
@@ -736,11 +779,7 @@ export function followupEmail(v: BookingView): EmailOutput {
           {es(v) ? "Dejar una reseña" : "Leave a review"}
         </Btn>
       </Actions>
-      <P small muted>
-        {es(v)
-          ? `¿Vas a publicar algo? Etiqueta a ${INSTAGRAM_HANDLE} en Instagram y lo compartimos.`
-          : `Posting about it? Tag ${INSTAGRAM_HANDLE} on Instagram and we'll share it.`}
-      </P>
+      <InstagramTagNote lang={v.lang} variant="followup" />
       <Divider />
       <P>
         {es(v) ? (
@@ -857,11 +896,7 @@ export function deliverableReadyEmail(
         <P style={{ margin: "0 0 4px", fontWeight: 700 }}>
           {es(v) ? "Compártela 📣" : "Share it 📣"}
         </P>
-        <P small style={{ margin: 0 }}>
-          {es(v)
-            ? `Súbela a tus historias y etiqueta a ${INSTAGRAM_HANDLE}. Nos encanta escuchar lo que se crea aquí sonando por ahí.`
-            : `Put it on your story and tag ${INSTAGRAM_HANDLE}. We love hearing music made here out in the world.`}
-        </P>
+        <InstagramTagNote lang={v.lang} variant="deliverable" />
       </Panel>
       {!v.hasReview ? (
         <P>

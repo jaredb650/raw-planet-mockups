@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GIFT_CARD_MAX_CENTS, GIFT_CARD_MIN_CENTS } from "@/lib/giftcards";
-import { getActiveExperiences } from "@/lib/queries/public";
-import { formatMoney } from "@/lib/money";
-import { todayKey } from "@/lib/time";
 import { GiftCardBalance, GiftCardForm } from "@/components/booking/GiftCardForm";
 import styles from "@/components/booking/pages.module.css";
+import { GIFT_CARD_MAX_CENTS, GIFT_CARD_MIN_CENTS } from "@/lib/giftcards";
+import { formatMoney } from "@/lib/money";
+import { getActiveExperiences } from "@/lib/queries/public";
+import { getPagesContent } from "@/lib/site-content-db";
+import { todayKey } from "@/lib/time";
 
 export const metadata: Metadata = {
   title: "Gift cards",
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function GiftCardsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams;
-  const experiences = await getActiveExperiences();
+  const [sp, experiences, pages] = await Promise.all([searchParams, getActiveExperiences(), getPagesContent()]);
+  const gc = pages.giftCards;
   // Presets anchored to real prices: one guest and two guests for the standard session.
   const anchor = experiences.find((e) => e.minGuests <= 2) ?? experiences[0];
   const base = anchor ? Math.min(...anchor.durationOptions.map((o) => o.priceCents)) : 15000;
@@ -38,11 +39,11 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
         ) : null}
         <header className={styles.head}>
           <div>
-            <p className="eyebrow">Gift cards</p>
-            <h1 className={styles.title}>Give them two hours to lose track</h1>
+            <p className="eyebrow">{gc.eyebrow}</p>
+            <h1 className={styles.title}>{gc.title}</h1>
           </div>
           <p className="lede">
-            Good for any experience: music production, learning to DJ or meditation. From {formatMoney(GIFT_CARD_MIN_CENTS)}.
+            {gc.lede} From {formatMoney(GIFT_CARD_MIN_CENTS)}.
           </p>
         </header>
         <GiftCardForm presets={shown} minCents={GIFT_CARD_MIN_CENTS} maxCents={GIFT_CARD_MAX_CENTS} today={todayKey()} />
@@ -53,11 +54,8 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
             <GiftCardBalance />
           </div>
           <div className={styles.cardSoft}>
-            <h2 className={styles.cardTitle}>Rather gift a set time?</h2>
-            <p className="muted">
-              Book the session yourself and tick &ldquo;This session is a gift&rdquo; at checkout. We&rsquo;ll send them a card with the date,
-              and they can move it if it doesn&rsquo;t suit.
-            </p>
+            <h2 className={styles.cardTitle}>{gc.giftTimeTitle}</h2>
+            <p className="muted">{gc.giftTimeBody}</p>
             <Link href="/book" className="btn btn--ghost btn--sm">
               Pick a time
             </Link>

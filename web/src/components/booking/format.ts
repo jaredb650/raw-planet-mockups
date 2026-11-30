@@ -27,11 +27,11 @@ export function sortedDurations(e: Pick<PublicExperience, "durationOptions">) {
   return [...e.durationOptions].sort((a, b) => a.minutes - b.minutes);
 }
 
-/** "$150 per person" / "$300 per session" for the shortest option. */
+/** "From $150 per person": always a floor, matching site priceLabel (seasonal/smart pricing can move it). */
 export function fromPriceLabel(e: PublicExperience): string {
   const prices = e.durationOptions.map((o) => o.priceCents);
   const unit = e.pricingMode === "per_session" ? "per session" : "per person";
-  return `${new Set(prices).size > 1 || e.priceVaries ? "From " : ""}${formatMoney(Math.min(...prices))} ${unit}`;
+  return `From ${formatMoney(Math.min(...prices))} ${unit}`;
 }
 
 /** Minimum buyout rate in cents for a private session, or null if quoted on request. */

@@ -11,6 +11,7 @@ import { getSetting, getStringSetting } from "@/lib/automation/settings";
 import { MAX_SEND_ATTEMPTS, PLATFORM_SOURCES } from "@/lib/automation/rules";
 import { hostNotificationEmail, integrations, siteUrl } from "@/lib/config";
 import { sendEmail } from "@/lib/email/send";
+import { getBusinessContent } from "@/lib/site-content-db";
 import { unsubUrl } from "@/lib/unsubscribe-token";
 import { renderEmail } from "@/emails/render";
 import { langOf, type Lang } from "@/emails/i18n";
@@ -113,13 +114,15 @@ export const postalAddress = () => getStringSetting("postalAddress");
 
 async function sendMarketing(opts: { to: string; customerId: string; lang: Lang; template: string; build: (url: string) => EmailOutput }) {
   const url = unsubUrl(opts.customerId, opts.lang);
-  const r = await renderEmail(opts.build(url));
+  const business = await getBusinessContent();
+  const r = await renderEmail(opts.build(url), business);
   return sendEmail({
     to: opts.to,
     subject: r.subject,
     html: r.html,
     text: r.text,
     template: opts.template,
+    replyTo: business.contactEmail,
     headers: { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   });
 }
@@ -130,7 +133,8 @@ const campaignOutput = (c: Pick<Campaign, "subject" | "body">, lang: Lang, unsub
 /** The draft as a recipient would see it, for the sandboxed preview. */
 export async function campaignPreviewHtml(c: Campaign): Promise<string> {
   const lang = langOf(c.segment.language);
-  return (await renderEmail(campaignOutput(c, lang, unsubUrl("test", lang), await postalAddress()))).html;
+  const [address, business] = await Promise.all([postalAddress(), getBusinessContent()]);
+  return (await renderEmail(campaignOutput(c, lang, unsubUrl("test", lang), address), business)).html;
 }
 
 /** Always allowed, even with no mailing address yet. The "test" id makes the unsubscribe link a harmless demo. */

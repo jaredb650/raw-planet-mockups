@@ -1,8 +1,9 @@
 /** Shared voice: Alex's notes, what-to-bring tips and common phrases (EN + ES). */
 import { BUSINESS } from "@/lib/config";
+import { instagramHandleFromUrl } from "@/lib/site-content";
 import type { Lang } from "./i18n";
 
-export const INSTAGRAM_HANDLE = "@" + BUSINESS.instagram.replace(/\/$/, "").split("/").pop();
+export const INSTAGRAM_HANDLE = instagramHandleFromUrl(BUSINESS.instagram) ?? "@raw_planetofc";
 
 export const signoff = (lang: Lang) => (lang === "es" ? "Alex Gentil · productor, DJ y tu anfitrión" : "Alex Gentil · producer, DJ & your host");
 

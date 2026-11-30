@@ -6,8 +6,28 @@ import forms from "./Forms.module.css";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | { kind: "error"; message: string; field?: string };
 
-export function WaiverForm({ code, token, lang, guests, signed }: { code: string; token: string; lang: WaiverLang; guests: number; signed: number }) {
-  const t = WAIVER_COPY[lang].ui;
+export function WaiverForm({
+  code,
+  token,
+  lang,
+  guests,
+  signed,
+  labels,
+}: {
+  code: string;
+  token: string;
+  lang: WaiverLang;
+  guests: number;
+  signed: number;
+  labels?: { agree?: string; recording?: string; recordingHint?: string };
+}) {
+  const baseT = WAIVER_COPY[lang].ui;
+  const t = {
+    ...baseT,
+    ...(labels?.agree ? { agree: labels.agree } : {}),
+    ...(labels?.recording ? { recording: labels.recording } : {}),
+    ...(labels?.recordingHint ? { recordingHint: labels.recordingHint } : {}),
+  };
   const [state, setState] = useState<State>({ kind: "idle" });
   const [count, setCount] = useState(signed);
   const [forMinor, setForMinor] = useState(false);

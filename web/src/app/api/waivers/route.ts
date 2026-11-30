@@ -4,7 +4,9 @@ import { clientIp } from "@/app/api/_lib/http";
 import { fail, json, limited, readBody, sameOrigin } from "@/components/site/server/api";
 import { getDb } from "@/lib/db";
 import { waivers } from "@/lib/db/schema";
-import { alreadySigned, signingState, WAIVER_COPY, waiverSnapshot, waiverVersion } from "@/lib/waiver";
+import { alreadySigned, signingState, WAIVER_COPY } from "@/lib/waiver";
+import { waiverSnapshotFromContent, waiverVersionFromContent } from "@/lib/site-content";
+import { getWaiverContent } from "@/lib/site-content-db";
 import { getBookingForWaiver } from "@/lib/waiver-token";
 
 const Body = z
@@ -32,6 +34,10 @@ export async function POST(req: Request) {
   const booking = await getBookingForWaiver(d.code, d.token);
   if (!booking) return fail(t.badBody, 403);
 
+  const waiverContent = await getWaiverContent();
+  const currentVersion = waiverVersionFromContent(waiverContent, d.lang);
+  const currentSnapshot = waiverSnapshotFromContent(waiverContent, d.lang);
+
   const signer = { signerName: d.name, minorName: d.forMinor ? d.minorName : null };
   const db = await getDb();
   // Lock per booking so two guests signing at once can't slip past the signer limit.
@@ -50,8 +56,8 @@ export async function POST(req: Request) {
           .update(waivers)
           .set({
             recordingConsent: d.recording,
-            waiverVersion: waiverVersion(d.lang),
-            waiverText: waiverSnapshot(d.lang),
+            waiverVersion: currentVersion,
+            waiverText: currentSnapshot,
             ip: clientIp(req.headers),
             userAgent: req.headers.get("user-agent")?.slice(0, 500) ?? null,
           })
@@ -64,8 +70,8 @@ export async function POST(req: Request) {
       bookingId: booking.id,
       ...signer,
       recordingConsent: d.recording,
-      waiverVersion: waiverVersion(d.lang),
-      waiverText: waiverSnapshot(d.lang),
+      waiverVersion: currentVersion,
+      waiverText: currentSnapshot,
       ip: clientIp(req.headers),
       userAgent: req.headers.get("user-agent")?.slice(0, 500) ?? null,
     });
