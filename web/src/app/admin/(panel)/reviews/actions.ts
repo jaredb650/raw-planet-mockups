@@ -1,6 +1,7 @@
 "use server";
 
 import { isSafeHttpUrl } from "@/app/api/_lib/http";
+import { saveReviewSourceUrl } from "@/lib/review-source-urls";
 import { videoEmbed } from "@/lib/video";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -61,8 +62,7 @@ export async function sourceUrlReviewAction(_p: ActionResult, fd: FormData): Pro
   return adminAction(async () => {
     const url = str(fd, "sourceUrl").trim();
     if (url && !isSafeHttpUrl(url)) throw new Error("Paste a full link starting with https://");
-    const db = await getDb();
-    await db.update(reviews).set({ sourceUrl: url || null }).where(eq(reviews.id, id(fd)));
+    await saveReviewSourceUrl(id(fd), url || null);
     publicPages();
     return url ? "Original review link saved." : "Original review link removed.";
   });
@@ -70,8 +70,10 @@ export async function sourceUrlReviewAction(_p: ActionResult, fd: FormData): Pro
 
 export async function deleteReviewAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   return adminAction(async () => {
+    const reviewId = id(fd);
     const db = await getDb();
-    await db.delete(reviews).where(eq(reviews.id, id(fd)));
+    await db.delete(reviews).where(eq(reviews.id, reviewId));
+    await saveReviewSourceUrl(reviewId, null);
     publicPages();
     return "Review deleted.";
   });
@@ -95,16 +97,21 @@ export async function addReviewAction(_p: ActionResult, fd: FormData): Promise<A
     const sourceUrl = str(fd, "sourceUrl").trim();
     if (sourceUrl && !isSafeHttpUrl(sourceUrl)) throw new Error("Original review link must be a full https:// link.");
     const db = await getDb();
-    await db.insert(reviews).values({
-      videoUrl: videoUrl || null,
-      sourceUrl: sourceUrl || null,
-      ...v,
-      rating,
-      location: optStr(fd, "location"),
-      experienceId: optStr(fd, "experienceId"),
-      reviewDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? fromLocal(date, "12:00") : new Date(),
-      status: bool(fd, "publish") ? "published" : "pending",
-    });
+    const [inserted] = await db
+      .insert(reviews)
+      .values({
+        videoUrl: videoUrl || null,
+        ...v,
+        rating,
+        location: optStr(fd, "location"),
+        experienceId: optStr(fd, "experienceId"),
+        reviewDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? fromLocal(date, "12:00") : new Date(),
+        status: bool(fd, "publish") ? "published" : "pending",
+      })
+      .returning({ id: reviews.id });
+    if (inserted && sourceUrl) {
+      await saveReviewSourceUrl(inserted.id, sourceUrl);
+    }
     publicPages();
     return "Review added.";
   });

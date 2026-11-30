@@ -7,7 +7,7 @@ import { fmt, todayKey } from "@/lib/time";
 import { PageHeader, Panel, Empty } from "@/components/admin/PageHeader";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/admin/ActionForm";
 import { ExpName, Pill } from "@/components/admin/Pill";
-import { isSafeHttpUrl } from "@/app/api/_lib/http";
+import { getAllReviewSourceUrls } from "@/lib/review-source-urls";
 import { addReviewAction, deleteReviewAction, featureReviewAction, replyReviewAction, setReviewStatusAction, sourceUrlReviewAction, videoReviewAction } from "./actions";
 import a from "@/components/admin/admin.module.css";
 import r from "@/components/admin/reviews.module.css";
@@ -48,7 +48,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     .from(reviews);
   const requested = one(sp.status) as Tab;
   const tab: Tab = TABS.some((t) => t.v === requested) ? requested : Number(counts?.pending ?? 0) > 0 ? "pending" : "published";
-  const [rows, exps] = await Promise.all([
+  const [rows, exps, sourceUrls] = await Promise.all([
     db
       .select({ rv: reviews, exp: experiences.shortName, theme: experiences.theme, code: bookings.code })
       .from(reviews)
@@ -58,6 +58,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       .orderBy(desc(reviews.featured), desc(sql`coalesce(${reviews.reviewDate}, ${reviews.createdAt})`))
       .limit(200),
     db.select({ id: experiences.id, name: experiences.shortName }).from(experiences).orderBy(asc(experiences.sortOrder)),
+    getAllReviewSourceUrls(),
   ]);
 
   return (
@@ -86,7 +87,9 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
               <Empty>{tab === "pending" ? "No reviews waiting. New ones from guests land here first." : "Nothing here."}</Empty>
             </Panel>
           ) : (
-            rows.map(({ rv, exp, theme, code }) => (
+            rows.map(({ rv, exp, theme, code }) => {
+              const sourceUrl = sourceUrls.get(rv.id) ?? null;
+              return (
               <article key={rv.id} className={`${a.panel} ${r.card} ${rv.featured ? r.featured : ""}`}>
                 <header className={r.head}>
                   <div>
@@ -110,10 +113,10 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                           </Link>
                         </>
                       )}
-                      {rv.sourceUrl && isSafeHttpUrl(rv.sourceUrl) && (
+                      {sourceUrl && (
                         <>
                           {" · "}
-                          <a href={rv.sourceUrl} target="_blank" rel="noopener noreferrer" className={a.ext}>
+                          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={a.ext}>
                             Original review ↗
                           </a>
                         </>
@@ -168,7 +171,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                     </ActionForm>
                   </details>
                   <details className={r.more}>
-                    <summary className={`${a.btn} ${a.btnSm} ${a.btnGhost}`}>{rv.sourceUrl ? "Edit link" : "Add link"}</summary>
+                    <summary className={`${a.btn} ${a.btnSm} ${a.btnGhost}`}>{sourceUrl ? "Edit link" : "Add link"}</summary>
                     <ActionForm action={sourceUrlReviewAction} className={r.replyForm}>
                       <input type="hidden" name="id" value={rv.id} />
                       <label htmlFor={`src-${rv.id}`}>Original review link</label>
@@ -179,7 +182,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                         inputMode="url"
                         autoComplete="off"
                         className={a.input}
-                        defaultValue={rv.sourceUrl ?? ""}
+                        defaultValue={sourceUrl ?? ""}
                         placeholder="https://www.airbnb.com/experiences/… or Google / Viator link"
                       />
                       <p className={a.hint}>Lets customers check the original review on Airbnb, Google, or Viator. Leave empty and save to remove it.</p>
@@ -212,7 +215,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                   </ActionForm>
                 </div>
               </article>
-            ))
+              );
+            })
           )}
         </div>
 
