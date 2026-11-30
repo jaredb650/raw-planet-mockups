@@ -539,8 +539,9 @@ export function HomeContentEditor({ initial, action }: { initial: HomeContent; a
 
             <SinglePhotoPicker
               label="Hero main photo"
-              hint="Full-width photo behind the hero headline."
+              hint="Full-width photo behind the hero headline. Set what stays in view separately for desktop and phone."
               value={s.heroMainPhoto}
+              deviceFocal={{ fallback: "50% 24%" }}
               onChange={(p) => p && set("heroMainPhoto", p)}
             />
           </div>

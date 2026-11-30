@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   bumpWaiverVersion,
+  cleanObjectPosition,
+  formatFocalPoint,
+  parseFocalPoint,
   defaultBusinessContent,
   defaultFaqContent,
   defaultHomeContent,
@@ -263,5 +266,29 @@ describe("site-content resolvers and defaults", () => {
     const hiddenIgRendered = await renderEmail(TEMPLATES.followup_review.render({ lang: "en", theme: "production" }), hiddenIgBiz);
     expect(hiddenIgRendered.html).not.toContain("Instagram");
     expect(hiddenIgRendered.html).not.toContain("@raw_planetofc");
+  });
+});
+
+describe("hero focal points", () => {
+  const fallback = { src: "/media/a.jpg", alt: "A", objectPosition: "50% 24%" };
+
+  it("keeps a phone focus separately from the desktop one", () => {
+    const p = sanitizePhoto({ src: "/media/b.jpg", alt: "B", objectPosition: "60% 30%", mobileObjectPosition: "12% 40%" }, fallback);
+    expect(p).toEqual({ src: "/media/b.jpg", alt: "B", objectPosition: "60% 30%", mobileObjectPosition: "12% 40%" });
+  });
+
+  it("drops positions that could break out of a style attribute", () => {
+    const p = sanitizePhoto({ src: "/media/b.jpg", alt: "B", objectPosition: "1%; background:url(x)", mobileObjectPosition: "2% 3%}" }, fallback);
+    expect(p.objectPosition).toBeUndefined();
+    expect(p.mobileObjectPosition).toBeUndefined();
+    expect(cleanObjectPosition("left top")).toBe("left top");
+  });
+
+  it("parses and formats click positions, clamped to the photo", () => {
+    expect(parseFocalPoint("12.5% 80%")).toEqual({ x: 12.5, y: 80 });
+    expect(parseFocalPoint("left top")).toEqual({ x: 50, y: 50 });
+    expect(parseFocalPoint(undefined)).toEqual({ x: 50, y: 50 });
+    expect(formatFocalPoint(-4, 103.6)).toBe("0% 100%");
+    expect(formatFocalPoint(33.4, 66.6)).toBe("33% 67%");
   });
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { EventCard } from "@/components/site/EventCard";
 import { ExperienceRows } from "@/components/site/ExperienceRow";
@@ -64,7 +65,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             preload
             sizes="100vw"
             className={styles.heroBg}
-            style={home.heroMainPhoto.objectPosition ? { objectPosition: home.heroMainPhoto.objectPosition } : undefined}
+            style={
+              {
+                ...(home.heroMainPhoto.objectPosition ? { "--pos": home.heroMainPhoto.objectPosition } : {}),
+                ...(home.heroMainPhoto.mobileObjectPosition ? { "--pos-m": home.heroMainPhoto.mobileObjectPosition } : {}),
+              } as CSSProperties
+            }
           />
           <div className={styles.heroScrim} aria-hidden="true" />
         </div>

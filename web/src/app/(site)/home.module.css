@@ -29,7 +29,8 @@
 }
 .heroBg {
   object-fit: cover;
-  object-position: 50% 24%;
+  /* --pos / --pos-m are the admin-set desktop and phone focal points */
+  object-position: var(--pos, 50% 24%);
 }
 .heroScrim {
   position: absolute;
@@ -190,7 +191,7 @@
     min-height: min(80svh, 620px);
     padding: clamp(148px, 28vh, 220px) 0 44px;
   }
-  .heroBg { object-position: 46% 22%; }
+  .heroBg { object-position: var(--pos-m, var(--pos, 50% 24%)); }
   .heroTitle { font-size: 11vw; margin-bottom: 24px; }
   .heroMeta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 20px; margin-top: 28px; padding-top: 20px; font-size: 0.85rem; }
   .heroMeta strong { font-size: 1.45rem; }

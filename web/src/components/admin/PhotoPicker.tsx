@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { djPhotos, hostPhotos, meditationStills, productionPhotos } from "@/content/media";
 import { isSafePhotoSrc } from "@/lib/experience-meta";
 import type { EditablePhoto } from "@/lib/site-content";
+import { DeviceFocalEditor } from "./DeviceFocalEditor";
 import a from "./admin.module.css";
 import e from "./exp.module.css";
 import c from "./content.module.css";
@@ -61,6 +62,14 @@ function altFromFilename(name: string): string {
     .slice(0, 120);
 }
 
+/** Carries crop focus over when the photo itself is swapped. */
+function keepFocus(value: EditablePhoto | null): Pick<EditablePhoto, "objectPosition" | "mobileObjectPosition"> {
+  return {
+    ...(value?.objectPosition ? { objectPosition: value.objectPosition } : {}),
+    ...(value?.mobileObjectPosition ? { mobileObjectPosition: value.mobileObjectPosition } : {}),
+  };
+}
+
 const FOCAL_PRESETS: { label: string; value: string }[] = [
   { label: "Center (default)", value: "" },
   { label: "Top center (good for portraits)", value: "50% 20%" },
@@ -80,6 +89,7 @@ export function SinglePhotoPicker({
   compact = false,
   portrait = false,
   showFocal = true,
+  deviceFocal,
   inputName,
 }: {
   label: string;
@@ -90,6 +100,8 @@ export function SinglePhotoPicker({
   compact?: boolean;
   portrait?: boolean;
   showFocal?: boolean;
+  /** Replace the preset dropdown with click-to-set desktop + phone focus; `fallback` is the site's default position. */
+  deviceFocal?: { fallback: string };
   /** Optional hidden input name to serialize as JSON inside a form */
   inputName?: string;
 }) {
@@ -112,7 +124,7 @@ export function SinglePhotoPicker({
       onChange({
         src: compressed.src,
         alt: value?.alt || altFromFilename(file.name) || label,
-        ...(value?.objectPosition ? { objectPosition: value.objectPosition } : {}),
+        ...keepFocus(value),
       });
     } catch (ex) {
       setErr(ex instanceof Error ? ex.message : "Could not process image.");
@@ -133,7 +145,7 @@ export function SinglePhotoPicker({
     onChange({
       src: trimmed,
       alt: value?.alt || label,
-      ...(value?.objectPosition ? { objectPosition: value.objectPosition } : {}),
+      ...keepFocus(value),
     });
     setUrlInput("");
   }
@@ -199,7 +211,7 @@ export function SinglePhotoPicker({
           </div>
 
           {value && (
-            <div className={a.formRow} style={{ ["--cols" as string]: showFocal ? 2 : 1, gap: 8 }}>
+            <div className={a.formRow} style={{ ["--cols" as string]: showFocal && !deviceFocal ? 2 : 1, gap: 8 }}>
               <input
                 type="text"
                 className={`${a.input} ${a.inputSm}`}
@@ -208,7 +220,7 @@ export function SinglePhotoPicker({
                 aria-label={`${label} description`}
                 onChange={(ev) => onChange({ ...value, alt: ev.target.value })}
               />
-              {showFocal && (
+              {showFocal && !deviceFocal && (
                 <select
                   className={`${a.select} ${a.inputSm}`}
                   value={isCustomFocal ? "__custom__" : focalValue}
@@ -216,11 +228,7 @@ export function SinglePhotoPicker({
                   onChange={(ev) => {
                     const nextPos = ev.target.value;
                     if (nextPos === "__custom__") return;
-                    onChange({
-                      src: value.src,
-                      alt: value.alt,
-                      ...(nextPos ? { objectPosition: nextPos } : {}),
-                    });
+                    onChange({ ...value, objectPosition: nextPos || undefined });
                   }}
                 >
                   {FOCAL_PRESETS.map((fp) => (
@@ -261,7 +269,7 @@ export function SinglePhotoPicker({
                             onChange({
                               src: item.src,
                               alt: item.alt,
-                              ...(value?.objectPosition ? { objectPosition: value.objectPosition } : {}),
+                              ...keepFocus(value),
                             });
                           }}
                           title={item.alt}
@@ -279,6 +287,7 @@ export function SinglePhotoPicker({
           </details>
         </div>
       </div>
+      {deviceFocal && value && <DeviceFocalEditor value={value} onChange={onChange} fallback={deviceFocal.fallback} />}
     </div>
   );
 }

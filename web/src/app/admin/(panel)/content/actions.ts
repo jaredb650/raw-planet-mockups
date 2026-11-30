@@ -38,6 +38,7 @@ const photoSchema = z
     src: z.string().trim().min(1, "Choose or upload a photo."),
     alt: z.string().trim().max(240).optional().default(""),
     objectPosition: z.string().trim().max(40).optional(),
+    mobileObjectPosition: z.string().trim().max(40).optional(),
   })
   .superRefine((val, ctx) => {
     if (!isSafePhotoSrc(val.src)) {
@@ -68,6 +69,7 @@ function cleanPhoto(p: z.infer<typeof photoSchema>): EditablePhoto {
     src: p.src,
     alt: p.alt || "Studio photo",
     ...(p.objectPosition ? { objectPosition: p.objectPosition } : {}),
+    ...(p.mobileObjectPosition ? { mobileObjectPosition: p.mobileObjectPosition } : {}),
   };
 }
 

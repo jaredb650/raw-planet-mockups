@@ -20,7 +20,28 @@ export type EditablePhoto = {
   src: string;
   alt: string;
   objectPosition?: string;
+  /** Phone-only crop focus; falls back to objectPosition when unset. */
+  mobileObjectPosition?: string;
 };
+
+/** Keeps only characters valid in an object-position value, so it can't break out of a style attribute. */
+export function cleanObjectPosition(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const s = raw.trim().slice(0, 40);
+  return /^[0-9a-z%.\s-]+$/i.test(s) ? s : "";
+}
+
+/** Parses an "x% y%" object-position into 0–100 numbers; anything else reads as centered. */
+export function parseFocalPoint(pos: string | undefined): { x: number; y: number } {
+  const m = /^(-?\d+(?:\.\d+)?)%\s+(-?\d+(?:\.\d+)?)%$/.exec((pos ?? "").trim());
+  const clamp = (n: number) => Math.min(100, Math.max(0, n));
+  return m ? { x: clamp(Number(m[1])), y: clamp(Number(m[2])) } : { x: 50, y: 50 };
+}
+
+export function formatFocalPoint(x: number, y: number): string {
+  const r = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
+  return `${r(x)}% ${r(y)}%`;
+}
 
 export function isSafeLinkUrl(raw: string): boolean {
   const s = raw.trim();
@@ -41,11 +62,13 @@ export function sanitizePhoto(raw: unknown, fallback: EditablePhoto): EditablePh
   const src = typeof r.src === "string" ? r.src.trim() : "";
   if (!src || !isSafePhotoSrc(src)) return fallback;
   const alt = typeof r.alt === "string" ? r.alt.trim().slice(0, 240) : "";
-  const pos = typeof r.objectPosition === "string" ? r.objectPosition.trim().slice(0, 40) : "";
+  const pos = cleanObjectPosition(r.objectPosition);
+  const mobilePos = cleanObjectPosition(r.mobileObjectPosition);
   return {
     src,
     alt: alt || fallback.alt,
     ...(pos ? { objectPosition: pos } : fallback.objectPosition && src === fallback.src ? { objectPosition: fallback.objectPosition } : {}),
+    ...(mobilePos ? { mobileObjectPosition: mobilePos } : {}),
   };
 }
 
@@ -56,11 +79,13 @@ export function sanitizeOptionalPhoto(raw: unknown): EditablePhoto | null {
   const src = typeof r.src === "string" ? r.src.trim() : "";
   if (!src || !isSafePhotoSrc(src)) return null;
   const alt = typeof r.alt === "string" ? r.alt.trim().slice(0, 240) : "";
-  const pos = typeof r.objectPosition === "string" ? r.objectPosition.trim().slice(0, 40) : "";
+  const pos = cleanObjectPosition(r.objectPosition);
+  const mobilePos = cleanObjectPosition(r.mobileObjectPosition);
   return {
     src,
     alt: alt || "Studio photo",
     ...(pos ? { objectPosition: pos } : {}),
+    ...(mobilePos ? { mobileObjectPosition: mobilePos } : {}),
   };
 }
 
