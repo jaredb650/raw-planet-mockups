@@ -1,5 +1,6 @@
 "use server";
 
+import { isSafeHttpUrl } from "@/app/api/_lib/http";
 import { videoEmbed } from "@/lib/video";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -55,6 +56,18 @@ export async function videoReviewAction(_p: ActionResult, fd: FormData): Promise
   });
 }
 
+/** Attach (or clear) a link to the original external review so guests can verify it. */
+export async function sourceUrlReviewAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  return adminAction(async () => {
+    const url = str(fd, "sourceUrl").trim();
+    if (url && !isSafeHttpUrl(url)) throw new Error("Paste a full link starting with https://");
+    const db = await getDb();
+    await db.update(reviews).set({ sourceUrl: url || null }).where(eq(reviews.id, id(fd)));
+    publicPages();
+    return url ? "Original review link saved." : "Original review link removed.";
+  });
+}
+
 export async function deleteReviewAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   return adminAction(async () => {
     const db = await getDb();
@@ -79,9 +92,12 @@ export async function addReviewAction(_p: ActionResult, fd: FormData): Promise<A
     const date = str(fd, "reviewDate");
     const videoUrl = str(fd, "videoUrl").trim();
     if (videoUrl && !videoEmbed(videoUrl)) throw new Error("Use a YouTube or Vimeo link, or a direct .mp4 link.");
+    const sourceUrl = str(fd, "sourceUrl").trim();
+    if (sourceUrl && !isSafeHttpUrl(sourceUrl)) throw new Error("Original review link must be a full https:// link.");
     const db = await getDb();
     await db.insert(reviews).values({
       videoUrl: videoUrl || null,
+      sourceUrl: sourceUrl || null,
       ...v,
       rating,
       location: optStr(fd, "location"),

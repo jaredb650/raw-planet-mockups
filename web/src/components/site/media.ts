@@ -26,7 +26,7 @@ const WELLNESS = meditationStills;
 const pick = (src: string) => [...productionPhotos, ...djPhotos, ...hostPhotos, ...meditationStills].find((m) => m.src === src)!;
 
 export const SITE_MEDIA = {
-  heroMain: pick("/media/dj/dj-01.jpg"),
+  heroMain: pick("/media/production/prod-02.jpg"),
   heroSnap: pick("/media/production/prod-05.jpg"),
   host: pick("/media/production/prod-07.jpg"),
   hostAlt: pick("/media/dj/dj-09.jpg"),

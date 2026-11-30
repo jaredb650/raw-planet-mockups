@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cardPhotoFor, SITE_MEDIA } from "@/components/site/media";
 import { JsonLd } from "@/components/site/JsonLd";
-import { priceLabel, themeOf } from "@/components/site/format";
+import { priceLabel, reviewSourceLinkLabel, themeOf } from "@/components/site/format";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { Stars } from "@/components/site/Stars";
 import { COHOSTS, HOST } from "@/content/site";
@@ -241,7 +241,8 @@ export default async function AboutPage() {
                       <>
                         {" · "}
                         <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">
-                          Read on Airbnb<span className="sr-only"> (opens in a new tab)</span>
+                          {reviewSourceLinkLabel(r.source)}
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       </>
                     ) : null}

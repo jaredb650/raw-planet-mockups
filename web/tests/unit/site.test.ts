@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pullQuote } from "@/components/site/format";
+import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
 import { reviewEligibility } from "@/components/site/queries";
 
 describe("pullQuote", () => {
@@ -19,6 +19,16 @@ describe("pullQuote", () => {
     expect(r.trimmed).toBe(true);
     expect(r.text.endsWith(" …")).toBe(true);
     expect(r.text.length).toBeLessThanOrEqual(42);
+  });
+});
+
+describe("reviewSourceLinkLabel", () => {
+  it("labels known external review sources and falls back cleanly", () => {
+    expect(reviewSourceLinkLabel("airbnb")).toBe("Read on Airbnb");
+    expect(reviewSourceLinkLabel("google")).toBe("Read on Google");
+    expect(reviewSourceLinkLabel("viator")).toBe("Read on Viator");
+    expect(reviewSourceLinkLabel("direct")).toBe("View original review");
+    expect(reviewSourceLinkLabel("other")).toBe("View original review");
   });
 });
 

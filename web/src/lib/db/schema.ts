@@ -466,6 +466,8 @@ export const reviews = pgTable(
     hostReply: text("host_reply"),
     /** Video testimonial: a public URL (YouTube/Vimeo/Instagram) or a /media path. */
     videoUrl: text("video_url"),
+    /** Optional link to the original review on Airbnb, Google, Viator, etc. */
+    sourceUrl: text("source_url"),
     reviewDate: ts("review_date"),
     createdAt: createdAt(),
   },

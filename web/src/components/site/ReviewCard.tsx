@@ -1,11 +1,20 @@
 import { fmt } from "@/lib/time";
 import type { PublicReview } from "@/lib/queries/public";
+import { reviewSourceLinkLabel } from "./format";
 import { Stars } from "./Stars";
 import styles from "./ReviewCard.module.css";
 
 const SOURCE: Record<string, string> = { airbnb: "Airbnb", direct: "Booked direct", google: "Google", viator: "Viator" };
 
 export function ReviewCard({ review, experienceName, showStars = true }: { review: PublicReview; experienceName?: string; showStars?: boolean }) {
+  const metaPrefix = [
+    experienceName,
+    review.sourceUrl ? null : (SOURCE[review.source] ?? review.source),
+    review.date ? fmt(review.date, "MMM yyyy") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <figure className={styles.card} id={`review-${review.id}`}>
       {showStars ? <Stars value={review.rating} label={`${review.rating} out of 5 stars`} /> : null}
@@ -20,14 +29,13 @@ export function ReviewCard({ review, experienceName, showStars = true }: { revie
           <strong>{review.name}</strong>
           {review.location ? <span className={styles.loc}>{review.location}</span> : null}
           <span className={styles.meta}>
-            {[experienceName, review.sourceUrl ? null : (SOURCE[review.source] ?? review.source), review.date ? fmt(review.date, "MMM yyyy") : null]
-              .filter(Boolean)
-              .join(" · ")}
+            {metaPrefix}
             {review.sourceUrl ? (
               <>
-                {" · "}
+                {metaPrefix ? " · " : null}
                 <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className={styles.source}>
-                  Read on Airbnb<span className="sr-only"> (opens in a new tab)</span>
+                  {reviewSourceLinkLabel(review.source)}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </>
             ) : null}

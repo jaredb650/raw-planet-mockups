@@ -86,3 +86,14 @@ export function pullQuote(body: string, max = 180): { text: string; trimmed: boo
   if (first.length <= max + 40) return { text: `${first} …`, trimmed: true };
   return { text: `${clean.slice(0, max).replace(/\s+\S*$/, "")} …`, trimmed: true };
 }
+
+const REVIEW_SOURCE_LINK: Record<string, string> = {
+  airbnb: "Read on Airbnb",
+  google: "Read on Google",
+  viator: "Read on Viator",
+};
+
+/** Outbound link text for verifying a review on its original platform. */
+export function reviewSourceLinkLabel(source: string): string {
+  return REVIEW_SOURCE_LINK[source] ?? "View original review";
+}

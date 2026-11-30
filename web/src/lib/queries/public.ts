@@ -9,6 +9,7 @@ import { addons, eventRsvps, events, experiences, pricingRules, reviews, type Ex
 import { BUSINESS } from "@/lib/config";
 import { defaultMetaForSlug, type ExperienceMeta } from "@/lib/experience-meta";
 import { getAllExperienceMeta } from "@/lib/experience-meta-db";
+import { isSafeHttpUrl } from "@/app/api/_lib/http";
 import { todayKey } from "@/lib/time";
 
 export type PublicExperience = Pick<
@@ -67,7 +68,7 @@ export type PublicReview = {
   id: string; name: string; location: string | null; rating: number; body: string; source: string;
   experienceSlug: string | null; featured: boolean; hostReply: string | null; date: string | null;
   videoUrl: string | null;
-  /** The experience's Airbnb listing, for Airbnb reviews, so guests can check them there. */
+  /** Link to the original review (explicit link on the review, or the experience's Airbnb listing for Airbnb reviews). */
   sourceUrl: string | null;
 };
 
@@ -80,13 +81,15 @@ export async function getPublishedReviews(opts: { experienceId?: string; limit?:
     .where(and(eq(reviews.status, "published"), opts.experienceId ? eq(reviews.experienceId, opts.experienceId) : undefined))
     .orderBy(desc(reviews.featured), sql`coalesce(${reviews.reviewDate}, ${reviews.createdAt}) desc`)
     .limit(opts.limit ?? 200);
-  return rows.map(({ r, slug, airbnbUrl }) => ({
-    id: r.id, name: r.name, location: r.location, rating: r.rating, body: r.body, source: r.source,
-    experienceSlug: slug, featured: r.featured, hostReply: r.hostReply, videoUrl: r.videoUrl,
-    date: (r.reviewDate ?? r.createdAt)?.toISOString() ?? null,
-    // shortcut: Airbnb has no per-review links, so this points at the listing's reviews.
-    sourceUrl: r.source === "airbnb" ? airbnbUrl : null,
-  }));
+  return rows.map(({ r, slug, airbnbUrl }) => {
+    const rawSourceUrl = r.sourceUrl ?? (r.source === "airbnb" ? airbnbUrl : null);
+    return {
+      id: r.id, name: r.name, location: r.location, rating: r.rating, body: r.body, source: r.source,
+      experienceSlug: slug, featured: r.featured, hostReply: r.hostReply, videoUrl: r.videoUrl,
+      date: (r.reviewDate ?? r.createdAt)?.toISOString() ?? null,
+      sourceUrl: rawSourceUrl && isSafeHttpUrl(rawSourceUrl) ? rawSourceUrl : null,
+    };
+  });
 }
 
 /**

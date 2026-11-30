@@ -11,7 +11,7 @@ import { meditationReel, SITE_MEDIA } from "@/components/site/media";
 import { MoodProvider } from "@/components/site/MoodContext";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
-import { pullQuote } from "@/components/site/format";
+import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
 import { businessJsonLd } from "@/components/site/schema";
 import { Stars } from "@/components/site/Stars";
 import { HOST, PRIVATE_SESSION_CENTS } from "@/content/site";
@@ -44,7 +44,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const leadQuote = lead ? pullQuote(lead.body) : null;
   const quotes = rest.slice(0, 4);
   const nameBySlug = Object.fromEntries(experiences.map((e) => [e.slug, e.shortName]));
-  const { heroMain, heroSnap, host } = SITE_MEDIA;
+  const { heroMain, host } = SITE_MEDIA;
   const privateRates = experiences
     .map((e) => ({ e, cents: e.meta ? e.meta.privateRateCents : (PRIVATE_SESSION_CENTS[e.theme] ?? null) }))
     .filter((x): x is { e: (typeof experiences)[number]; cents: number } => Boolean(x.cents && x.cents > 0));
@@ -55,7 +55,18 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {/* Hero */}
       <section data-band="purple" className={styles.hero} aria-labelledby="hero-title">
-        <div className={`wrap ${styles.heroGrid}`}>
+        <div className={styles.heroBgWrap}>
+          <Image
+            src={heroMain.src}
+            alt={heroMain.alt}
+            fill
+            preload
+            sizes="100vw"
+            className={styles.heroBg}
+          />
+          <div className={styles.heroScrim} aria-hidden="true" />
+        </div>
+        <div className={`wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.heroTitle}>
               <span>Music experiences</span> <span className={styles.heroTitleAccent}>in New York City</span>
@@ -64,7 +75,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <a href="#experiences" className="btn btn--accent">
                 See the experiences
               </a>
-              <a href="#book" className="btn btn--ghost">
+              <a href="#book" className={`btn btn--ghost ${styles.heroGhost}`}>
                 See open times
               </a>
             </div>
@@ -92,25 +103,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 </dd>
               </div>
             </dl>
-          </div>
-          <div className={styles.heroArt}>
-            <div className={styles.heroMain}>
-              <Image
-                src={heroMain.src}
-                alt={heroMain.alt}
-                fill
-                preload
-                sizes="(max-width: 980px) 92vw, 540px"
-                className={styles.cover}
-                style={{ objectPosition: "38% 50%" }}
-              />
-            </div>
-            <span className={styles.orb} aria-hidden="true" />
-            <div className={styles.snap}>
-              <div className={styles.snapImg}>
-                <Image src={heroSnap.src} alt={heroSnap.alt} fill sizes="(max-width: 600px) 46vw, 230px" className={styles.cover} />
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -193,6 +185,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                     <Link href={`/reviews#review-${lead.id}`} className={`link ${styles.fullReview}`}>
                       Read the full review
                     </Link>
+                  </>
+                ) : null}
+                {lead.sourceUrl ? (
+                  <>
+                    {" "}
+                    <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className={`link ${styles.fullReview}`}>
+                      {reviewSourceLinkLabel(lead.source)}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
                   </>
                 ) : null}
               </figcaption>

@@ -12,48 +12,82 @@
 .head h2 { max-width: 16ch; }
 
 /* Hero */
-.hero { padding: 40px 0 112px; overflow: clip; }
-.heroGrid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 56px; align-items: center; }
+.hero {
+  position: relative;
+  overflow: clip;
+  background: var(--cocoa);
+  color: #fff;
+  min-height: clamp(560px, 78svh, 820px);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(160px, 24vh, 260px) 0 clamp(56px, 7vh, 84px);
+}
+.heroBgWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.heroBg {
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(20, 16, 26, 0.2) 0%, rgba(20, 16, 26, 0.38) 44%, rgba(20, 16, 26, 0.86) 100%),
+    linear-gradient(96deg, rgba(20, 16, 26, 0.72) 0%, rgba(20, 16, 26, 0.36) 52%, rgba(20, 16, 26, 0.08) 100%);
+}
+.heroInner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.heroCopy {
+  max-width: 780px;
+}
 /* "Music experiences" is the longer line; the size is capped to keep each line whole. */
-.heroTitle { font-size: clamp(2.8rem, 5.2vw, 4.8rem); line-height: 0.88; margin-bottom: 40px; letter-spacing: -0.015em; }
+.heroTitle {
+  font-size: clamp(2.8rem, 5.8vw, 5.4rem);
+  line-height: 0.9;
+  margin-bottom: 32px;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(15, 11, 20, 0.45);
+}
 .heroTitle span { display: block; white-space: nowrap; }
 .heroTitleAccent { color: var(--brick); }
 .heroCtas { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero .heroGhost {
+  color: #fff;
+  border-color: rgba(251, 238, 219, 0.85);
+  background: rgba(20, 16, 26, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+@media (hover: hover) {
+  .hero .heroGhost:hover:not(:disabled) {
+    background: rgba(20, 16, 26, 0.56);
+    border-color: #fff;
+  }
+}
 .heroMeta {
-  margin: 44px 0 0;
+  margin: 40px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(251, 238, 219, 0.24);
   display: flex;
-  gap: 16px 36px;
+  gap: 16px 40px;
   flex-wrap: wrap;
   font-size: 0.95rem;
-  color: var(--ink-soft);
+  color: rgba(251, 238, 219, 0.92);
+  text-shadow: 0 1px 12px rgba(15, 11, 20, 0.45);
 }
 .heroMeta dd { margin: 0; display: grid; gap: 4px; justify-items: start; }
 .heroMeta strong {
   font: 800 2rem/1 var(--display);
   text-transform: uppercase;
-  color: var(--ink);
+  color: #fff;
 }
-.heroArt { position: relative; }
-.heroMain {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--accent-soft);
-}
-.snap {
-  position: absolute;
-  left: -56px;
-  bottom: -44px;
-  width: 44%;
-  margin: 0;
-  background: var(--surface);
-  padding: 10px;
-  border-radius: 14px;
-  box-shadow: var(--shadow-lg);
-  transform: rotate(-5deg);
-}
-.snapImg { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
 
 /* Experiences */
 .exps { padding: 112px 0 16px; background: var(--mist); }
@@ -144,22 +178,24 @@
 .faqGrid h2 { margin-bottom: 20px; }
 
 @media (max-width: 980px) {
-  .heroGrid, .hostGrid, .faqGrid, .extrasGrid, .communityGrid, .reviewsGrid { grid-template-columns: 1fr; }
-  .heroTitle { font-size: min(11vw, 5.7rem); }
-  .heroArt { max-width: 560px; width: 100%; margin: 24px auto 40px; }
-  .snap { left: -12px; }
-  .expsHead { margin-bottom: 64px; }
+  .hostGrid, .faqGrid, .extrasGrid, .communityGrid, .reviewsGrid { grid-template-columns: 1fr; }
+  .hero { min-height: clamp(500px, 72svh, 680px); padding: clamp(148px, 22vh, 220px) 0 56px; }
+  .heroTitle { font-size: min(10.5vw, 5.2rem); }
+  .expsHead { grid-template-columns: 1fr; margin-bottom: 64px; }
   .hostGrid { gap: 64px; }
   .reelCol { max-width: 340px; }
 }
 @media (max-width: 600px) {
-  .hero { padding: 20px 0 88px; }
-  .heroTitle { font-size: 11.4vw; }
-  .heroMeta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 16px 22px; margin-top: 32px; font-size: 0.85rem; }
+  .hero {
+    min-height: min(80svh, 620px);
+    padding: clamp(148px, 28vh, 220px) 0 44px;
+  }
+  .heroBg { object-position: 46% 22%; }
+  .heroTitle { font-size: 11vw; margin-bottom: 24px; }
+  .heroMeta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 20px; margin-top: 28px; padding-top: 20px; font-size: 0.85rem; }
   .heroMeta strong { font-size: 1.45rem; }
   .heroMeta dd { line-height: 1.3; }
   .heroCtas :global(.btn) { flex: 1 1 auto; }
-  .snap { width: 46%; bottom: -32px; left: -6px; }
   .exps, .host, .reviews, .book, .faq, .community { padding-top: 80px; padding-bottom: 80px; }
   .exps { padding-bottom: 56px; }
   .expsHead { margin-bottom: 32px; }
@@ -172,28 +208,15 @@
 }
 
 /* Future style */
-.orb { display: none; }
+:global(:root[data-style="future"] [data-site]) .heroTitle { font-size: clamp(2.1rem, 4.8vw, 4.4rem); line-height: 1.02; }
 :global(:root[data-style="future"]) .heroTitle span { white-space: normal; }
 :global(:root[data-style="future"]) .heroMeta strong { font-size: 1.3rem; }
-/* The hero photo is cut like the R, and the chrome planet sits on the cut, like the logo's orb */
-:global(:root[data-style="future"]) .heroMain { --cut: 22%; clip-path: polygon(0 0, 78% 0, 100% 17.6%, 100% 100%, 0 100%); }
-:global(:root[data-style="future"]) .snap { display: none; }
-:global(:root[data-style="future"]) .orb {
-  display: block;
-  position: absolute;
-  top: -3%;
-  right: -3%;
-  width: 21%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 70% 38%, #fff 0 16%, #e4e1e8 30%, #9a96a2 52%, #3a3641 74%, #1f1c24 92%);
-  box-shadow: 0 18px 40px -16px rgba(31, 28, 36, 0.55);
-}
 :global(:root[data-style="future"]) .score strong { font-size: 3.4rem; }
 :global(:root[data-style="future"]) .leadQuote p { font-size: clamp(1.25rem, 2.3vw, 1.9rem); font-weight: 600; line-height: 1.22; letter-spacing: -0.01em; }
 :global(:root[data-style="future"]) .extra { clip-path: var(--chamfer); }
 :global(:root[data-style="future"] [data-site]) .extra h3 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
 @media (max-width: 600px) {
+  :global(:root[data-style="future"] [data-site]) .heroTitle { font-size: clamp(1.85rem, 8.2vw, 2.6rem); }
   :global(:root[data-style="future"]) .score strong { font-size: 2.6rem; }
   :global(:root[data-style="future"]) .heroMeta strong { font-size: 1.05rem; }
 }

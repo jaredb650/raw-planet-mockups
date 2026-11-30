@@ -7,7 +7,8 @@ import { fmt, todayKey } from "@/lib/time";
 import { PageHeader, Panel, Empty } from "@/components/admin/PageHeader";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/admin/ActionForm";
 import { ExpName, Pill } from "@/components/admin/Pill";
-import { addReviewAction, deleteReviewAction, featureReviewAction, replyReviewAction, setReviewStatusAction, videoReviewAction } from "./actions";
+import { isSafeHttpUrl } from "@/app/api/_lib/http";
+import { addReviewAction, deleteReviewAction, featureReviewAction, replyReviewAction, setReviewStatusAction, sourceUrlReviewAction, videoReviewAction } from "./actions";
 import a from "@/components/admin/admin.module.css";
 import r from "@/components/admin/reviews.module.css";
 
@@ -109,6 +110,14 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                           </Link>
                         </>
                       )}
+                      {rv.sourceUrl && isSafeHttpUrl(rv.sourceUrl) && (
+                        <>
+                          {" · "}
+                          <a href={rv.sourceUrl} target="_blank" rel="noopener noreferrer" className={a.ext}>
+                            Original review ↗
+                          </a>
+                        </>
+                      )}
                     </div>
                   </div>
                   <span className={a.row} style={{ gap: 4 }}>
@@ -154,6 +163,29 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                       <div>
                         <SubmitButton className={`${a.btn} ${a.btnSm}`} pendingText="Saving…">
                           Save reply
+                        </SubmitButton>
+                      </div>
+                    </ActionForm>
+                  </details>
+                  <details className={r.more}>
+                    <summary className={`${a.btn} ${a.btnSm} ${a.btnGhost}`}>{rv.sourceUrl ? "Edit link" : "Add link"}</summary>
+                    <ActionForm action={sourceUrlReviewAction} className={r.replyForm}>
+                      <input type="hidden" name="id" value={rv.id} />
+                      <label htmlFor={`src-${rv.id}`}>Original review link</label>
+                      <input
+                        id={`src-${rv.id}`}
+                        name="sourceUrl"
+                        type="url"
+                        inputMode="url"
+                        autoComplete="off"
+                        className={a.input}
+                        defaultValue={rv.sourceUrl ?? ""}
+                        placeholder="https://www.airbnb.com/experiences/… or Google / Viator link"
+                      />
+                      <p className={a.hint}>Lets customers check the original review on Airbnb, Google, or Viator. Leave empty and save to remove it.</p>
+                      <div>
+                        <SubmitButton className={`${a.btn} ${a.btnSm}`} pendingText="Saving…">
+                          Save link
                         </SubmitButton>
                       </div>
                     </ActionForm>
@@ -239,6 +271,19 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
               <div className={a.field}>
                 <label htmlFor="rv-body">Review</label>
                 <textarea id="rv-body" name="body" className={a.textarea} rows={5} required />
+              </div>
+              <div className={a.field}>
+                <label htmlFor="rv-source-url">Original review link (optional)</label>
+                <input
+                  id="rv-source-url"
+                  name="sourceUrl"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  className={a.input}
+                  placeholder="https://www.airbnb.com/experiences/… or Google / Viator link"
+                />
+                <p className={a.hint}>Shows a verification link on the review so customers can see where it came from. For Airbnb reviews, leaving this blank links to the experience&rsquo;s Airbnb listing.</p>
               </div>
               <div className={a.field}>
                 <label htmlFor="rv-video">Video testimonial (optional)</label>
