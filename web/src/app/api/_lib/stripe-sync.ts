@@ -7,7 +7,7 @@ import "server-only";
 import type Stripe from "stripe";
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { bookings, giftCards, giftCardTransactions, refunds, type Booking, type GiftCard } from "@/lib/db/schema";
+import { bookings, giftCards, giftCardTransactions, refunds, refundStripeIdConflict, type Booking, type GiftCard } from "@/lib/db/schema";
 import { integrations } from "@/lib/config";
 import { stripe } from "@/lib/integrations/stripe";
 import { expireBooking, fulfillBooking, getBooking, logEvent } from "@/lib/booking/service";
@@ -108,7 +108,7 @@ async function syncChargeRefunds(charge: Stripe.Charge): Promise<string> {
             stripeRefundId: r.id,
             createdBy: "admin",
           })
-          .onConflictDoNothing({ target: refunds.stripeRefundId })
+          .onConflictDoNothing(refundStripeIdConflict)
           .returning({ id: refunds.id });
         if (ins) {
           added += r.amount;

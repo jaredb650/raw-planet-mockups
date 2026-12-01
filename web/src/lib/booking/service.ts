@@ -24,6 +24,7 @@ import {
   giftCardTransactions,
   promoCodes,
   refunds,
+  refundStripeIdConflict,
   waitlist,
   waivers,
   type Booking,
@@ -500,7 +501,7 @@ async function refundLatePayment(
       const [ins] = await tx
         .insert(refunds)
         .values({ bookingId: b.id, amountCents: payment.amountPaidCents, reason: "Late payment on a cancelled booking", stripeRefundId: r.id })
-        .onConflictDoNothing({ target: refunds.stripeRefundId })
+        .onConflictDoNothing(refundStripeIdConflict)
         .returning({ id: refunds.id });
       if (!ins) return;
     } else {
@@ -701,7 +702,7 @@ export async function fulfillBooking(
       await db
         .insert(refunds)
         .values({ bookingId, amountCents: payment.amountPaidCents, reason: why, stripeRefundId: r?.id ?? null })
-        .onConflictDoNothing({ target: refunds.stripeRefundId });
+        .onConflictDoNothing(refundStripeIdConflict);
       await db.update(bookings).set({ paymentStatus: "refunded", amountRefundedCents: payment.amountPaidCents }).where(eq(bookings.id, bookingId));
     }
     await logEvent(db, bookingId, "cancelled", payment.amountPaidCents > 0 ? `${why} — refunded in full` : why, { public: true });
@@ -934,7 +935,7 @@ export async function cancelBooking(
           stripeRefundId,
           createdBy: opts.by,
         })
-        .onConflictDoNothing({ target: refunds.stripeRefundId });
+        .onConflictDoNothing(refundStripeIdConflict);
     }
     const baseRefunded = fresh?.amountRefundedCents ?? b.amountRefundedCents;
     const refunded = Math.min(b.amountPaidCents, baseRefunded + cardCents);
@@ -1199,7 +1200,7 @@ export async function refundBooking(bookingId: string, amountCents: number, reas
     await tx
       .insert(refunds)
       .values({ bookingId: b.id, amountCents: amount, reason, stripeRefundId, createdBy: "admin" })
-      .onConflictDoNothing({ target: refunds.stripeRefundId });
+      .onConflictDoNothing(refundStripeIdConflict);
     const [sumRow] = await tx
       .select({ total: sql<number>`coalesce(sum(${refunds.amountCents} - ${refunds.giftCardCents}), 0)::int` })
       .from(refunds)

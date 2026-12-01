@@ -330,6 +330,12 @@ export const refunds = pgTable(
   ],
 );
 
+/**
+ * Conflict target for inserting a refund row. The unique index on `stripe_refund_id` is partial
+ * (only rows that have one), and Postgres rejects ON CONFLICT unless it repeats that condition.
+ */
+export const refundStripeIdConflict = { target: refunds.stripeRefundId, where: sql`stripe_refund_id is not null` };
+
 /* ------------------------------------------------------------------ */
 /* Availability: manual blocks + imported calendar feeds                */
 /* ------------------------------------------------------------------ */
