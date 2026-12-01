@@ -167,6 +167,19 @@ const REVIEWS: (Omit<typeof s.reviews.$inferInsert, "experienceId"> & { exp?: st
   { exp: "music-production", name: "Shania", location: "New York, NY", rating: 5, body: "My fiancé and I had a wonderful time making a song of our own." },
 ];
 
+/**
+ * The written reviews on the Learn to DJ Airbnb listing (4.94 from 17 ratings), copied word for word.
+ * Added after the first seed, so these are inserted one by one and skipped when already present.
+ */
+const DJ_REVIEWS: { name: string; location: string; date: string; body: string }[] = [
+  { name: "Nancy", location: "New York, NY", date: "2026-11-25", body: "Cristian Alexander was both a cool Brooklyn DJ with all the moves and also a patient teacher. I knew nothing about the equipment, and I'm a slow learner with that kind of hardware tech, yet by the end of the session I felt comfortable mixing tracks and producing special audio effects.\nIt was a great class, and I'd especially recommend to anyone who aspires to be a DJ yet has not been exposed to the CDJ3000x!" },
+  { name: "Susanna", location: "South San Francisco, CA", date: "2026-11-24", body: "Had so much fun learning how to DJ with Alex! He was friendly, knowledgeable, and created a comfortable environment to learn. Highly recommend this experience for anyone interested in music :)" },
+  { name: "Ayanna", location: "Jersey City, NJ", date: "2026-09-15", body: "If you’re looking for an experience with a host that has top notch vibes this is the one for you!! I booked this mixing class for my girlfriend and I and we had THE best time. We had no experience touching DJ equipment but Cristian lead the way and made us feel comfortable enough to have fun with it and enjoy every minute of the 2 hour experience ♥️♥️" },
+  { name: "Mackenzi", location: "Gloucester Township, NJ", date: "2026-09-14", body: "Alex was awesome. He was very knowledgeable and patient! We enjoyed asking him questions and just vibing and learning the basics! Definitely recommend." },
+  { name: "Thomas", location: "Chicago, IL", date: "2026-08-16", body: "Amazing experience and really worth checking out for anyone remotely curious about electronic music, DJing, etc. I visited NYC for a week and this was definitely a highlight.\n\nAlexander is a great host (and a great DJ) - he is very kind, knowledgable, and fun to talk to. Personally, I am a musician but had never touched any DJ equipment before -- this was a really cool intro to beat matching, equalizing, and basic maxing techniques. That said, I got the sense Alexander is highly adaptable and would be more than capable of working with any and all skill levels & backgrounds. Highly recommend!" },
+  { name: "Luis", location: "Maxwell, TX", date: "2026-08-15", body: "Cristian is super super nice! Amazing instructor. Very very inspiring too!! After this class, I’m thinking about saving up to buy some equipment. Keep on practicing what I learned. And hope to DJ in the future! Thanks so much again Cristian!" },
+];
+
 async function main() {
   const db = await createDb();
 
@@ -220,6 +233,18 @@ async function main() {
       all.map(({ exp, ...r }) => ({ ...r, experienceId: exp ? expIds[exp] : null, source: "airbnb" as const, status: "published" as const })),
     );
     console.log(`+ ${all.length} Airbnb reviews`);
+  }
+
+  const djId = expIds["dj-session"];
+  if (djId) {
+    const have = new Set((await db.select({ name: s.reviews.name, body: s.reviews.body }).from(s.reviews).where(eq(s.reviews.experienceId, djId))).map((r) => `${r.name}|${r.body}`));
+    const missing = DJ_REVIEWS.filter((r) => !have.has(`${r.name}|${r.body}`));
+    if (missing.length) {
+      await db.insert(s.reviews).values(
+        missing.map(({ date, ...r }) => ({ ...r, rating: 5, experienceId: djId, source: "airbnb" as const, status: "published" as const, reviewDate: new Date(`${date}T12:00:00Z`) })),
+      );
+      console.log(`+ ${missing.length} Learn to DJ Airbnb reviews`);
+    }
   }
 
   if (DEMO) await seedDemo(db, expIds);
