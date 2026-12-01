@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: { default: `${BUSINESS.name} · Music experiences in New York City`, template: `%s · ${BUSINESS.name}` },
   description:
     "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. No experience needed. Rated 4.98 from 107 Airbnb reviews.",
+  applicationName: BUSINESS.name,
+  // The name under the icon when someone adds the site to a phone's home screen.
+  appleWebApp: { title: BUSINESS.shortName },
+  // Icons for Android home screens. /admin sets its own (admin.webmanifest).
+  manifest: "/site.webmanifest",
   openGraph: { type: "website", siteName: BUSINESS.name, locale: "en_US" },
   twitter: { card: "summary_large_image" },
   // Google Search Console ownership check: paste the code from "HTML tag" verification into GOOGLE_SITE_VERIFICATION.

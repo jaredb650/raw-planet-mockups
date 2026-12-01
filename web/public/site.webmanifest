@@ -1,0 +1,16 @@
+{
+  "name": "Raw Planet Experiences",
+  "short_name": "Raw Planet",
+  "description": "Music production, DJ and meditation experiences in New York City.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#fffcf7",
+  "theme_color": "#1f1c24",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
