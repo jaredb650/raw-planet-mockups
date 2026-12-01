@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${BUSINESS.name} · Music experiences in New York City`, template: `%s · ${BUSINESS.name}` },
   description:
-    "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. No experience needed. Rated 4.98 from 107 Airbnb reviews.",
+    // No rating here: the review count is edited in the admin, and a number typed into this file goes stale.
+    "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. Two hours, no experience needed.",
   applicationName: BUSINESS.name,
   // The name under the icon when someone adds the site to a phone's home screen.
   appleWebApp: { title: BUSINESS.shortName },
