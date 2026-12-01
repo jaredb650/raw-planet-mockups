@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hasOwnPassword } from "@/lib/admin-account";
+import { hasOwnPassword, listTestLogins } from "@/lib/admin-account";
 import { adminEmails, MIN_PASSWORD_LENGTH } from "@/lib/admin-credentials";
 import { currentAdminEmail, requireAdmin } from "@/lib/auth";
 import { getSetting, getStringSetting } from "@/lib/automation/settings";
@@ -10,7 +10,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Icon } from "@/components/admin/Icon";
 import { Pill } from "@/components/admin/Pill";
 import { logout } from "../../login/actions";
-import { changePasswordAction, runAutomationsAction, saveContactAction, saveMarketingAction } from "./actions";
+import { changePasswordAction, removeTestLoginAction, runAutomationsAction, saveContactAction, saveMarketingAction } from "./actions";
 import a from "@/components/admin/admin.module.css";
 
 export const metadata = { title: "Settings" };
@@ -29,6 +29,7 @@ export default async function SettingsPage() {
   const env = (k: string) => Boolean(process.env[k]);
   const adminEmail = (await currentAdminEmail()) ?? "";
   const ownPassword = adminEmail ? await hasOwnPassword(adminEmail) : false;
+  const testLogins = await listTestLogins();
   const stripeTest = integrations.stripeTestMode();
   const stripeReady = integrations.stripe() && env("STRIPE_WEBHOOK_SECRET");
   const checks: { name: string; on: boolean; warn?: string; what: string; off: string; href?: string; hrefLabel?: string }[] = [
@@ -52,10 +53,12 @@ export default async function SettingsPage() {
     {
       name: "Admin sign-in",
       on: env("AUTH_SECRET") && (ownPassword || env("ADMIN_PASSWORD")),
-      warn: ownPassword ? undefined : "Shared first-time password",
-      what: ownPassword
-        ? `${adminEmail} signs in with their own password. Reset links go to that inbox.`
-        : "Still on the shared first-time password. Set your own under Account below.",
+      warn: testLogins.length ? "Test login active" : ownPassword ? undefined : "Shared first-time password",
+      what: testLogins.length
+        ? `A test login is active (${testLogins.join(", ")}). Remove it under Account below when testing is done.`
+        : ownPassword
+          ? `${adminEmail} signs in with their own password. Reset links go to that inbox.`
+          : "Still on the shared first-time password. Set your own under Account below.",
       off: "Using the development password. Set AUTH_SECRET (and ADMIN_PASSWORD for the first sign-in) before going live.",
     },
   ];
@@ -207,6 +210,24 @@ export default async function SettingsPage() {
               Forgot it later? Use “Forgot password?” on the sign-in page and a reset link is emailed to you.
               {adminEmails().length > 1 ? ` Admins: ${adminEmails().join(", ")}.` : ""}
             </p>
+            {testLogins.length ? (
+              <div className={a.form} style={{ marginBottom: 18 }}>
+                {testLogins.map((email) => (
+                  <ActionForm key={email} action={removeTestLoginAction} aria-label={`Remove test login ${email}`}>
+                    <input type="hidden" name="email" value={email} />
+                    <p className={a.hint} style={{ marginBottom: 8 }}>
+                      <Pill tone="warning">Test login</Pill> <strong>{email}</strong> can sign in to this admin. Remove it once testing is done
+                      {email === adminEmail ? " (you are signed in with it, so removing it signs you out)" : ""}.
+                    </p>
+                    <div>
+                      <SubmitButton pendingText="Removing…" className={a.btn}>
+                        Remove {email}
+                      </SubmitButton>
+                    </div>
+                  </ActionForm>
+                ))}
+              </div>
+            ) : null}
             <ActionForm action={changePasswordAction} className={`${a.form} ${a.narrowForm}`} resetOnSuccess aria-label="Change password">
               <input type="email" name="email" value={adminEmail} autoComplete="username" readOnly hidden />
               <div className={a.field}>

@@ -13,6 +13,8 @@ export const DEFAULT_ADMIN_EMAIL = "alex@rawplanetexperiences.com";
 
 export const MIN_PASSWORD_LENGTH = 10;
 export const MAX_PASSWORD_LENGTH = 200;
+/** Test logins (scripts/admin-password.ts --test-login) may be shorter; they are meant to be deleted after testing. */
+export const MIN_TEST_PASSWORD_LENGTH = 8;
 export const RESET_TTL_MINUTES = 60;
 
 export function normalizeEmail(raw: string): string {
@@ -94,7 +96,12 @@ export function credentialVersion(material: string): string {
 
 export const ADMIN_AUTH_KEY = "adminAuth";
 
-export type AdminAccount = { hash: string; updatedAt: string };
+/**
+ * `testLogin` marks an account made with `npm run admin:password -- --test-login`: it may sign in without being in
+ * ADMIN_EMAILS, never receives reset emails (the address need not be a real mailbox), and is removed from
+ * Admin → Settings → Account or with `--remove`.
+ */
+export type AdminAccount = { hash: string; updatedAt: string; testLogin?: boolean };
 export type AdminReset = { tokenHash: string; expiresAt: number; sentAt: number };
 export type AdminAuthState = { accounts: Record<string, AdminAccount>; resets: Record<string, AdminReset> };
 
@@ -103,10 +110,26 @@ export function cleanAuthState(raw: unknown): AdminAuthState {
   return { accounts: { ...(v.accounts ?? {}) }, resets: { ...(v.resets ?? {}) } };
 }
 
-/** New state with this email's password replaced and any pending reset link for it cancelled. */
-export async function withPassword(state: AdminAuthState, email: string, password: string): Promise<AdminAuthState> {
-  const accounts = { ...state.accounts, [email]: { hash: await hashPassword(password), updatedAt: new Date().toISOString() } };
+/** New state with this email's password replaced and any pending reset link for it cancelled. A test login stays a test login. */
+export async function withPassword(state: AdminAuthState, email: string, password: string, opts: { testLogin?: boolean } = {}): Promise<AdminAuthState> {
+  const testLogin = opts.testLogin || state.accounts[email]?.testLogin === true;
+  const account: AdminAccount = { hash: await hashPassword(password), updatedAt: new Date().toISOString(), ...(testLogin ? { testLogin: true } : {}) };
+  const accounts = { ...state.accounts, [email]: account };
   const resets = { ...state.resets };
   delete resets[email];
   return { accounts, resets };
+}
+
+/** New state without this email's stored password (and without any pending reset link for it). */
+export function withoutAccount(state: AdminAuthState, email: string): AdminAuthState {
+  const accounts = { ...state.accounts };
+  const resets = { ...state.resets };
+  delete accounts[email];
+  delete resets[email];
+  return { accounts, resets };
+}
+
+/** May this email hold an admin session at all? Listed in ADMIN_EMAILS, or a stored test login. */
+export function maySignIn(state: AdminAuthState, email: string): boolean {
+  return isAdminEmail(email) || state.accounts[email]?.testLogin === true;
 }

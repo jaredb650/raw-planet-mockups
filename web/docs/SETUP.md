@@ -42,6 +42,9 @@ Budget about two hours. Do them in this order.
   so do that if a phone is lost. Rotating `AUTH_SECRET` signs everyone out.
 - **Locked out with email down:** from a laptop, `DATABASE_URL="postgres://…" npm run admin:password -- alex@rawplanetexperiences.com`
   sets a password straight in the database.
+- **Temporary test login:** `DATABASE_URL="postgres://…" npm run admin:password -- --test-login someone@example.com`
+  creates a throwaway login that needs no `ADMIN_EMAILS` entry and never receives reset emails. Settings shows a
+  "Test login active" warning until it is removed (Admin → Settings → Account → Remove, or the same command with `--remove`).
 - Passwords are stored hashed (scrypt) in the database, never in the hosting environment.
 
 ## 2. Payments (Stripe)

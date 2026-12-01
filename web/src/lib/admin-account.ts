@@ -21,12 +21,14 @@ import {
   credentialVersion,
   hashResetToken,
   isAdminEmail,
+  maySignIn,
   newResetToken,
   normalizeEmail,
   passwordProblem,
   RESET_TTL_MINUTES,
   safeEqual,
   verifyPasswordHash,
+  withoutAccount,
   withPassword as writePassword,
   type AdminAuthState as AuthState,
 } from "./admin-credentials";
@@ -76,8 +78,8 @@ function versionFor(state: AuthState, email: string): string | null {
 /** Fingerprint a session must carry to still count as signed in; null when this email cannot sign in at all. */
 export async function currentCredentialVersion(rawEmail: string): Promise<string | null> {
   const email = normalizeEmail(rawEmail);
-  if (!isAdminEmail(email)) return null;
-  return versionFor(await readStateCached(), email);
+  const state = await readStateCached();
+  return maySignIn(state, email) ? versionFor(state, email) : null;
 }
 
 export async function hasOwnPassword(rawEmail: string): Promise<boolean> {
@@ -89,7 +91,7 @@ export async function verifyLogin(rawEmail: string, password: string): Promise<{
   const email = normalizeEmail(rawEmail);
   const state = await readState();
   const account = state.accounts[email];
-  const allowed = isAdminEmail(email);
+  const allowed = maySignIn(state, email);
   let ok: boolean;
   if (account) {
     ok = await verifyPasswordHash(password, account.hash);
@@ -156,3 +158,21 @@ export async function resetPasswordWithToken(token: string, next: string): Promi
   });
 }
 
+
+/** Test logins currently stored (made with `npm run admin:password -- --test-login`). */
+export async function listTestLogins(): Promise<string[]> {
+  const state = await readStateCached();
+  return Object.entries(state.accounts)
+    .filter(([, account]) => account.testLogin === true)
+    .map(([email]) => email)
+    .sort();
+}
+
+/** Deletes a test login; anyone signed in with it is signed out at once. Real admin accounts are left alone. */
+export async function removeTestLogin(rawEmail: string): Promise<boolean> {
+  const email = normalizeEmail(rawEmail);
+  return mutate((state) => {
+    if (state.accounts[email]?.testLogin !== true) return { out: false };
+    return { state: withoutAccount(state, email), out: true };
+  });
+}

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { setSetting } from "@/lib/automation/settings";
 import { runJobs } from "@/lib/automation/jobs";
 import { adminAction, bool, str } from "@/lib/admin/action";
-import { changePassword } from "@/lib/admin-account";
+import { changePassword, removeTestLogin } from "@/lib/admin-account";
 import { createAdminSession, currentAdminEmail } from "@/lib/auth";
 import { POSTAL_ADDRESS_MISSING } from "@/lib/admin/campaigns";
 import { parsePhone } from "@/lib/phone";
@@ -52,5 +52,14 @@ export async function changePasswordAction(_p: ActionResult, fd: FormData): Prom
     const { version } = await changePassword(email, String(fd.get("currentPassword") ?? ""), next);
     await createAdminSession(email, version);
     return "Password changed. Other devices have been signed out.";
+  });
+}
+
+/** Settings → Account: delete a test login made with `npm run admin:password -- --test-login`. */
+export async function removeTestLoginAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  return adminAction(async () => {
+    const email = str(fd, "email");
+    if (!(await removeTestLogin(email))) throw new Error("That test login no longer exists.");
+    return `Removed ${email}.`;
   });
 }

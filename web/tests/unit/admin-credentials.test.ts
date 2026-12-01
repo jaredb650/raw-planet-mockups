@@ -9,7 +9,9 @@ import {
   isAdminEmail,
   newResetToken,
   passwordProblem,
+  maySignIn,
   verifyPasswordHash,
+  withoutAccount,
   withPassword,
 } from "@/lib/admin-credentials";
 
@@ -100,5 +102,29 @@ describe("reset tokens and stored state", () => {
   it("tolerates an empty or missing settings row", () => {
     expect(cleanAuthState(undefined)).toEqual({ accounts: {}, resets: {} });
     expect(cleanAuthState({})).toEqual({ accounts: {}, resets: {} });
+  });
+});
+
+describe("test logins", () => {
+  it("may sign in without being in ADMIN_EMAILS, and only while the stored account exists", async () => {
+    const empty = cleanAuthState(undefined);
+    expect(maySignIn(empty, "tester@example.com")).toBe(false);
+    const withTest = await withPassword(empty, "tester@example.com", "admin1234", { testLogin: true });
+    expect(withTest.accounts["tester@example.com"]!.testLogin).toBe(true);
+    expect(maySignIn(withTest, "tester@example.com")).toBe(true);
+    expect(maySignIn(withoutAccount(withTest, "tester@example.com"), "tester@example.com")).toBe(false);
+  });
+
+  it("an ordinary stored account for an email outside ADMIN_EMAILS does not grant access", async () => {
+    const state = await withPassword(cleanAuthState(undefined), "former-admin@example.com", "correct horse battery");
+    expect(state.accounts["former-admin@example.com"]!.testLogin).toBeUndefined();
+    expect(maySignIn(state, "former-admin@example.com")).toBe(false);
+  });
+
+  it("changing a test login's password keeps it a test login", async () => {
+    const first = await withPassword(cleanAuthState(undefined), "tester@example.com", "admin1234", { testLogin: true });
+    const second = await withPassword(first, "tester@example.com", "another fine passphrase");
+    expect(second.accounts["tester@example.com"]!.testLogin).toBe(true);
+    expect(await verifyPasswordHash("another fine passphrase", second.accounts["tester@example.com"]!.hash)).toBe(true);
   });
 });
