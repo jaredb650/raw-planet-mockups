@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   applicationName: BUSINESS.name,
   // The name under the icon when someone adds the site to a phone's home screen.
   appleWebApp: { title: BUSINESS.shortName },
+  // Made by scripts/brand-icons.mjs. The small one-colour PNG comes first on purpose: chat apps (WhatsApp, iMessage)
+  // show the first icon a page names beside its address in a link preview, and they want a plain small image there,
+  // not an .ico or a 512 px tile.
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png", sizes: "96x96" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   // Icons for Android home screens. /admin sets its own (admin.webmanifest).
   manifest: "/site.webmanifest",
   openGraph: { type: "website", siteName: BUSINESS.name, locale: "en_US" },
