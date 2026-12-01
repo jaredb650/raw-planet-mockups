@@ -170,6 +170,18 @@ describe("publishing and history", () => {
     expect(pages.groups.title).toBe(live.groups.title);
     expect(pages.contact.title).toBe("Contact v2");
   });
+
+  test("a site saved with the four launch cards gains the visitors card, and removing it in the editor sticks", async () => {
+    const { occasionsVersion: _unused, ...launchGroups } = defaultPagesContent().groups;
+    void _unused;
+    await setSetting("siteContent:pages", { ...defaultPagesContent(), groups: { ...launchGroups, occasions: launchGroups.occasions.slice(0, 4) } });
+    const live = await getPublishedSection("pages");
+    expect(live.groups.occasions.map((o) => o.title)).toContain("Visiting New York");
+
+    // The editor sends back the groups block it was given, minus the card.
+    await publishDoc(doc("groups"), { groups: { ...live.groups, occasions: live.groups.occasions.slice(0, 4) } });
+    expect((await getPagesContent()).groups.occasions.map((o) => o.title)).toEqual(["Birthdays", "Bachelorettes & nights out", "Team building", "Corporate wellness"]);
+  });
 });
 
 describe("legal pages", () => {

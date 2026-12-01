@@ -97,6 +97,19 @@ describe("site-content resolvers and defaults", () => {
     expect(pages.groups.title).toBe("Private Parties");
     expect(pages.groups.occasions).toEqual([{ title: "Team Offsite", description: "Make a hit.", theme: "dj" }]);
 
+    // The visitors card reaches a site whose saved cards are still the untouched launch four...
+    const launchFour = defaultPagesContent().groups.occasions.slice(0, 4);
+    const { occasionsVersion, ...savedBefore } = { ...defaultPagesContent().groups, occasions: launchFour };
+    expect(resolvePagesContent({ groups: savedBefore }).groups.occasions.map((o) => o.title)).toEqual([
+      "Birthdays",
+      "Bachelorettes & nights out",
+      "Team building",
+      "Corporate wellness",
+      "Visiting New York",
+    ]);
+    // ...but once the owner removes it and saves, it stays removed.
+    expect(resolvePagesContent({ groups: { ...savedBefore, occasionsVersion } }).groups.occasions).toEqual(launchFour);
+
     const biz = resolveBusinessContent({
       contactEmail: "studio@example.com",
       instagram: "",

@@ -415,6 +415,8 @@ export type PagesContent = {
     ratesFootnote: string;
     occasionsTitle: string;
     occasions: OccasionItem[];
+    /** Which set of default cards this copy was saved under (see OCCASIONS_VERSION). Not shown in the editor. */
+    occasionsVersion?: number;
     stepsTitle: string;
     steps: TitleDescItem[];
   };
@@ -462,6 +464,25 @@ export type PagesContent = {
   };
 };
 
+/** The four "Made for" cards the site launched with. */
+const LAUNCH_OCCASIONS: OccasionItem[] = [
+  { title: "Birthdays", description: "Make a song for the birthday person, then play it back loud. Music production is open to ages 10 and up.", theme: "production" },
+  { title: "Bachelorettes & nights out", description: "Learn to DJ together and record your own mix, or produce a song as a group.", theme: "dj" },
+  { title: "Team building", description: "Nobody needs to be musical. Teams split into roles, build one track and leave with something they made together.", theme: "production" },
+  { title: "Corporate wellness", description: "A guided sound meditation for your team: crystal bowls, live soundscapes and projected visuals.", theme: "wellness" },
+];
+
+/**
+ * Goes up by one whenever a default "Made for" card is added. Saved content
+ * records the number it was saved under: an untouched copy of the launch cards
+ * from before version 2 picks up the visitors card, while a copy saved since
+ * then is left exactly as the owner wrote it (so a card they remove stays removed).
+ */
+export const OCCASIONS_VERSION = 2;
+
+const sameOccasions = (a: OccasionItem[], b: OccasionItem[]) =>
+  a.length === b.length && a.every((o, i) => o.title === b[i].title && o.description === b[i].description && o.theme === b[i].theme);
+
 export function defaultPagesContent(): PagesContent {
   return {
     experiences: {
@@ -481,11 +502,14 @@ export function defaultPagesContent(): PagesContent {
         "Private bookings reserve the whole time slot exclusively for your group (if your group's standard per-person total is higher than the buyout minimum, standard per-person pricing applies). Need more guests, custom hours, or an off-site event? Use the inquiry form below.",
       occasionsTitle: "Made for",
       occasions: [
-        { title: "Birthdays", description: "Make a song for the birthday person, then play it back loud. Music production is open to ages 10 and up.", theme: "production" },
-        { title: "Bachelorettes & nights out", description: "Learn to DJ together and record your own mix, or produce a song as a group.", theme: "dj" },
-        { title: "Team building", description: "Nobody needs to be musical. Teams split into roles, build one track and leave with something they made together.", theme: "production" },
-        { title: "Corporate wellness", description: "A guided sound meditation for your team: crystal bowls, live soundscapes and projected visuals.", theme: "wellness" },
+        ...LAUNCH_OCCASIONS,
+        {
+          title: "Visiting New York",
+          description: "In town with friends or family? Spend two hours of the trip in a real New York studio, in English or Spanish, and take home a song you made here.",
+          theme: "dj",
+        },
       ],
+      occasionsVersion: OCCASIONS_VERSION,
       stepsTitle: "Custom & corporate inquiries",
       steps: [
         { title: "Tell us what you have in mind", description: "Share your group size, occasion, rough dates and any custom requests." },
@@ -556,6 +580,18 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
   const bk = stored.book;
   const mg = stored.manage;
 
+  const savedOccasions: OccasionItem[] | null = Array.isArray(gr?.occasions)
+    ? gr.occasions
+        .filter((o): o is OccasionItem => Boolean(o && typeof o === "object" && String(o.title ?? "").trim()))
+        .map((o) => ({
+          title: String(o.title).trim(),
+          description: String(o.description ?? "").trim(),
+          theme: o.theme === "dj" || o.theme === "wellness" ? o.theme : "production",
+        }))
+    : null;
+  // Saved before the visitors card existed (see OCCASIONS_VERSION).
+  const launchEra = !(typeof gr?.occasionsVersion === "number" && gr.occasionsVersion >= OCCASIONS_VERSION);
+
   return {
     experiences: {
       eyebrow: optStr(ex?.eyebrow, base.experiences.eyebrow),
@@ -573,15 +609,8 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
       photo: sanitizePhoto(gr?.photo, base.groups.photo),
       ratesFootnote: strOr(gr?.ratesFootnote, base.groups.ratesFootnote),
       occasionsTitle: optStr(gr?.occasionsTitle, base.groups.occasionsTitle),
-      occasions: Array.isArray(gr?.occasions)
-        ? gr.occasions
-            .filter((o): o is OccasionItem => Boolean(o && typeof o === "object" && String(o.title ?? "").trim()))
-            .map((o) => ({
-              title: String(o.title).trim(),
-              description: String(o.description ?? "").trim(),
-              theme: o.theme === "dj" || o.theme === "wellness" ? o.theme : "production",
-            }))
-        : base.groups.occasions,
+      occasions: savedOccasions && !(launchEra && sameOccasions(savedOccasions, LAUNCH_OCCASIONS)) ? savedOccasions : base.groups.occasions,
+      occasionsVersion: OCCASIONS_VERSION,
       stepsTitle: optStr(gr?.stepsTitle, base.groups.stepsTitle),
       steps: Array.isArray(gr?.steps)
         ? gr.steps

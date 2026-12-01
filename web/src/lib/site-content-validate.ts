@@ -182,6 +182,7 @@ const pagesSchema = z.object({
         }),
       )
       .max(12),
+    occasionsVersion: z.number().int().min(1).max(1000).optional(),
     stepsTitle: z.string().trim().max(100),
     steps: z.array(titleDescSchema).max(8),
   }),
