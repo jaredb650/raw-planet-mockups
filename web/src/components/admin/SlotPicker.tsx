@@ -79,7 +79,7 @@ export function SlotPicker({
   const anyFree = slots.some((s) => s.available);
   return (
     <div>
-      {state.calendarError && <p className={`${a.notice} ${a.noticeWarn}`} style={{ marginBottom: 8 }}>Cal.com didn’t answer, so these are based on the site’s own records only.</p>}
+      {state.calendarError && <p className={`${a.notice} ${a.noticeWarn}`} style={{ marginBottom: 8 }}>The shared calendar didn’t answer, so these are based on the site’s own records only.</p>}
       <div className={p.slots} role="radiogroup" aria-label="Start time">
         {slots.map((s) => {
           const selected = value === s.start;

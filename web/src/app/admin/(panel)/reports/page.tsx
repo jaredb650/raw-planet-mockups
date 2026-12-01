@@ -162,12 +162,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Panel title="How far ahead guests book" count={r.leadTime.medianDays === null ? undefined : `typically ${Math.round(r.leadTime.medianDays)} days`}>
           <div className={a.panelBody}>
             {r.leadTime.count === 0 ? (
-              <p className={a.muted}>No website or Cal.com bookings in this range.</p>
+              <p className={a.muted}>No website bookings in this range.</p>
             ) : (
               <>
                 <Bars label="Bookings by days ahead" rows={r.leadTime.buckets.map((b) => ({ key: b.label, label: b.label, value: b.count, text: String(b.count) }))} />
                 <p className={a.hint} style={{ marginTop: 10 }}>
-                  Website and Cal.com only. Bookings you typed in are left out, because they were entered after the guest booked.
+                  Website bookings only. Bookings you typed in are left out, because they were entered after the guest booked.
                 </p>
               </>
             )}

@@ -635,12 +635,6 @@ export default async function BookingDetailPage({
                     Open as guest
                   </a>
                 </dd>
-                {b.calBookingUid && (
-                  <>
-                    <dt>Cal.com</dt>
-                    <dd className={a.mono}>{b.calBookingUid}</dd>
-                  </>
-                )}
                 {b.stripePaymentIntentId && (
                   <>
                     <dt>Stripe</dt>

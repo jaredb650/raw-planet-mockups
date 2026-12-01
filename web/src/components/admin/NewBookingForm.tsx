@@ -32,7 +32,7 @@ export type NewBookingPrefill = {
 
 const SOURCES: { value: string; label: string; hint: string }[] = [
   { value: "phone", label: "Phone / text / DM", hint: "A guest who booked with you directly." },
-  { value: "airbnb", label: "Airbnb", hint: "Mirror an Airbnb booking so it shows in your reports. Airbnb already blocks the time in Google Calendar, so it isn’t sent to Cal.com." },
+  { value: "airbnb", label: "Airbnb", hint: "Mirror an Airbnb booking so it shows in your reports. Airbnb already blocks the time in Google Calendar." },
   { value: "viator", label: "Viator", hint: "Viator has no calendar sync, so adding it here is what stops the website selling the same time." },
   { value: "manual", label: "Other / comp", hint: "Friends, comps, collaborations." },
 ];

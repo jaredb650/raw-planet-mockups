@@ -328,11 +328,6 @@ export default async function EditExperiencePage({
           <div className={`${a.panelBody} ${a.form}`}>
             <div className={a.formRow}>
               <div className={a.field}>
-                <label htmlFor="x-cal">Cal.com event type ID</label>
-                <input id="x-cal" name="calEventTypeId" inputMode="numeric" className={a.input} defaultValue={x.calEventTypeId ?? ""} placeholder="Not connected" />
-                <span className={a.hint}>Links this experience to your shared Google Calendar through Cal.com.</span>
-              </div>
-              <div className={a.field}>
                 <label htmlFor="x-air">Airbnb listing link</label>
                 <input id="x-air" name="airbnbUrl" type="url" className={a.input} defaultValue={x.airbnbUrl ?? ""} placeholder="https://www.airbnb.com/experiences/…" />
               </div>

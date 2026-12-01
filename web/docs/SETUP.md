@@ -61,40 +61,33 @@ Budget about two hours. Do them in this order.
    Link turn on automatically in Checkout.
 5. Test with card `4242 4242 4242 4242`, any future date, any CVC.
 
-## 3. One calendar for everything (Google + Cal.com + Airbnb)
+## 3. One calendar for everything (Google + Airbnb)
 
-This is what prevents double bookings across the website, Airbnb and Cal.com.
+This is what prevents double bookings between the website and Airbnb. Your Google
+Calendar is the one shared calendar.
 
 ```
-Airbnb Experiences ⇄ Google Calendar ⇄ Cal.com ⇄ rawplanetexperiences.com
+Airbnb Experiences ⇄ Google Calendar ⇄ rawplanetexperiences.com
 ```
 
-**Cal.com**
-1. Sign up at cal.com with the Google account whose calendar you use for work.
-2. **Settings → Calendars → connect Google Calendar.**
-   - Under **"Check for conflicts"**, tick your main calendar and any calendar Airbnb
-     creates (it shows under "Other calendars" once Airbnb is connected; see below).
-   - Under **"Add events to"**, choose your main calendar.
-3. Create three **event types**: *Music Production*, *DJ Session*, *Sound Meditation*.
-   - Music Production and DJ Session: durations 120, 180 and 240 minutes (Cal.com's
-     "multiple durations" option). Sound Meditation: 90 minutes.
-   - Availability: every day, 10:00–22:00 (America/New_York).
-   - **No** payment app and **no** "requires confirmation" (the website takes payment).
-   - Mark them **hidden**, so people book through the website rather than your Cal.com page.
-4. Open each event type. The number in the URL (`/event-types/123456`) is its ID.
-   Paste it into **Admin → Experiences → [experience] → Cal.com event type ID**.
-5. **Settings → Developer → API keys** → create a key and paste it into `CALCOM_API_KEY`.
-6. **Settings → Developer → Webhooks → New**:
-   - URL: `https://YOUR-DOMAIN/api/webhooks/calcom`
-   - Triggers: Booking created, Booking cancelled, Booking rescheduled
-   - Secret: any random string; also put it in `CALCOM_WEBHOOK_SECRET`.
+**Google Calendar → website** (the website never offers a time you're busy)
+1. In Google Calendar: **Settings → [your calendar] → Integrate calendar** → copy the
+   **Secret address in iCal format**.
+2. Paste it into **Admin → Availability → Add a calendar**, then press **Connect**.
+3. The website re-reads it every 10 minutes and blocks every time marked **Busy**.
+
+**Website → Google Calendar** (see website bookings on your phone)
+1. Copy the link under **Admin → Availability → See bookings in your own calendar**.
+2. In Google Calendar: **Other calendars → + → From URL** → paste it.
+   Google refreshes subscribed calendars only every few hours, so this is for
+   viewing; the website itself is what stops two guests booking the same time.
 
 **Airbnb Experiences**
 1. Airbnb → **Calendar → Connect calendars → Google** → choose the same Google account.
-2. Airbnb bookings now appear on your Google Calendar, and Google events marked
-   **Busy** block those times on Airbnb.
-3. Website bookings are written to Google by Cal.com as **Busy** events, so they
-   block Airbnb automatically.
+2. Airbnb bookings now appear on your Google Calendar (and so block the website),
+   and Google events marked **Busy** block those times on Airbnb.
+3. For an extra safety net, also paste Airbnb's calendar export link into
+   **Admin → Availability → Add a calendar**.
 
 **Viator** has no calendar sync for small operators. When a Viator booking comes in,
 either:
@@ -102,10 +95,10 @@ either:
 - log it under **Admin → Bookings → New** with source "Viator", so it also shows in your reports.
 
 If Viator volume grows, a channel manager like Bókun connects Viator and Airbnb. Its
-iCal export can be added under **Admin → Availability → Calendar feeds**.
+iCal export can be added under **Admin → Availability → Add a calendar**.
 
-**Check it works:** book a test session on the website, confirm it appears in Google
-Calendar and is blocked on Airbnb, then cancel it from the manage link.
+**Check it works:** add a Busy event to Google Calendar, press **Sync now** under
+Admin → Availability, and confirm the website no longer offers that time.
 
 ## 4. Email (Resend)
 

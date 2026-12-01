@@ -827,7 +827,7 @@ export async function tryHostDigest(now = new Date()): Promise<SendStatus> {
     const openIds = [...open].filter(([, v]) => v).map(([k]) => k);
     if (openIds.length)
       attention.push({
-        text: `${openIds.length} booking${openIds.length === 1 ? "" : "s"} couldn't sync to the shared calendar. Check Google/Cal.com`,
+        text: `${openIds.length} booking${openIds.length === 1 ? "" : "s"} couldn't sync to the shared calendar. Check Google Calendar`,
         url: openIds.length === 1 ? siteUrl(`/admin/bookings/${openIds[0]}`) : siteUrl("/admin"),
       });
     const badFeeds = await db.select({ name: calendarFeeds.name }).from(calendarFeeds).where(and(eq(calendarFeeds.active, true), sql`${calendarFeeds.lastError} is not null`));

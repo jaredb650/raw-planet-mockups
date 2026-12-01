@@ -3,32 +3,31 @@
 Direct-booking platform for Raw Planet Experiences (music production, DJ and
 sound-meditation sessions in NYC). Next.js 16 (App Router, **Cache Components
 off**: classic dynamic rendering), TypeScript, Drizzle ORM on Postgres, Stripe,
-Cal.com, Resend.
+Resend.
 
 ## One calendar, no double bookings
 
 ```
- Airbnb Experiences ⇄ (native 2-way sync) ⇄ Google Calendar ⇄ Cal.com ⇄ this site
+ Airbnb Experiences ⇄ (native 2-way sync) ⇄ Google Calendar ── iCal feed ──► this site
  Viator ── manual block / admin "Block time" (or Bókun channel manager later)
 ```
 
-- Cal.com is connected to Alex's Google Calendar: "check for conflicts" + "add events to".
-- Airbnb Experiences is connected to the same Google Calendar (Airbnb → Calendar → Connect).
-  Airbnb bookings appear on Google → Cal.com stops offering those times.
-  Our bookings are written to Google by Cal.com → Airbnb blocks those times.
-- The site's own availability engine (`src/lib/booking/availability.ts`) also
-  subtracts local bookings, live checkout holds, manual blocks and imported iCal
-  feeds, then intersects with Cal.com's slots when Cal.com is configured.
+- Airbnb Experiences is connected to Alex's Google Calendar (Airbnb → Calendar → Connect),
+  so Airbnb bookings appear on Google.
+- The site imports that Google Calendar as an iCal feed (Admin → Availability) and
+  blocks its busy times; the site's export feed lets Alex see website bookings in Google.
+- The site's availability engine (`src/lib/booking/availability.ts`) subtracts
+  local bookings, live checkout holds, manual blocks and imported iCal feeds.
+- Cal.com was dropped (Nov 2026). Its adapter and webhook are still in the code
+  but do nothing unless `CALCOM_API_KEY` is set.
 - Race safety: every booking write takes a Postgres advisory lock per resource
   group (`resourceGroup`, default `alex` = everything Alex hosts) and re-checks
-  the slot inside the transaction. Cal.com's slot reservation is taken before
-  sending the guest to Stripe.
+  the slot inside the transaction.
 
 ## Booking lifecycle (`src/lib/booking/service.ts`)
 
 `createBooking` → `pending_payment` (30-min hold, Stripe Checkout session) →
-Stripe webhook → `fulfillBooking` → `confirmed` (Cal.com booking created,
-emails sent) → `completed` / `no_show` (admin) — or `cancelBooking` /
+Stripe webhook → `fulfillBooking` → `confirmed` (emails sent) → `completed` / `no_show` (admin) — or `cancelBooking` /
 `rescheduleBooking` (customer self-serve within policy, or admin anytime).
 Abandoned checkouts → `expired` (cron + Stripe `checkout.session.expired`).
 
@@ -53,7 +52,6 @@ The owner edits public copy, photos, FAQs, policies and the waiver page by page,
 |---|---|
 | `DATABASE_URL` | Embedded PGlite at `.data/pglite` (auto-migrated). Single process only — don't run scripts while `next dev` is running. |
 | `STRIPE_SECRET_KEY` | `/checkout/test/[kind]/[id]` test-payment page |
-| `CALCOM_API_KEY` | Built-in availability only |
 | `RESEND_API_KEY` | Emails recorded in `email_log` (Admin → Emails shows them) |
 
 `npm run db:reset` re-creates the local DB with demo data. Admin password in dev: `rawplanet`.

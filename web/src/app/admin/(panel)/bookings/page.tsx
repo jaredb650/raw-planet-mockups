@@ -58,7 +58,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <label htmlFor="source">Source</label>
           <select id="source" name="source" className={a.select} defaultValue={f.source}>
             <option value="">All sources</option>
-            {Object.entries(SOURCE_LABEL).map(([k, v]) => (
+            {Object.entries(SOURCE_LABEL).filter(([k]) => k !== "cal").map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>

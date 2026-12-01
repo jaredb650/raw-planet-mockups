@@ -5,7 +5,6 @@ import { getDb } from "@/lib/db";
 import { blocks, calendarFeeds, experiences, waitlist, type WeeklySchedule } from "@/lib/db/schema";
 import { getCalendarFeedUrl } from "@/lib/calendar-feed";
 import { syncCalendarFeedsIfStale } from "@/lib/feeds";
-import { integrations } from "@/lib/config";
 import { fmt, fmtTimeRange, fromLocal, localDateKey, todayKey } from "@/lib/time";
 import { PageHeader, Panel, Empty } from "@/components/admin/PageHeader";
 import { BlockForm } from "@/components/admin/BlockForm";
@@ -101,7 +100,6 @@ export default async function AvailabilityPage() {
     return true;
   });
   const countFor = (id: string) => Number(feedCounts.find((c) => c.feedId === id)?.n ?? 0);
-  const calcom = integrations.calcom();
 
   return (
     <div className={a.page}>
@@ -302,11 +300,9 @@ export default async function AvailabilityPage() {
                   <p className={a.listMeta}>Every booking, checkout hold and block here is checked before a guest can pay.</p>
                 </li>
                 <li>
-                  <div className={a.listTitle}>Google Calendar {calcom ? <Pill tone="success">via Cal.com</Pill> : <Pill tone="warning">Cal.com not connected</Pill>}</div>
+                  <div className={a.listTitle}>Google Calendar</div>
                   <p className={a.listMeta}>
-                    {calcom
-                      ? "Cal.com checks your Google Calendar on every booking and adds website bookings to it."
-                      : "Until Cal.com is connected, import your Google Calendar above and subscribe to the export link below."}
+                    Import your Google Calendar above so the website never offers a time you’re busy. Subscribe to the link below to see website bookings in Google.
                   </p>
                 </li>
                 <li>

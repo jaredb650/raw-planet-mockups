@@ -195,7 +195,6 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
       includes: lines(fd, "includes").slice(0, 20),
       goodToKnow: lines(fd, "goodToKnow").slice(0, 20),
       ...(media !== undefined ? { media } : {}),
-      calEventTypeId: optInt(fd, "calEventTypeId"),
       airbnbUrl,
       updatedAt: new Date(),
     };

@@ -46,7 +46,6 @@ export default async function SettingsPage() {
       href: stripeDashboardUrl("balance/overview"),
       hrefLabel: "Open Stripe",
     },
-    { name: "Cal.com + Google Calendar", on: integrations.calcom(), what: "Every booking checks and lands on your Google Calendar.", off: "Add CALCOM_API_KEY and each experience’s event type ID." },
     { name: "Email sending (Resend)", on: integrations.resend(), what: "Confirmations, reminders and follow-ups go out.", off: "Emails are only logged. Add RESEND_API_KEY." },
     { name: "Spam protection (Turnstile)", on: integrations.turnstile(), what: "Booking, gift card and contact forms check for bots.", off: "Forms only have rate limits. Add NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY." },
     { name: "Scheduled automations", on: env("CRON_SECRET"), what: "Reminders, follow-ups and calendar sync run every 10 minutes.", off: "Add CRON_SECRET so the scheduler can run them." },

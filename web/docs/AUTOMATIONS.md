@@ -42,7 +42,7 @@ Failed sends are retried on the next run, up to 3 times.
 
 | Email | When |
 |---|---|
-| New booking / Cancelled / Moved | As it happens (new site and Cal.com bookings; guest-initiated cancels and moves). Reply-to is the guest, so Alex can just hit reply. Shows source, total paid, add-ons, promo, occasion, guest notes, refund, and any calendar sync warning |
+| New booking / Cancelled / Moved | As it happens (new website bookings; guest-initiated cancels and moves). Reply-to is the guest, so Alex can just hit reply. Shows source, total paid, add-ons, promo, occasion, guest notes, refund, and any calendar sync warning |
 | Inquiry | New inquiry, reply-to = the inquirer |
 | Morning digest | Daily from 7am NY: today's and tomorrow's run sheet (time, guest, party size, phone, notes, flags like Birthday / Español / Returning guest / Unpaid), plus "needs you": new inquiries, undelivered tracks, calendar sync errors, broken feeds, unpaid upcoming bookings. Skipped on a completely empty day |
 | Weekly report | Mondays from 7am NY: last week's revenue (same cash basis as Admin → Reports), sessions, studio booked share, repeat guests and notes, with a link to the full report. Skipped when nothing happened |
@@ -93,17 +93,16 @@ Running it more often is harmless; every job is idempotent.
 ## One calendar, no double bookings
 
 ```
- Airbnb ⇄ Google Calendar ⇄ Cal.com ⇄ this site
+ Airbnb ⇄ Google Calendar
                  │
                  └── secret iCal link ──► Admin → Availability → feeds ──► blocks (every 10 min)
  this site ──► /api/calendar/<token>.ics ──► (optional) subscribe in Google / Apple / phone
 ```
 
-- **With Cal.com connected** (recommended): Cal.com checks Google for
-  conflicts and writes our bookings into Google; Airbnb's native Google sync
-  blocks those times on Airbnb and puts Airbnb bookings into Google.
-- **Imported feeds** (Admin → Availability → Calendar feeds) work with or
-  without Cal.com. Paste Google Calendar's *Settings → Integrate calendar →
+- Airbnb's native Google sync puts Airbnb bookings into Google Calendar and
+  blocks Google's busy times on Airbnb.
+- **Imported feeds** (Admin → Availability → Add a calendar) are how the site
+  learns about them. Paste Google Calendar's *Settings → Integrate calendar →
   Secret address in iCal format*, Airbnb's calendar export link, or any iCal
   URL (`webcal://` is fine). Each sync mirrors the next 180 days of busy time
   into blocks. If a feed can't be fetched, its existing blocks are kept (a
@@ -118,9 +117,8 @@ Running it more often is harmless; every job is idempotent.
 - **Export feed** (`getCalendarFeedUrl()` in admin): all confirmed bookings
   from every source plus published community events, with guest name, party
   size, phone and notes. The link is secret; "regenerate" kills the old one.
-  When Cal.com is connected you don't need it in Google (Cal.com already
-  writes bookings there); it's handy on a phone or as the fallback when
-  Cal.com isn't set up. Google refreshes subscribed calendars only every few
+  Subscribe to it in Google or on a phone to see website bookings there.
+  Google refreshes subscribed calendars only every few
   hours, so never rely on the export alone to prevent double booking.
 
 ## Code map
