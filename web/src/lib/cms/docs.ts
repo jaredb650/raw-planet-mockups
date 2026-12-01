@@ -299,10 +299,11 @@ export const DOCS: Doc[] = [
       {
         id: "cohosts",
         title: "Co-hosts",
-        about: "Each co-host gets a card on the About page.",
+        about: "Each co-host gets a profile on the About page: photo, name, role, and a bio. The first paragraph of the bio always shows; the rest opens with “Read full bio”.",
         region: "host.cohosts",
         page: "/about",
         fields: [
+          { kind: "textarea", path: "coHostsIntro", label: "Short introduction beside the “Co-hosts” heading", hint: "Explains when guests might meet a co-host.", maxLength: 600, rows: 3 },
           {
             kind: "list",
             path: "coHosts",

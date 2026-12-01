@@ -136,6 +136,8 @@ export type HostContent = {
   whyBody: string[];
   reviewsHeading: string;
   followHeading: string;
+  /** Short paragraph beside the "Co-hosts" heading on the About page. */
+  coHostsIntro: string;
   coHosts: EditableCoHost[];
   /** Extra co-host counts for themes without individual bios yet (e.g. wellness: 1). */
   unlistedCoHosts: Record<string, number>;
@@ -175,7 +177,7 @@ export function defaultHostContent(): HostContent {
     credits: HOST.credits.map((c) => ({ ...c })),
     yearsLabel: "Years in the studio",
     yearsValue: "10+",
-    moreLinkLabel: "More about Alex",
+    moreLinkLabel: "More about your host",
     bookCtaLabel: "Book a session with Alex",
     photo: {
       src: SITE_MEDIA.host.src,
@@ -196,6 +198,8 @@ export function defaultHostContent(): HostContent {
     ],
     reviewsHeading: "What guests say about Alex",
     followHeading: "Listen and follow",
+    coHostsIntro:
+      "Alex leads most sessions himself. On some dates a co-host joins him in the room or steps in to run the session, so here is who you might meet.",
     coHosts,
     unlistedCoHosts,
   };
@@ -254,7 +258,8 @@ export function resolveHostContent(stored?: Partial<HostContent> | null): HostCo
     credits,
     yearsLabel: typeof stored.yearsLabel === "string" ? stored.yearsLabel.trim() : base.yearsLabel,
     yearsValue: typeof stored.yearsValue === "string" ? stored.yearsValue.trim() : base.yearsValue,
-    moreLinkLabel: strOr(stored.moreLinkLabel, base.moreLinkLabel),
+    // "More about Alex" was the label before the About page also introduced the co-hosts.
+    moreLinkLabel: stored.moreLinkLabel?.trim() === "More about Alex" ? base.moreLinkLabel : strOr(stored.moreLinkLabel, base.moreLinkLabel),
     bookCtaLabel: strOr(stored.bookCtaLabel, base.bookCtaLabel),
     photo: sanitizePhoto(stored.photo, base.photo),
     secondaryPhoto: stored.secondaryPhoto === undefined ? base.secondaryPhoto : sanitizeOptionalPhoto(stored.secondaryPhoto),
@@ -263,6 +268,7 @@ export function resolveHostContent(stored?: Partial<HostContent> | null): HostCo
     whyBody: Array.isArray(stored.whyBody) ? stored.whyBody.map((p) => String(p).trim()).filter(Boolean) : base.whyBody,
     reviewsHeading: strOr(stored.reviewsHeading, base.reviewsHeading),
     followHeading: strOr(stored.followHeading, base.followHeading),
+    coHostsIntro: typeof stored.coHostsIntro === "string" ? stored.coHostsIntro.trim() : base.coHostsIntro,
     coHosts,
     unlistedCoHosts,
   };

@@ -38,23 +38,19 @@ export default async function AboutPage() {
   const portrait = host.photo;
   const second = host.secondaryPhoto;
 
-  // Group co-host summary per experience theme for the top bullets
-  const coHostByTheme = new Map<string, typeof host.coHosts>();
-  for (const ch of host.coHosts) {
-    const list = coHostByTheme.get(ch.experienceTheme) ?? [];
-    list.push(ch);
-    coHostByTheme.set(ch.experienceTheme, list);
-  }
-  const expByTheme = new Map(experiences.map((e) => [e.theme, e]));
-  const coHostedExperiences = experiences
-    .map((e) => {
-      const people = coHostByTheme.get(e.theme) ?? [];
-      const extra = host.unlistedCoHosts[e.theme] ?? 0;
-      const total = people.length + extra;
-      return { exp: e, people, total };
-    })
-    .filter((x) => x.total > 0);
-  const hasAnyCoHosts = coHostedExperiences.length > 0 || host.coHosts.length > 0;
+  const expsByTheme = new Map<string, typeof experiences>();
+  for (const e of experiences) expsByTheme.set(e.theme, [...(expsByTheme.get(e.theme) ?? []), e]);
+  const countWord = (n: number) => ["no", "one", "two", "three", "four", "five"][n] ?? String(n);
+  // Co-hosts without a profile yet still get a mention, per experience.
+  const unlistedNotes = Object.entries(host.unlistedCoHosts)
+    .filter(([theme, n]) => n > 0 && expsByTheme.has(theme))
+    .map(([theme, n]) => {
+      const names = expsByTheme.get(theme)!.map((e) => e.name).join(" and ");
+      const more = host.coHosts.length ? " more" : "";
+      return `${firstWord} also works with ${countWord(n)}${more} co-host${n === 1 ? "" : "s"} on ${names}.`;
+    });
+  const hasAnyCoHosts = host.coHosts.length > 0 || unlistedNotes.length > 0;
+  const hasCredits = Boolean((host.yearsLabel && host.yearsValue) || host.credits.length);
 
   const sameAs = sameAsUrlsFromBusiness(business);
   const followLinks = socialLinksFromBusiness(business, { includeWebsite: true, includeMeetup: true, soundcloudFirst: true });
@@ -83,7 +79,7 @@ export default async function AboutPage() {
         ]}
       />
 
-      <section className={styles.hero} aria-labelledby="about-title" data-cms="host.profile">
+      <section data-band="purple" className={styles.hero} aria-labelledby="about-title" data-cms="host.profile">
         <div className={`wrap ${styles.heroGrid}`}>
           <div>
             <Breadcrumbs crumbs={[{ name: "About" }]} />
@@ -129,14 +125,8 @@ export default async function AboutPage() {
             ) : null}
           </div>
         </div>
-      </section>
-
-      {host.yearsValue || host.credits.length ? (
-        <section className={styles.credits} aria-labelledby="credits-title" data-cms="host.credits">
-          <div className="wrap">
-            <h2 id="credits-title" className="sr-only">
-              Background
-            </h2>
+        {hasCredits ? (
+          <div className="wrap" data-cms="host.credits">
             <dl className={styles.creditGrid}>
               {host.yearsLabel && host.yearsValue ? (
                 <div>
@@ -152,80 +142,84 @@ export default async function AboutPage() {
               ))}
             </dl>
           </div>
-        </section>
-      ) : null}
+        ) : null}
+      </section>
 
       {hasAnyCoHosts ? (
-        <section className={styles.team} aria-labelledby="team-title" data-cms="host.cohosts">
-          <div className={`wrap ${styles.whyGrid}`}>
-            <h2 id="team-title">Co-hosts</h2>
-            <div>
-              {coHostedExperiences.length ? (
-                <ul className={styles.teamList}>
-                  {coHostedExperiences.map(({ exp, people, total }) => (
-                    <li key={exp.slug}>
-                      <strong>{exp.name}</strong>
-                      <span>
-                        {firstWord} is joined by {total === 1 ? "one co-host" : total === 2 ? "two co-hosts" : `${total} co-hosts`}
-                        {people.length ? `: ${people.map((p) => p.name).join(" and ")}` : ""}.
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {host.coHosts.length ? (
-                <div className={styles.teamGrid}>
-                  {host.coHosts.map((p) => {
-                    const expLabel = p.experienceLabel || expByTheme.get(p.experienceTheme)?.shortName || p.experienceTheme;
-                    return (
-                      <article key={p.id} className={styles.teamCard}>
-                        <div className={styles.teamHead}>
-                          <div className={p.photo ? styles.teamImg : styles.teamAvatar}>
-                            {p.photo ? (
-                              <SiteImage
-                                src={p.photo.src}
-                                alt={p.photo.alt}
-                                sizes="76px"
-                                className={styles.cover}
-                                style={p.photo.objectPosition ? { objectPosition: p.photo.objectPosition } : undefined}
-                              />
-                            ) : (
-                              <svg viewBox="0 0 24 24" aria-hidden className={styles.teamBlank}>
-                                <circle cx="12" cy="8.5" r="4" />
-                                <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" />
-                              </svg>
-                            )}
-                          </div>
-                          <div className={styles.teamMeta}>
-                            {expLabel ? <p className={styles.teamExp}>{expLabel}</p> : null}
-                            <h3>{p.name}</h3>
-                            {p.role ? <p className={styles.teamRole}>{p.role}</p> : null}
-                          </div>
-                        </div>
-                        {p.paragraphs.length ? (
-                          <details className={styles.teamDetails}>
-                            <summary className={styles.teamToggle}>
-                              <span className={styles.toggleOpen}>Read bio</span>
-                              <span className={styles.toggleClose}>Hide bio</span>
+        <section data-band="sand" className={styles.team} id="co-hosts" aria-labelledby="team-title" data-cms="host.cohosts">
+          <div className="wrap">
+            <div className={styles.teamHead}>
+              <div>
+                <p className="eyebrow">Also in the studio</p>
+                <h2 id="team-title">Co-hosts</h2>
+              </div>
+              {host.coHostsIntro ? <p className="lede">{host.coHostsIntro}</p> : null}
+            </div>
+            {host.coHosts.length ? (
+              <div className={styles.teamList}>
+                {host.coHosts.map((p) => {
+                  const exps = p.experienceLabel ? [] : (expsByTheme.get(p.experienceTheme) ?? []);
+                  const label = p.experienceLabel || (exps.length ? "" : p.experienceTheme);
+                  const [lead, ...rest] = p.paragraphs;
+                  return (
+                    <article key={p.id} className={styles.person}>
+                      <div className={styles.personImg}>
+                        {p.photo ? (
+                          <SiteImage
+                            src={p.photo.src}
+                            alt={p.photo.alt}
+                            sizes="(max-width: 700px) 92vw, 300px"
+                            className={styles.cover}
+                            style={p.photo.objectPosition ? { objectPosition: p.photo.objectPosition } : undefined}
+                          />
+                        ) : (
+                          <svg viewBox="0 0 24 24" aria-hidden className={styles.personBlank}>
+                            <circle cx="12" cy="8.5" r="4" />
+                            <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" />
+                          </svg>
+                        )}
+                      </div>
+                      <div className={styles.personBody}>
+                        <h3>{p.name}</h3>
+                        {p.role ? <p className={styles.personRole}>{p.role}</p> : null}
+                        {exps.length || label ? (
+                          <p className={styles.personExps}>
+                            <span>Co-hosts</span>
+                            {label ? <b>{label}</b> : null}
+                            {exps.map((e) => (
+                              <Link key={e.slug} href={`/experiences/${e.slug}`}>
+                                {e.shortName || e.name}
+                              </Link>
+                            ))}
+                          </p>
+                        ) : null}
+                        {lead ? <p className={styles.personLead}>{lead}</p> : null}
+                        {rest.length ? (
+                          <details className={styles.personDetails}>
+                            <summary className={styles.personToggle}>
+                              <span className={styles.toggleOpen}>Read full bio</span>
+                              <span className={styles.toggleClose}>Show less</span>
+                              <span className="sr-only"> for {p.name}</span>
                             </summary>
-                            <div className={styles.teamBio}>
-                              {p.paragraphs.map((para, i) => (
+                            <div className={styles.personMore}>
+                              {rest.map((para, i) => (
                                 <p key={`${i}-${para.slice(0, 28)}`}>{para}</p>
                               ))}
                             </div>
                           </details>
                         ) : null}
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : null}
+            {unlistedNotes.length ? <p className={styles.teamNote}>{unlistedNotes.join(" ")}</p> : null}
           </div>
         </section>
       ) : null}
 
-      <section className={styles.why} aria-labelledby="why-title" data-cms="host.story">
+      <section data-band="orange" className={styles.why} aria-labelledby="why-title" data-cms="host.story">
         <div className={`wrap ${styles.whyGrid}`}>
           <h2 id="why-title">{host.whyTitle}</h2>
           <div>
@@ -263,7 +257,7 @@ export default async function AboutPage() {
       </section>
 
       {aboutAlex.length ? (
-        <section className={styles.quotes} aria-labelledby="quotes-title" data-cms="host.closing">
+        <section data-band="sand" className={styles.quotes} aria-labelledby="quotes-title" data-cms="host.closing">
           <div className="wrap">
             <h2 id="quotes-title" className={styles.h2}>
               {host.reviewsHeading}
@@ -297,7 +291,7 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      <section className={styles.follow} aria-labelledby="follow-title" data-cms="host.closing">
+      <section data-band="green" className={styles.follow} aria-labelledby="follow-title" data-cms="host.closing">
         <div className={`wrap ${styles.followGrid}`}>
           <h2 id="follow-title">{host.followHeading}</h2>
           {followLinks.length ? (
@@ -311,7 +305,7 @@ export default async function AboutPage() {
               ))}
             </ul>
           ) : null}
-          <Link href="/experiences" className="btn btn--light">
+          <Link href="/experiences" className="btn btn--accent">
             {host.bookCtaLabel}
           </Link>
         </div>

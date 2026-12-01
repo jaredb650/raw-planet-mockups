@@ -94,6 +94,7 @@ const hostSchema = z.object({
   whyBody: z.array(z.string().trim().min(1).max(2000)).max(8),
   reviewsHeading: z.string().trim().min(1).max(120),
   followHeading: z.string().trim().min(1).max(120),
+  coHostsIntro: z.string().trim().max(600).optional(),
   coHosts: z
     .array(
       z.object({
