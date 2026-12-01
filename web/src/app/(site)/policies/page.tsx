@@ -10,13 +10,14 @@ import { getActiveExperiences } from "@/lib/queries/public";
 import { parseInlineTokens, parsePolicyBlocks, type CookieRow } from "@/lib/site-content";
 import { getBusinessContent, getPoliciesContent } from "@/lib/site-content-db";
 import styles from "./policies.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Policies: terms, privacy, cookies & cancellations",
   description:
     "Cancellation and refund policy, gift card terms, Terms of Service, Privacy Policy, Cookie Policy, and Accessibility Statement for Raw Planet Experiences in New York City.",
   alternates: { canonical: "/policies" },
-  openGraph: { url: "/policies" },
+  openGraph: pageOpenGraph("/policies"),
 };
 
 function InlineRich({ text }: { text: string }) {

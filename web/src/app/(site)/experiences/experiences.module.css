@@ -1,4 +1,4 @@
-.compareWrap { padding: 0 0 96px; }
+.compareWrap { padding: 72px 0 96px; }
 .compare { position: relative; overflow-x: auto; border: 2px solid var(--ink); border-radius: var(--r-lg); background: var(--surface); }
 .compare:focus-visible { outline-offset: 4px; }
 .compare table { width: 100%; border-collapse: collapse; min-width: 640px; }
@@ -21,7 +21,7 @@
   .ctaBtns { grid-column: auto; }
 }
 @media (max-width: 600px) {
-  .compareWrap { padding-bottom: 64px; }
+  .compareWrap { padding: 40px 0 64px; }
   .compare th, .compare td { padding: 14px 16px; }
   .compare tbody th { width: 120px; }
   .cta { padding: 72px 0; }

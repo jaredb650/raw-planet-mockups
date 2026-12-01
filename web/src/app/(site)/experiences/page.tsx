@@ -10,12 +10,13 @@ import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { getPagesContent } from "@/lib/site-content-db";
 import styles from "./experiences.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Experiences",
   description: "Music production, DJ and meditation experiences in New York City. Two hours, beginner-friendly and hosted by producer Alex Gentil.",
   alternates: { canonical: "/experiences" },
-  openGraph: { url: "/experiences" },
+  openGraph: pageOpenGraph("/experiences"),
 };
 
 const TAKE_HOME: Record<string, string> = {

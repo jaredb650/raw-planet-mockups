@@ -10,13 +10,14 @@ import { FAQ_CATEGORIES } from "@/content/site";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { getFaqContent } from "@/lib/site-content-db";
 import styles from "./faq.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "FAQ",
   description:
     "Answers about Raw Planet sessions: experience needed, what to bring, kids, Spanish, group sizes, payment, gift cards, cancelling and rescheduling.",
   alternates: { canonical: "/faq" },
-  openGraph: { url: "/faq" },
+  openGraph: pageOpenGraph("/faq"),
 };
 
 export default async function FaqPage() {

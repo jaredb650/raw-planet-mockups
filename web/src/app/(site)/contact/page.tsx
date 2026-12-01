@@ -8,12 +8,13 @@ import { getActiveExperiences } from "@/lib/queries/public";
 import { socialLinksFromBusiness } from "@/lib/site-content";
 import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./contact.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "Questions about a session, a group or a gift? Write to Alex at Raw Planet Experiences. English or Spanish.",
   alternates: { canonical: "/contact" },
-  openGraph: { url: "/contact" },
+  openGraph: pageOpenGraph("/contact"),
 };
 
 export default async function ContactPage() {

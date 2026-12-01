@@ -7,11 +7,13 @@ import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { getPagesContent } from "@/lib/site-content-db";
 import { todayKey } from "@/lib/time";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Gift cards",
   description: "Give a music production, DJ or meditation experience in New York. Delivered by email, on the day you choose.",
   alternates: { canonical: "/gift-cards" },
+  openGraph: pageOpenGraph("/gift-cards"),
 };
 
 export default async function GiftCardsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

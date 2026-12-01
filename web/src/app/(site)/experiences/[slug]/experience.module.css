@@ -7,14 +7,14 @@
 .kicker { display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 14px; }
 .swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
 .title { font-size: clamp(2.8rem, 6vw, 5.2rem); max-width: 18ch; }
-.titleMeta { display: grid; gap: 8px; justify-items: end; text-align: right; }
+.titleMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .ratingLink { text-decoration: none; }
 .ratingLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 .newBadge { font-weight: 700; font-size: 0.92rem; padding: 0.45em 0.9em; border-radius: var(--r-pill); background: var(--accent-soft); }
 .area { color: var(--ink-soft); font-size: 0.95rem; }
 
 /* Layout */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: start; padding-bottom: 96px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: start; padding-top: 56px; padding-bottom: 96px; }
 .main { min-width: 0; }
 .block { padding: 40px 0; border-top: 1.5px solid var(--line); }
 .block:first-child { border-top: 0; padding-top: 8px; }
@@ -99,10 +99,9 @@
 .otherLabel { justify-self: start; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.35em 0.7em; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); }
 
 @media (max-width: 980px) {
-  .layout { grid-template-columns: 1fr; gap: 0; padding-bottom: 64px; }
+  .layout { grid-template-columns: 1fr; gap: 0; padding-top: 32px; padding-bottom: 64px; }
   .side { position: static; margin-top: 8px; }
   .priceBox { box-shadow: none; }
-  .titleMeta { justify-items: start; text-align: left; }
   .reviewGrid { grid-template-columns: 1fr 1fr; }
   .faqGrid { grid-template-columns: 1fr; gap: 24px; }
   .page { padding-bottom: 84px; }

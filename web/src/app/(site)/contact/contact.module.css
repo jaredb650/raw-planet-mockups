@@ -1,4 +1,4 @@
-.section { padding: 0 0 112px; }
+.section { padding: 72px 0 112px; }
 .grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 48px; align-items: start; }
 .formCard { background: var(--surface); border: 2px solid var(--ink); border-radius: var(--r-lg); padding: 36px; }
 .h2 { font-size: 2.2rem; margin-bottom: 24px; }
@@ -14,7 +14,7 @@
   .grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .section { padding-bottom: 72px; }
+  .section { padding: 40px 0 72px; }
   .formCard { padding: 24px 20px; }
 }
 

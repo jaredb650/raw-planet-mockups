@@ -13,6 +13,7 @@ import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/l
 import { getBusinessContent, getHomeContent, getHostContent, getPagesContent } from "@/lib/site-content-db";
 import { videoEmbed } from "@/lib/video";
 import styles from "./reviews.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [business, pages] = await Promise.all([getBusinessContent(), getPagesContent()]);
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: pages.reviews.title,
     description: `Rated ${business.airbnbScore} out of 5 by guests. ${pages.reviews.lede}`.slice(0, 300),
     alternates: { canonical: "/reviews" },
-    openGraph: { url: "/reviews" },
+    openGraph: pageOpenGraph("/reviews"),
   };
 }
 

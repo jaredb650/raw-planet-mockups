@@ -3,11 +3,13 @@ import { BookingPicker } from "@/components/booking/BookingPicker";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { getPagesContent } from "@/lib/site-content-db";
 import styles from "@/components/booking/pages.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Book a session",
   description: "Pick an experience, a day and a start time. See live availability and book in a minute. Free cancellation.",
   alternates: { canonical: "/book" },
+  openGraph: pageOpenGraph("/book"),
 };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

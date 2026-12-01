@@ -14,13 +14,14 @@ import { themeOf } from "@/components/site/format";
 import { getActiveExperiences, getPublishedReviews } from "@/lib/queries/public";
 import { getFaqContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./groups.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Groups & custom inquiries",
   description:
     "Book a private music production, DJ or meditation session directly online, or send a custom inquiry for corporate events, birthdays, larger groups and special setups in NYC.",
   alternates: { canonical: "/groups" },
-  openGraph: { url: "/groups" },
+  openGraph: pageOpenGraph("/groups"),
 };
 
 const GROUP_WORDS = /group|colleague|team|birthday|friends|party|bachelor/i;

@@ -90,7 +90,9 @@ export async function getPublishedReviews(opts: { experienceId?: string; limit?:
     return {
       id: r.id, name: r.name, location: r.location, rating: r.rating, body: r.body, source: r.source,
       experienceSlug: slug, featured: r.featured, hostReply: r.hostReply, videoUrl: r.videoUrl,
-      date: (r.reviewDate ?? r.createdAt)?.toISOString() ?? null,
+      // Reviews copied in from Airbnb or Google have no date unless one was entered: `createdAt` is only when the
+      // row was imported, and showing that would put a made-up month on a real guest's review.
+      date: (r.reviewDate ?? (r.source === "direct" ? r.createdAt : null))?.toISOString() ?? null,
       sourceUrl: rawSourceUrl && isSafeHttpUrl(rawSourceUrl) ? rawSourceUrl : null,
     };
   });

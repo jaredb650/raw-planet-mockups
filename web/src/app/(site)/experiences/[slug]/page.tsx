@@ -23,6 +23,7 @@ import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
 import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-db";
 import styles from "./experience.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 const DEFAULT_CUSTOM_FAQ = ["experience-needed", "late", "plans-change", "spanish"];
 
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/experiences/[slug
     title: `${e.name} in NYC`,
     description: `${e.summary} ${priceLabel(e)}. ${durationLabel(e)}. Hosted by ${e.meta?.hostsLabel ?? host.name}.`.slice(0, 300),
     alternates: { canonical: `/experiences/${e.slug}` },
-    openGraph: { url: `/experiences/${e.slug}`, title: `${e.name} · ${business.shortName}`, ...(ogImages ? { images: ogImages } : {}) },
+    openGraph: pageOpenGraph(`/experiences/${e.slug}`, { title: `${e.name} · ${business.shortName}`, ...(ogImages ? { images: ogImages } : {}) }),
   };
 }
 

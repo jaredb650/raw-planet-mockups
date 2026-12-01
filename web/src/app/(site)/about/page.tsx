@@ -12,14 +12,15 @@ import { publicImageForMeta, sameAsUrlsFromBusiness, socialLinksFromBusiness } f
 import { getBusinessContent, getHostContent } from "@/lib/site-content-db";
 import { Breadcrumbs } from "@/components/site/PageHeader";
 import styles from "./about.module.css";
+import { metaDescription, pageOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const host = await getHostContent();
   return {
     title: `About ${host.name}`,
-    description: (host.paragraphs[0] || `${host.name} leads Raw Planet experiences in New York City.`).slice(0, 200),
+    description: metaDescription(host.paragraphs[0] || `${host.name} leads Raw Planet experiences in New York City.`),
     alternates: { canonical: "/about" },
-    openGraph: { url: "/about", type: "profile" },
+    openGraph: pageOpenGraph("/about", { type: "profile" }),
   };
 }
 

@@ -21,13 +21,14 @@ import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary, getUpcomingEvents } from "@/lib/queries/public";
 import { getAllSiteContent } from "@/lib/site-content-db";
 import styles from "./home.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: `${BUSINESS.name} · Music production, DJ & sound meditation in NYC` },
   description:
     "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. Two hours, no experience needed, open to individual and group bookings.",
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: pageOpenGraph("/"),
 };
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {

@@ -7,11 +7,13 @@ import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
 import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "@/components/booking/pages.module.css";
 import { requestManageLinks } from "./actions";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Manage your booking",
   description: "Change the time of your session, cancel, or get your confirmation again.",
   alternates: { canonical: "/manage" },
+  openGraph: pageOpenGraph("/manage"),
 };
 
 export default async function ManagePage() {

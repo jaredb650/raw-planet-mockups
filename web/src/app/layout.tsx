@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. No experience needed. Rated 4.98 from 107 Airbnb reviews.",
   openGraph: { type: "website", siteName: BUSINESS.name, locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  // Google Search Console ownership check: paste the code from "HTML tag" verification into GOOGLE_SITE_VERIFICATION.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   // Prototype / staging deploys set SITE_NOINDEX=1 so they never compete with the real site in search.
   ...(process.env.SITE_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
 };

@@ -8,13 +8,14 @@ import { SiteImage } from "@/components/site/SiteImage";
 import { getUpcomingEvents } from "@/lib/queries/public";
 import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
 import styles from "./events.module.css";
+import { pageOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Community events & meetups",
   description:
     "Free meetups every three weeks for electronic music producers, DJs and musicians in New York City: production talk, live demos and track feedback at Mercy Sound Studios.",
   alternates: { canonical: "/events" },
-  openGraph: { url: "/events" },
+  openGraph: pageOpenGraph("/events"),
 };
 
 export default async function EventsPage() {
