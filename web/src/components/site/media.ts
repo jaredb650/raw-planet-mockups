@@ -69,12 +69,12 @@ export function loopFor(theme: Theme): VideoItem | undefined {
 
 /**
  * The short muted clip that plays in the little phone-shaped frame on an experience card.
- * The Meditation Experience always has one. Music production keeps its clip only until the
- * admin picks photos for it. Not yet editable in the admin.
+ * The Meditation Experience and the original music production experience always have one,
+ * whatever photos the admin picks. Not yet editable in the admin.
  */
-export function phoneClipFor(e: Pick<PublicExperience, "slug" | "media">): VideoItem | undefined {
+export function phoneClipFor(e: Pick<PublicExperience, "slug">): VideoItem | undefined {
   if (e.slug === "sound-meditation") return loopFor("wellness");
-  if (e.slug === "music-production" && e.media.length === 0) return loopFor("production");
+  if (e.slug === "music-production") return loopFor("production");
   return undefined;
 }
 
