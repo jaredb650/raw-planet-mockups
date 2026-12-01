@@ -64,6 +64,11 @@ Budget about two hours. Do them in this order.
 4. **Settings → Branding**: logo and brick red `#B8482E`. Apple Pay, Google Pay and
    Link turn on automatically in Checkout.
 5. Test with card `4242 4242 4242 4242`, any future date, any CVC.
+6. Once the live key is in, test with real money on a $5 booking instead of a full-price one:
+   `DATABASE_URL="postgres://…" npm run checkout:test -- create` adds a "Checkout test" experience and prints
+   its booking link. It is bookable only from that link; no page, menu or sitemap lists it. Book it, check the
+   emails and the Stripe dashboard, cancel from the "Change or cancel" link to see the refund, then run the same
+   command with `remove` to delete it and its bookings. `status` lists what was booked.
 
 ## 3. One calendar for everything (Google + Airbnb)
 

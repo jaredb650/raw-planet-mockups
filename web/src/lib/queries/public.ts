@@ -50,7 +50,8 @@ function toPublic(
   };
 }
 
-export async function getActiveExperiences(): Promise<PublicExperience[]> {
+/** Everything guests can book, including link-only experiences that no public list shows. */
+async function getBookableExperiences(): Promise<PublicExperience[]> {
   const db = await getDb();
   const [rows, addonRows, rules] = await Promise.all([
     db.select().from(experiences).where(eq(experiences.active, true)).orderBy(asc(experiences.sortOrder)),
@@ -61,8 +62,14 @@ export async function getActiveExperiences(): Promise<PublicExperience[]> {
   return rows.map((e) => toPublic(e, addonRows, rules, metaMap.get(e.id)));
 }
 
+/** The experiences the site lists (menu, home, experience pages, sitemap). */
+export async function getActiveExperiences(): Promise<PublicExperience[]> {
+  return (await getBookableExperiences()).filter((e) => !e.meta?.unlisted);
+}
+
+/** One experience for the booking pages, found by its link even when it is link-only. */
 export async function getPublicExperience(slug: string): Promise<PublicExperience | null> {
-  const all = await getActiveExperiences();
+  const all = await getBookableExperiences();
   return all.find((e) => e.slug === slug) ?? null;
 }
 

@@ -60,10 +60,10 @@ export default async function EditExperiencePage({
         title={x.shortName}
         sub={
           <>
-            {x.active ? <Pill tone="success">Live</Pill> : <Pill tone="neutral">Hidden</Pill>}{" "}
+            {!x.active ? <Pill tone="neutral">Hidden</Pill> : meta.unlisted ? <Pill tone="info">Link only</Pill> : <Pill tone="success">Live</Pill>}{" "}
             {meta.inquiryOnly ? <Pill tone="warning">Ask about dates</Pill> : null}{" "}
-            <a className={a.ext} href={`/experiences/${x.slug}`} target="_blank" rel="noreferrer">
-              /experiences/{x.slug}
+            <a className={a.ext} href={meta.unlisted ? `/book/${x.slug}` : `/experiences/${x.slug}`} target="_blank" rel="noreferrer">
+              {meta.unlisted ? `/book/${x.slug}` : `/experiences/${x.slug}`}
             </a>
           </>
         }
@@ -71,6 +71,12 @@ export default async function EditExperiencePage({
       {sp.created === "1" && (
         <p className={`${a.notice} ${a.noticeOk}`} style={{ marginBottom: 16 }}>
           Created. Add your copy, photos, videos, pricing, and hours below — then tick “Live on website” and save.
+        </p>
+      )}
+
+      {meta.unlisted && (
+        <p className={a.notice} style={{ marginBottom: 16 }}>
+          This one is for testing payments. It isn’t shown anywhere on the website: only someone with its booking link can book it.
         </p>
       )}
 

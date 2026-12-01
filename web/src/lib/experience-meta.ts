@@ -28,8 +28,16 @@ export type ExperienceMeta = {
    * calendar and the checkout refuses new bookings. For sessions whose dates aren't set yet.
    */
   inquiryOnly: boolean;
+  /**
+   * Bookable by anyone who has the /book/<slug> link, but left out of every public list (menu, home, experiences,
+   * sitemap). Set by scripts/checkout-test.ts for the real-money payment test; the admin editor keeps it on save.
+   */
+  unlisted?: boolean;
   customized?: boolean;
 };
+
+/** Settings key prefix for an experience's stored metadata: `expMeta:<experience id>`. */
+export const EXPERIENCE_META_PREFIX = "expMeta:";
 
 export const ORIGINAL_EXPERIENCE_SLUGS = ["music-production", "dj-session", "sound-meditation"] as const;
 
@@ -128,6 +136,7 @@ export function resolveExperienceMeta(slug: string, stored?: Partial<ExperienceM
     flowTitle: typeof stored.flowTitle === "string" && stored.flowTitle.trim() ? stored.flowTitle.trim() : base.flowTitle,
     faqs: Array.isArray(stored.faqs) ? stored.faqs : base.faqs,
     inquiryOnly: typeof stored.inquiryOnly === "boolean" ? stored.inquiryOnly : base.inquiryOnly,
+    ...(stored.unlisted === true ? { unlisted: true } : {}),
     customized: Boolean(stored.customized),
   };
 }

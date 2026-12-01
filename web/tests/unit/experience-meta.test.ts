@@ -82,6 +82,13 @@ describe("experience-meta", () => {
     expect(parseVideoSource("javascript:alert(1)")).toBeNull();
   });
 
+  it("keeps link-only experiences link-only, and never invents the mark", () => {
+    expect(resolveExperienceMeta("checkout-test-abc123", { unlisted: true }).unlisted).toBe(true);
+    expect(resolveExperienceMeta("checkout-test-abc123", { customized: true }).unlisted).toBeUndefined();
+    expect(resolveExperienceMeta("music-production", { unlisted: "yes" as unknown as boolean }).unlisted).toBeUndefined();
+    expect(defaultMetaForSlug("music-production").unlisted).toBeUndefined();
+  });
+
   it("validates local, https, and base64 image sources safely", () => {
     expect(isLocalAsset("/media/dj/dj-01.jpg")).toBe(true);
     expect(isLocalAsset("https://example.com/a.jpg")).toBe(false);

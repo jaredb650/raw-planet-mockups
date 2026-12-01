@@ -3,9 +3,7 @@ import { like } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { experiences, settings } from "@/lib/db/schema";
 import { getSetting, setSetting } from "@/lib/automation/settings";
-import { resolveExperienceMeta, type ExperienceMeta } from "./experience-meta";
-
-const PREFIX = "expMeta:";
+import { EXPERIENCE_META_PREFIX as PREFIX, resolveExperienceMeta, type ExperienceMeta } from "./experience-meta";
 
 export const experienceMetaKey = (experienceId: string) => `${PREFIX}${experienceId}`;
 

@@ -17,7 +17,7 @@ import {
   type ExperienceFaqItem,
   type ExperienceVideo,
 } from "@/lib/experience-meta";
-import { saveExperienceMeta } from "@/lib/experience-meta-db";
+import { getExperienceMeta, saveExperienceMeta } from "@/lib/experience-meta-db";
 import type { ExperienceMedia } from "@/lib/db/schema";
 
 const THEMES = ["production", "dj", "wellness"] as const;
@@ -202,6 +202,8 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
     const [row] = await db.update(experiences).set(values).where(eq(experiences.id, id)).returning({ slug: experiences.slug });
     if (!row) throw new Error("Experience not found.");
 
+    // Link-only is set outside this form (scripts/checkout-test.ts), so saving here must not put the experience on the site.
+    const { unlisted } = await getExperienceMeta(id, row.slug);
     await saveExperienceMeta(id, {
       videos,
       hostsLabel: str(fd, "hostsLabel").slice(0, 140) || "Alex Gentil",
@@ -212,12 +214,14 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
       flowTitle: str(fd, "flowTitle").slice(0, 100) || "How the session goes",
       faqs,
       inquiryOnly: !bool(fd, "onlineBooking"),
+      ...(unlisted ? { unlisted: true } : {}),
       customized: true,
     });
 
     // The public pages read experiences too.
     revalidatePath("/", "layout");
     if (!values.active) return "Saved. Hidden from the website.";
+    if (unlisted) return "Saved. Not shown on the website: only people with its booking link can book it.";
     return bool(fd, "onlineBooking") ? "Saved. Live on the website." : "Saved. Live on the website, with “Ask about dates” instead of the calendar.";
   });
 }

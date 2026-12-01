@@ -51,7 +51,7 @@ export default async function ExperiencesPage() {
                   <ExpName theme={x.theme} name={x.name} />
                   <span className={a.row}>
                     {metaById.get(x.id)?.inquiryOnly ? <Pill tone="warning">Ask about dates</Pill> : null}
-                    {x.active ? <Pill tone="success">Live</Pill> : <Pill tone="neutral">Hidden</Pill>}
+                    {!x.active ? <Pill tone="neutral">Hidden</Pill> : metaById.get(x.id)?.unlisted ? <Pill tone="info">Link only</Pill> : <Pill tone="success">Live</Pill>}
                   </span>
                 </div>
                 <p className={`${a.small} ${a.muted}`}>{x.tagline || x.summary.slice(0, 90)}</p>

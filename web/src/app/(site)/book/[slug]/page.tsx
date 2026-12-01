@@ -91,8 +91,9 @@ export default async function BookExperiencePage({ params, searchParams }: Props
       <section className={styles.page}>
         <div className="wrap">
           <Link
-            href={`/book?${new URLSearchParams({
-              experience: experience.slug,
+            // A link-only experience isn't in the /book picker, so its times live on its own page.
+            href={`${experience.meta?.unlisted ? `/book/${experience.slug}` : "/book"}?${new URLSearchParams({
+              ...(experience.meta?.unlisted ? {} : { experience: experience.slug }),
               date: dateKey,
               ...(isPrivate ? { private: "1" } : {}),
             })}`}
