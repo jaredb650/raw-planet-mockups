@@ -187,9 +187,12 @@
   .reelCol { max-width: 340px; }
 }
 @media (max-width: 600px) {
+  /* Phones: the hero fills the screen under the header (64px bar + 1px border), so the next band
+     starts below the fold. svh is the height with the browser's bars showing, which is what a
+     visitor sees on arrival. */
   .hero {
-    min-height: min(80svh, 620px);
-    padding: clamp(148px, 28vh, 220px) 0 44px;
+    min-height: calc(100svh - 65px);
+    padding: 72px 0 44px;
   }
   .heroBg { object-position: var(--pos-m, var(--pos, 50% 24%)); }
   .heroTitle { font-size: 11vw; margin-bottom: 24px; }
