@@ -67,6 +67,17 @@ export function loopFor(theme: Theme): VideoItem | undefined {
   return videos.find((v) => v.loop && v.tags.includes(theme === "wellness" ? "meditation" : theme));
 }
 
+/**
+ * The short muted clip that plays in the little phone-shaped frame on an experience card.
+ * The Meditation Experience always has one. Music production keeps its clip only until the
+ * admin picks photos for it. Not yet editable in the admin.
+ */
+export function phoneClipFor(e: Pick<PublicExperience, "slug" | "media">): VideoItem | undefined {
+  if (e.slug === "sound-meditation") return loopFor("wellness");
+  if (e.slug === "music-production" && e.media.length === 0) return loopFor("production");
+  return undefined;
+}
+
 export function reelFor(theme: Theme): VideoItem | undefined {
   return videos.find((v) => !v.loop && v.tags.includes(theme === "wellness" ? "meditation" : theme));
 }

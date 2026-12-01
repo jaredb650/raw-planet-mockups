@@ -293,8 +293,6 @@ export type HomeContent = {
   experiencesTitleAccent: string;
   reviewsTitle: string;
   reviewsTitleAccent: string;
-  reelEyebrow: string;
-  reelNote: string;
   bookingTitle: string;
   bookingTitleAccent: string;
   bookingIntro: string;
@@ -336,8 +334,6 @@ export function defaultHomeContent(): HomeContent {
     experiencesTitleAccent: "experiences",
     reviewsTitle: "Guest",
     reviewsTitleAccent: "reviews",
-    reelEyebrow: "Inside the meditation",
-    reelNote: "A look inside the Meditation Experience.",
     bookingTitle: "Book an",
     bookingTitleAccent: "experience",
     bookingIntro:
@@ -379,8 +375,6 @@ export function resolveHomeContent(stored?: Partial<HomeContent> | null): HomeCo
     experiencesTitleAccent: typeof stored.experiencesTitleAccent === "string" ? stored.experiencesTitleAccent.trim() : base.experiencesTitleAccent,
     reviewsTitle: strOr(stored.reviewsTitle, base.reviewsTitle),
     reviewsTitleAccent: typeof stored.reviewsTitleAccent === "string" ? stored.reviewsTitleAccent.trim() : base.reviewsTitleAccent,
-    reelEyebrow: strOr(stored.reelEyebrow, base.reelEyebrow),
-    reelNote: strOr(stored.reelNote, base.reelNote),
     bookingTitle: strOr(stored.bookingTitle, base.bookingTitle),
     bookingTitleAccent: typeof stored.bookingTitleAccent === "string" ? stored.bookingTitleAccent.trim() : base.bookingTitleAccent,
     bookingIntro: strOr(stored.bookingIntro, base.bookingIntro),

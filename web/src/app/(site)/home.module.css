@@ -129,11 +129,7 @@
 .fullReview { margin-left: 12px; font-weight: 500; font-size: 0.95rem; }
 .reviewsTitle { display: grid; gap: 24px; justify-items: start; }
 .leadQuote figcaption span { font-weight: 400; color: var(--ink-soft); }
-.reviewsGrid { display: grid; grid-template-columns: 1fr 300px; gap: 64px; align-items: start; }
 .quotes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 48px; }
-.reelCol { display: grid; gap: 14px; }
-.reelCol :global(.eyebrow) { margin: 0; }
-.reelNote { font-size: 0.95rem; color: var(--ink-soft); margin: 0; }
 
 /* Booking */
 .book { background: var(--powder); padding: 120px 0; }
@@ -179,12 +175,11 @@
 .faqGrid h2 { margin-bottom: 20px; }
 
 @media (max-width: 980px) {
-  .hostGrid, .faqGrid, .extrasGrid, .communityGrid, .reviewsGrid { grid-template-columns: 1fr; }
+  .hostGrid, .faqGrid, .extrasGrid, .communityGrid { grid-template-columns: 1fr; }
   .hero { min-height: clamp(500px, 72svh, 680px); padding: clamp(148px, 22vh, 220px) 0 56px; }
   .heroTitle { font-size: min(10.5vw, 5.2rem); }
   .expsHead { grid-template-columns: 1fr; margin-bottom: 64px; }
   .hostGrid { gap: 64px; }
-  .reelCol { max-width: 340px; }
 }
 @media (max-width: 600px) {
   /* Phones: the hero fills the screen under the header (64px bar + 1px border), so the next band

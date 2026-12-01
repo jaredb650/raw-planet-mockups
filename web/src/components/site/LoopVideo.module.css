@@ -19,4 +19,7 @@
 .toggle:hover, .toggle:focus-visible { opacity: 1; }
 .toggle:focus-visible { outline-color: var(--cream); }
 .pause { width: 12px; height: 14px; border-left: 4px solid var(--cream); border-right: 4px solid var(--cream); }
+.toggle[data-compact] { right: 6px; bottom: 6px; width: 30px; height: 30px; }
+.toggle[data-compact] .pause { width: 9px; height: 10px; border-width: 0 3px; }
+.toggle[data-compact] .play { margin-left: 2px; border-left-width: 9px; border-top-width: 6px; border-bottom-width: 6px; }
 .play { width: 0; height: 0; margin-left: 3px; border-left: 12px solid var(--cream); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }

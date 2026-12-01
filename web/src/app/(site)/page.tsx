@@ -7,9 +7,7 @@ import { FaqList } from "@/components/site/FaqList";
 import { resolveFaq } from "@/components/site/faq";
 import { HomeBooking } from "@/components/site/HomeBooking";
 import { JsonLd } from "@/components/site/JsonLd";
-import { meditationReel } from "@/components/site/media";
 import { MoodProvider } from "@/components/site/MoodContext";
-import { ReelPlayer } from "@/components/site/ReelPlayer";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
 import { businessJsonLd } from "@/components/site/schema";
@@ -197,24 +195,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               </figcaption>
             </figure>
           ) : null}
-          <div className={styles.reviewsGrid}>
-            <div className={styles.quotes}>
-              {quotes.map((r) => (
-                <ReviewCard key={r.id} review={r} experienceName={r.experienceSlug ? nameBySlug[r.experienceSlug] : undefined} showStars={false} />
-              ))}
-            </div>
-            {meditationReel ? (
-              <div className={styles.reelCol} data-theme="wellness">
-                <p className="eyebrow">{home.reelEyebrow}</p>
-                <ReelPlayer video={meditationReel} title="Meditation Experience: a look inside a session" />
-                <p className={styles.reelNote}>
-                  {home.reelNote}{" "}
-                  <Link href="/experiences/sound-meditation" className="link">
-                    Explore
-                  </Link>
-                </p>
-              </div>
-            ) : null}
+          <div className={styles.quotes}>
+            {quotes.map((r) => (
+              <ReviewCard key={r.id} review={r} experienceName={r.experienceSlug ? nameBySlug[r.experienceSlug] : undefined} showStars={false} />
+            ))}
           </div>
         </div>
       </section>

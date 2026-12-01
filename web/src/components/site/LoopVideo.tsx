@@ -13,12 +13,15 @@ export function LoopVideo({
   label,
   className,
   objectPosition,
+  compact,
 }: {
   src: string;
   poster: string;
   label: string;
   className?: string;
   objectPosition?: string;
+  /** Smaller pause button, for clips shown in a small frame. */
+  compact?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -68,7 +71,7 @@ export function LoopVideo({
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <button type="button" className={styles.toggle} onClick={toggle} aria-pressed={!playing}>
+      <button type="button" className={styles.toggle} data-compact={compact || undefined} onClick={toggle} aria-pressed={!playing}>
         <span className="sr-only">{playing ? "Pause background video" : "Play background video"}</span>
         <span aria-hidden="true" className={playing ? styles.pause : styles.play} />
       </button>

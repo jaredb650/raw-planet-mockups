@@ -178,8 +178,6 @@ export const DOCS: Doc[] = [
         fields: [
           { kind: "text", path: "reviewsTitle", label: "Heading", required: true, maxLength: 80, half: true },
           { kind: "text", path: "reviewsTitleAccent", label: "Highlighted word", maxLength: 80, half: true },
-          { kind: "text", path: "reelEyebrow", label: "Label above the video", required: true, maxLength: 80 },
-          { kind: "text", path: "reelNote", label: "Caption under the video", required: true, maxLength: 200 },
         ],
         note: { text: "Which reviews appear is managed under", href: "/admin/reviews", linkLabel: "Reviews" },
       },

@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { isLocalAsset, isOriginalExperienceSlug } from "@/lib/experience-meta";
+import { isLocalAsset } from "@/lib/experience-meta";
 import type { PublicExperience } from "@/lib/queries/public";
 import { quickFacts, themeOf } from "./format";
 import { LoopVideo } from "./LoopVideo";
-import { cardPhotoFor, loopFor } from "./media";
+import { cardPhotoFor, phoneClipFor } from "./media";
 import { PickExperienceLink } from "./MoodContext";
 import styles from "./ExperienceRow.module.css";
 
@@ -34,25 +34,22 @@ export function ExperienceRows({ experiences, pickable }: { experiences: PublicE
 function ExperienceRow({ e, index, pickable }: { e: PublicExperience; index: number; pickable?: boolean }) {
   const theme = themeOf(e);
   const photo = cardPhotoFor(e);
-  const useLegacyLoop = isOriginalExperienceSlug(e.slug) && e.media.length === 0;
-  const loop = useLegacyLoop ? loopFor(theme) : undefined;
+  const clip = phoneClipFor(e);
   const facts = quickFacts(e);
   const flip = index % 2 === 1;
 
   return (
     <article className={styles.row} data-theme={theme} data-flip={flip || undefined} aria-labelledby={`exp-${e.slug}`}>
       <div className={styles.media}>
-        {e.slug === "sound-meditation" && loop ? (
-          <LoopVideo src={loop.src} poster={loop.poster} label={loop.alt} className={styles.mediaFill} />
-        ) : isLocalAsset(photo.src) ? (
+        {isLocalAsset(photo.src) ? (
           <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 980px) 100vw, 580px" className={styles.img} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo.src} alt={photo.alt} className={styles.img} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} loading="lazy" />
         )}
-        {e.slug === "music-production" && loop ? (
+        {clip ? (
           <div className={styles.inset}>
-            <LoopVideo src={loop.src} poster={loop.poster} label={loop.alt} className={styles.mediaFill} />
+            <LoopVideo src={clip.src} poster={clip.poster} label={clip.alt} className={styles.mediaFill} compact />
           </div>
         ) : null}
       </div>

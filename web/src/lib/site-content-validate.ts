@@ -128,8 +128,6 @@ const homeSchema = z.object({
   experiencesTitleAccent: z.string().trim().max(80),
   reviewsTitle: z.string().trim().min(1).max(80),
   reviewsTitleAccent: z.string().trim().max(80),
-  reelEyebrow: z.string().trim().min(1).max(80),
-  reelNote: z.string().trim().min(1).max(200),
   bookingTitle: z.string().trim().min(1).max(80),
   bookingTitleAccent: z.string().trim().max(80),
   bookingIntro: z.string().trim().min(1).max(500),
