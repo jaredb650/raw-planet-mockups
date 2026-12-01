@@ -35,11 +35,12 @@
 .privateGrid h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin-bottom: 10px; }
 .privateGrid p { margin: 0; max-width: 60ch; color: color-mix(in srgb, var(--cream) 82%, transparent); }
 .faqGrid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 64px; }
-/* Five cards: three across, then two wider ones, so no card sits alone on a row. */
+/* Five cards sit side by side in one row. Narrower cards, so tighter padding and a heading that may shrink further to keep its longest word whole. */
 @media (min-width: 1101px) {
-  .occGrid:has(> li:nth-child(5):last-child) { --cols: 3; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .occGrid:has(> li:nth-child(5):last-child) > li { grid-column: span 2; }
-  .occGrid:has(> li:nth-child(5):last-child) > li:nth-child(n + 4) { grid-column: span 3; }
+  .occGrid:has(> li:nth-child(5):last-child) { --cols: 5; --pad: 18px; }
+  .occGrid:has(> li:nth-child(5):last-child) h3,
+  :global(:root[data-style="future"] [data-site]) .occGrid:has(> li:nth-child(5):last-child) h3 { font-size: clamp(0.8rem, var(--occ-h), 1.55rem); }
+  .occGrid:has(> li:nth-child(5):last-child) p { font-size: 0.94rem; }
 }
 @media (max-width: 1100px) {
   .occGrid { --cols: 2; }
