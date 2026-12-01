@@ -25,7 +25,11 @@ Budget about two hours. Do them in this order.
 5. Add your domain under **Settings → Domains**.
    - **Visitor stats:** open the project's **Analytics** tab and click **Enable**. The site already includes Vercel Web
      Analytics (cookieless; private booking links are never reported), so numbers appear after the next deploy.
-6. **Cron:** `vercel.json` runs `/api/cron/run` once a day, because Vercel's free
+6. **Cron:** the live site is pinged every 10 minutes by a cron-job.org job ("Raw Planet automations"), set up at
+   launch. `.github/workflows/cron.yml` is only a backup: GitHub runs its "every 10 minutes" schedule a few times a
+   day at best. If `CRON_SECRET` is ever changed, change it in three places: Vercel, the cron-job.org job's
+   `Authorization` header, and the GitHub Actions secret.
+   To set it up from scratch: `vercel.json` runs `/api/cron/run` once a day, because Vercel's free
    (Hobby) plan rejects anything more frequent. For every 10 minutes, either use
    Pro and set `*/10 * * * *`, or create a free
    job at cron-job.org that calls

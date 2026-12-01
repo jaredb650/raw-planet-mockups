@@ -69,7 +69,10 @@ One endpoint runs everything, in this order. `?job=reminders,followups` runs a s
 dev with no `CRON_SECRET` set. A lease in `settings.cronLock` stops overlapping
 runs; the last run is stored in `settings.lastCronRun`.
 
-**Schedule:** `vercel.json` runs once a day, because Vercel's free Hobby plan
+**Schedule (live site):** a cron-job.org job calls the endpoint every 10 minutes. The GitHub Actions workflow
+below also runs, but only as a backup, because GitHub delays that schedule by hours.
+
+**Schedule (from scratch):** `vercel.json` runs once a day, because Vercel's free Hobby plan
 rejects anything more frequent. The jobs are built for every 10 minutes, so
 either use Pro and set `*/10 * * * *`, or add a free external pinger (cron-job.org, UptimeRobot) that calls
 `GET https://YOUR-DOMAIN/api/cron/run` every 10 minutes with the header
