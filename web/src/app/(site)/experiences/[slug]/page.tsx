@@ -24,6 +24,7 @@ import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/l
 import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-view";
 import styles from "./experience.module.css";
 import { descriptionWithFacts, pageOpenGraph, pageTitle, withCity } from "@/lib/seo";
+import { experienceShareCard, shareCardImage } from "@/lib/share-cards";
 
 const DEFAULT_CUSTOM_FAQ = ["experience-needed", "late", "plans-change", "spanish"];
 
@@ -38,13 +39,14 @@ export async function generateMetadata({ params }: PageProps<"/experiences/[slug
   const [experiences, host, business] = await Promise.all([getActiveExperiences(), getHostContent(), getBusinessContent()]);
   const e = experiences.find((x) => x.slug === slug);
   if (!e) return { title: "Experience not found" };
-  const photo = cardPhotoFor(e);
-  const ogImages = photo.src.startsWith("data:") ? undefined : [{ url: photo.src, alt: photo.alt }];
   return {
     title: pageTitle(withCity(e.name)),
     description: descriptionWithFacts(e.summary || `${e.name} with ${e.meta?.hostsLabel ?? host.name}.`, [priceLabel(e), durationLabel(e)]),
     alternates: { canonical: `/experiences/${e.slug}` },
-    openGraph: pageOpenGraph(`/experiences/${e.slug}`, { title: `${e.name} · ${business.shortName}`, ...(ogImages ? { images: ogImages } : {}) }),
+    openGraph: pageOpenGraph(`/experiences/${e.slug}`, {
+      title: `${e.name} · ${business.shortName}`,
+      images: [shareCardImage(`/og/experience/${e.slug}`, experienceShareCard(e))],
+    }),
   };
 }
 

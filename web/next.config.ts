@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // read per-request from Postgres, and marketing pages opt into caching
   // explicitly where it helps.
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Share cards (src/lib/share-card.tsx) read their fonts and logo from disk at request time.
+  outputFileTracingIncludes: { "/og/**": ["./src/assets/share/*"] },
   experimental: {
     serverActions: {
       bodySizeLimit: "8mb",

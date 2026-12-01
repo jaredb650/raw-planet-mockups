@@ -7,17 +7,20 @@
  * Instagram, Slack) complete.
  */
 import type { Metadata } from "next";
+import defaultCard from "@/app/opengraph-image.jpg";
 import { BUSINESS } from "@/lib/config";
 
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
-/** The share card at app/opengraph-image.jpg (source: scripts/og-card.html). */
+/** The site-wide share card at app/opengraph-image.jpg (made by scripts/share-card.tsx). */
 export const DEFAULT_OG_IMAGE = {
-  url: "/opengraph-image.jpg",
+  // Imported, not typed out, so the address carries a fingerprint of the file. WhatsApp and iMessage
+  // keep a preview for as long as its address stays the same; a redrawn card needs a new one to be seen.
+  url: defaultCard.src,
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  alt: `${BUSINESS.name}: music production, DJ and meditation experiences in New York City`,
+  alt: `${BUSINESS.name}: music experiences in New York City. Make a track, learn to DJ or join a sound meditation.`,
 } as const;
 
 export function pageOpenGraph(url: string, extra: Partial<OpenGraph> = {}): OpenGraph {
