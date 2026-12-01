@@ -52,14 +52,14 @@ export default async function ContactPage() {
             </div>
             <div className={styles.tile}>
               <h2 className={styles.h3}>Already booked?</h2>
-              <p>{copy.alreadyBookedBody}</p>
+              {copy.alreadyBookedBody ? <p>{copy.alreadyBookedBody}</p> : null}
               <Link href="/manage" className="btn btn--ghost btn--sm">
                 Manage a booking
               </Link>
             </div>
             <div className={styles.tile}>
               <h2 className={styles.h3}>Planning for a group?</h2>
-              <p>{copy.groupsBody}</p>
+              {copy.groupsBody ? <p>{copy.groupsBody}</p> : null}
               <Link href="/groups#request" className="btn btn--ghost btn--sm">
                 Custom inquiry
               </Link>
@@ -79,7 +79,7 @@ export default async function ContactPage() {
               </div>
             ) : null}
             <p className={styles.note}>
-              {copy.studioNote}{" "}
+              {copy.studioNote ? <>{copy.studioNote} </> : null}
               <Link href="/faq" className="link">
                 Read the FAQ
               </Link>

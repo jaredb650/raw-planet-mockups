@@ -4,6 +4,7 @@ import { FaqList } from "@/components/site/FaqList";
 import { FaqSearch } from "@/components/site/FaqSearch";
 import { resolveFaq } from "@/components/site/faq";
 import { JsonLd } from "@/components/site/JsonLd";
+import { sectionLabel } from "@/components/site/a11y";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { FAQ_CATEGORIES } from "@/content/site";
@@ -71,10 +72,10 @@ export default async function FaqPage() {
         </div>
       </div>
 
-      <section className={styles.ask} aria-labelledby="ask-title" data-cms="faq.ask">
+      <section className={styles.ask} {...sectionLabel("ask-title", Boolean(faqContent.askTitle), "Ask a question")} data-cms="faq.ask">
         <div className={`wrap ${styles.askGrid}`}>
-          <h2 id="ask-title">{faqContent.askTitle}</h2>
-          <p>{faqContent.askBody}</p>
+          {faqContent.askTitle ? <h2 id="ask-title">{faqContent.askTitle}</h2> : null}
+          {faqContent.askBody ? <p>{faqContent.askBody}</p> : null}
           <div className={styles.askBtns}>
             <Link href="/contact" className="btn btn--light">
               Ask a question

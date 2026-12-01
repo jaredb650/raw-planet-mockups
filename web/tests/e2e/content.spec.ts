@@ -78,9 +78,57 @@ test.describe("website & legal editor", () => {
     expect(await liveHeadline(page)).toBe(before);
   });
 
-  test("an empty required field blocks publishing and points at the problem", async ({ page }) => {
-    await openEditor(page, "home");
-    await page.getByLabel("Headline", { exact: true }).fill("");
+  test("wording can be left blank: the editor says so, the page hides it, and it still publishes", async ({ page }) => {
+    const preview = await openEditor(page, "home");
+    const button = page.getByLabel("Button", { exact: true });
+    const original = await button.inputValue();
+    await expect(preview.locator('[data-cms="home.hero"] a.btn')).toHaveText(original);
+
+    // Clearing the button's wording is allowed, with a note about what happens to it.
+    await button.fill("");
+    await expect(page.getByText("Left blank, so this button is hidden on your website.")).toBeVisible();
+    await expect(page.getByText("This can't be empty.")).toBeHidden();
+    await expect(preview.locator('[data-cms="home.hero"] a.btn')).toHaveCount(0);
+
+    // The booking intro is the field the owner once had to fill with a "." to get past the editor.
+    await page.getByRole("button", { name: /Booking section/ }).click();
+    await page.getByLabel("Intro text", { exact: true }).fill("");
+    await expect(page.getByText("Left blank, so nothing shows here on your website.")).toBeVisible();
+    await expect(preview.locator('[data-cms="home.booking"] > p')).toHaveCount(0);
+    await expect(preview.locator('[data-cms="home.booking"] h2')).toBeVisible();
+
+    // The review points the blanks out once, and does not stand in the way.
+    await page.getByRole("button", { name: /Review & publish/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Review your changes" });
+    await expect(dialog.getByText("You left 2 fields blank")).toBeVisible();
+    await dialog.getByRole("button", { name: "Publish to website" }).click();
+    await expect(page.getByText("Published. Your website is updated.")).toBeVisible();
+
+    const pub = await page.context().newPage();
+    await pub.goto("/");
+    await expect(pub.locator("#hero-title")).toBeVisible();
+    await expect(pub.locator('[data-cms="home.hero"] a.btn')).toHaveCount(0);
+    await expect(pub.locator('[data-cms="home.booking"] > p')).toHaveCount(0);
+    await pub.close();
+
+    // It stays blank after a reload (it used to snap back to the launch wording), with the note still there.
+    await page.reload();
+    await expect(page.getByLabel("Button", { exact: true })).toHaveValue("");
+    await expect(page.getByText("Left blank, so this button is hidden on your website.")).toBeVisible();
+
+    // Put the Home page back the way it was.
+    await page.getByRole("button", { name: "History" }).click();
+    const history = page.getByRole("dialog", { name: "History" });
+    await history.getByRole("listitem").nth(1).getByRole("button", { name: "Look at it" }).click();
+    await page.getByRole("button", { name: "Restore this version" }).click();
+    await expect(page.getByText("Restored. Your website now shows that version.")).toBeVisible();
+    await expect(page.getByLabel("Button", { exact: true })).toHaveValue(original);
+  });
+
+  test("an empty must-have field blocks publishing and points at the problem", async ({ page }) => {
+    await openEditor(page, "brand");
+    await page.getByRole("button", { name: /Business names/ }).click();
+    await page.getByLabel("Business name", { exact: true }).fill("");
     await expect(page.getByText("This can't be empty.")).toBeVisible();
     await page.getByRole("button", { name: /Review & publish/ }).click();
     const dialog = page.getByRole("dialog", { name: "Review your changes" });

@@ -25,7 +25,7 @@ export function businessJsonLd(
     logo: siteUrl("/brand/logo-mark.png"),
     email: biz?.contactEmail ?? BUSINESS.contactEmail,
     description:
-      biz?.footerTagline ??
+      biz?.footerTagline ||
       "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. No experience needed.",
     areaServed: { "@type": "City", name: "New York" },
     address: { "@type": "PostalAddress", addressLocality: "New York", addressRegion: "NY", addressCountry: "US" },

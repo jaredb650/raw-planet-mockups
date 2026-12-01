@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cardPhotoFor } from "@/components/site/media";
+import { sectionLabel } from "@/components/site/a11y";
 import { JsonLd } from "@/components/site/JsonLd";
 import { priceLabel, reviewSourceLinkLabel, themeOf } from "@/components/site/format";
 import { breadcrumbJsonLd } from "@/components/site/schema";
@@ -51,10 +52,13 @@ export default async function AboutPage() {
     });
   const hasAnyCoHosts = host.coHosts.length > 0 || unlistedNotes.length > 0;
   const hasCredits = Boolean((host.yearsLabel && host.yearsValue) || host.credits.length);
+  // Headings, the story and the closing button may be left empty in Admin → Website & legal; empty pieces are left off.
+  const hasStory = Boolean(host.whyTitle || host.whyLead || host.whyBody.length);
 
   const sameAs = sameAsUrlsFromBusiness(business);
   const followLinks = socialLinksFromBusiness(business, { includeWebsite: true, includeMeetup: true, soundcloudFirst: true });
   const jsonLdImage = publicImageForMeta(portrait.src, siteUrl);
+  const hasClosing = Boolean(host.followHeading || followLinks.length || host.bookCtaLabel);
 
   return (
     <>
@@ -84,8 +88,8 @@ export default async function AboutPage() {
           <div>
             <Breadcrumbs crumbs={[{ name: "About" }]} />
             {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
-            <h1 id="about-title" className={styles.title}>
-              {host.intro}
+            <h1 id="about-title" className={host.intro ? styles.title : "sr-only"}>
+              {host.intro || `About ${host.name}`}
             </h1>
             {host.paragraphs.map((p, idx) => (
               <p key={`${idx}-${p.slice(0, 20)}`} className={styles.para}>
@@ -219,17 +223,19 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      <section data-band="orange" className={styles.why} aria-labelledby="why-title" data-cms="host.story">
-        <div className={`wrap ${styles.whyGrid}`}>
-          <h2 id="why-title">{host.whyTitle}</h2>
-          <div>
-            {host.whyLead ? <p className="lede">{host.whyLead}</p> : null}
-            {host.whyBody.map((p, idx) => (
-              <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
-            ))}
+      {hasStory ? (
+        <section data-band="orange" className={styles.why} {...sectionLabel("why-title", Boolean(host.whyTitle), "The studio story")} data-cms="host.story">
+          <div className={`wrap ${styles.whyGrid}`} style={host.whyTitle ? undefined : { gridTemplateColumns: "1fr" }}>
+            {host.whyTitle ? <h2 id="why-title">{host.whyTitle}</h2> : null}
+            <div>
+              {host.whyLead ? <p className="lede">{host.whyLead}</p> : null}
+              {host.whyBody.map((p, idx) => (
+                <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className={styles.rooms} aria-labelledby="rooms-title">
         <div className="wrap">
@@ -257,11 +263,13 @@ export default async function AboutPage() {
       </section>
 
       {aboutAlex.length ? (
-        <section data-band="sand" className={styles.quotes} aria-labelledby="quotes-title" data-cms="host.closing">
+        <section data-band="sand" className={styles.quotes} {...sectionLabel("quotes-title", Boolean(host.reviewsHeading), "What guests say")} data-cms="host.closing">
           <div className="wrap">
-            <h2 id="quotes-title" className={styles.h2}>
-              {host.reviewsHeading}
-            </h2>
+            {host.reviewsHeading ? (
+              <h2 id="quotes-title" className={styles.h2}>
+                {host.reviewsHeading}
+              </h2>
+            ) : null}
             <div className={styles.quoteGrid}>
               {aboutAlex.map((r) => (
                 <figure key={r.id} className={styles.quote}>
@@ -291,25 +299,29 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      <section data-band="green" className={styles.follow} aria-labelledby="follow-title" data-cms="host.closing">
-        <div className={`wrap ${styles.followGrid}`}>
-          <h2 id="follow-title">{host.followHeading}</h2>
-          {followLinks.length ? (
-            <ul className={styles.links}>
-              {followLinks.map((item) => (
-                <li key={`${item.label}:${item.url}`}>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">
-                    {item.label} <span aria-hidden="true">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <Link href="/experiences" className="btn btn--accent">
-            {host.bookCtaLabel}
-          </Link>
-        </div>
-      </section>
+      {hasClosing ? (
+        <section data-band="green" className={styles.follow} {...sectionLabel("follow-title", Boolean(host.followHeading), "Listen and follow")} data-cms="host.closing">
+          <div className={`wrap ${styles.followGrid}`}>
+            {host.followHeading ? <h2 id="follow-title">{host.followHeading}</h2> : null}
+            {followLinks.length ? (
+              <ul className={styles.links}>
+                {followLinks.map((item) => (
+                  <li key={`${item.label}:${item.url}`}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {host.bookCtaLabel ? (
+              <Link href="/experiences" className="btn btn--accent">
+                {host.bookCtaLabel}
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

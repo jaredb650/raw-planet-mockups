@@ -23,11 +23,12 @@ export default async function ManagePage() {
     <section className={styles.page}>
       <div className="wrap">
         <header className={styles.head} data-cms="pages.manage.header">
+          {/* Left empty in the editor = left off the page; the page still keeps one main heading for screen readers. */}
           <div>
-            <p className="eyebrow">{mg.eyebrow}</p>
-            <h1 className={styles.title}>{mg.title}</h1>
+            {mg.eyebrow ? <p className="eyebrow">{mg.eyebrow}</p> : null}
+            <h1 className={mg.title ? styles.title : "sr-only"}>{mg.title || "Manage your booking"}</h1>
           </div>
-          <p className="lede">{mg.lede}</p>
+          {mg.lede ? <p className="lede">{mg.lede}</p> : null}
         </header>
         <div className={styles.layout}>
           <div className={styles.card}>

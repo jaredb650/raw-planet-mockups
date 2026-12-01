@@ -3,7 +3,10 @@ import styles from "./PageHeader.module.css";
 
 export type Crumb = { name: string; href?: string };
 
-/** Title block for inner pages: breadcrumb, eyebrow, big display title, lede and an optional side slot. */
+/**
+ * Title block for inner pages: breadcrumb, eyebrow, big display title, lede and an optional side slot.
+ * The owner may leave the eyebrow, title or lede empty; an empty one is left out.
+ */
 export function PageHeader({
   title,
   eyebrow,
@@ -26,15 +29,23 @@ export function PageHeader({
   /** Editor preview marker (see lib/cms/docs.ts). */
   cms?: string;
 }) {
+  // With no title, the page keeps one main heading for screen readers and search engines: its breadcrumb name.
+  const spokenTitle = crumbs?.[crumbs.length - 1]?.name;
   return (
     <header className={styles.head} data-tone={tone} data-band="purple" data-cms={cms}>
       <div className={`wrap ${styles.grid}`} data-aside={aside ? "" : undefined}>
         <div className={styles.copy}>
           {crumbs?.length ? <Breadcrumbs crumbs={crumbs} /> : null}
           {eyebrow ? <p className={`eyebrow ${styles.eyebrow}`}>{eyebrow}</p> : null}
-          <h1 id={id} className={styles.title}>
-            {title}
-          </h1>
+          {title ? (
+            <h1 id={id} className={styles.title}>
+              {title}
+            </h1>
+          ) : spokenTitle ? (
+            <h1 id={id} className="sr-only">
+              {spokenTitle}
+            </h1>
+          ) : null}
           {lede ? <p className={`lede ${styles.lede}`}>{lede}</p> : null}
           {children}
         </div>

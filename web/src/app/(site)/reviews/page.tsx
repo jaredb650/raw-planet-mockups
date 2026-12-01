@@ -3,6 +3,7 @@ import Link from "next/link";
 import { themeOf } from "@/components/site/format";
 import { JsonLd } from "@/components/site/JsonLd";
 import { meditationReel, productionReel } from "@/components/site/media";
+import { sectionLabel } from "@/components/site/a11y";
 import { PageHeader } from "@/components/site/PageHeader";
 import { GuestVideo } from "@/components/site/GuestVideo";
 import { ReelPlayer } from "@/components/site/ReelPlayer";
@@ -18,7 +19,7 @@ import { pageOpenGraph } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const [business, pages] = await Promise.all([getBusinessContent(), getPagesContent()]);
   return {
-    title: pages.reviews.title,
+    title: pages.reviews.title || "Reviews",
     description: `Rated ${business.airbnbScore} out of 5 by guests. ${pages.reviews.lede}`.slice(0, 300),
     alternates: { canonical: "/reviews" },
     openGraph: pageOpenGraph("/reviews"),
@@ -67,12 +68,12 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
           { ...businessJsonLd(rating, home.heroMainPhoto.src, business, host.name), review: all.slice(0, 20).map(reviewJsonLd) },
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: rv.title, path: "/reviews" },
+            { name: rv.title || "Reviews", path: "/reviews" },
           ]),
         ]}
       />
       <PageHeader
-        crumbs={[{ name: rv.title }]}
+        crumbs={[{ name: rv.title || "Reviews" }]}
         title={rv.title}
         tone="accent"
         lede={rv.lede}
@@ -136,8 +137,8 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                 </figure>
               ))}
               <div className={styles.videoAsk} data-cms="pages.reviews.video">
-                <h3>{rv.videoAskTitle}</h3>
-                <p>{rv.videoAskBody}</p>
+                {rv.videoAskTitle ? <h3>{rv.videoAskTitle}</h3> : null}
+                {rv.videoAskBody ? <p>{rv.videoAskBody}</p> : null}
                 <Link href="/contact" className="btn btn--ghost btn--sm">
                   Share your story
                 </Link>
@@ -186,10 +187,10 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
         </div>
       </section>
 
-      <section className={styles.cta} aria-labelledby="cta-title" data-cms="pages.reviews.cta">
+      <section className={styles.cta} {...sectionLabel("cta-title", Boolean(rv.ctaTitle), "Book an experience")} data-cms="pages.reviews.cta">
         <div className={`wrap ${styles.ctaGrid}`}>
-          <h2 id="cta-title">{rv.ctaTitle}</h2>
-          <p>{rv.ctaBody}</p>
+          {rv.ctaTitle ? <h2 id="cta-title">{rv.ctaTitle}</h2> : null}
+          {rv.ctaBody ? <p>{rv.ctaBody}</p> : null}
           <Link href="/experiences" className="btn btn--light">
             Find your session
           </Link>

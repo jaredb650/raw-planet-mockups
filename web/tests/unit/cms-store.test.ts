@@ -105,9 +105,30 @@ describe("publishing and history", () => {
   });
 
   test("invalid content is refused and nothing changes", async () => {
-    await expect(publishDoc(doc("home"), { ...defaultHomeContent(), heroTitle: "" })).rejects.toThrow();
+    await expect(publishDoc(doc("home"), { ...defaultHomeContent(), heroTitle: "x".repeat(121) })).rejects.toThrow();
     expect((await getHomeContent()).heroTitle).toBe("Music experiences");
     expect(await listRevisions(doc("home"))).toHaveLength(0);
+  });
+
+  test("wording left blank on purpose is saved, published and stays blank", async () => {
+    const edited = { ...defaultHomeContent(), bookingIntro: "", giftCta: "" };
+    await saveDraft(doc("home"), edited);
+    expect((await getDraftSection("home"))?.bookingIntro).toBe("");
+
+    const res = await publishDoc(doc("home"), edited);
+    expect(res.changed).toBe(true);
+    const live = await getHomeContent();
+    expect([live.bookingIntro, live.giftCta]).toEqual(["", ""]);
+    expect(live.bookingTitle).toBe(defaultHomeContent().bookingTitle);
+    expect((await listRevisions(doc("home")))[0].changes.map((c) => [c.label, c.after])).toEqual([
+      ["Intro text", ""],
+      ["Gift card: button", ""],
+    ]);
+
+    // Publishing again with it still blank is not a change, and bringing the wording back is.
+    expect((await publishDoc(doc("home"), edited)).changed).toBe(false);
+    await publishDoc(doc("home"), { ...edited, bookingIntro: "Pick a time." });
+    expect((await getHomeContent()).bookingIntro).toBe("Pick a time.");
   });
 
   test("content edited before history existed is kept as a starting point", async () => {

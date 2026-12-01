@@ -123,6 +123,9 @@
 .fCountOver { color: var(--danger); font-weight: 700; }
 .fHint { font-size: 13px; color: var(--a-grey); line-height: 1.45; }
 .fErr { font-size: 13px; color: var(--danger); font-weight: 600; }
+/* Optional wording left empty: a heads-up, not an error. */
+.fBlank { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--warning); font-weight: 600; }
+.fBlank svg { flex: none; margin-top: 2px; }
 .invalid { border-color: var(--danger) !important; }
 .fLink { font-size: 13px; font-weight: 600; color: var(--purple); }
 
@@ -254,6 +257,7 @@
 .pageChipAlt { background: #efebf4; color: var(--ink-soft); }
 .problemList { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .problemList li { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: var(--danger-soft); font-size: 14px; }
+.blankList li { background: var(--warning-soft); }
 
 .drawerScrim { position: fixed; inset: 0; z-index: 60; background: rgba(31, 28, 36, 0.35); animation: fade 0.15s ease-out; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: min(460px, 100%); display: flex; flex-direction: column; background: var(--a-panel); box-shadow: -20px 0 60px -20px rgba(31, 28, 36, 0.45); animation: slide 0.2s var(--ease-out, ease-out); }

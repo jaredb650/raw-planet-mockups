@@ -20,7 +20,7 @@ import {
   restoreVersionAction,
   saveDraftAction,
 } from "@/app/admin/(panel)/content/actions";
-import { checkDoc, type Problem } from "@/lib/cms/check";
+import { blankFields, checkDoc, newlyBlank } from "@/lib/cms/check";
 import { diffDoc, displayValue } from "@/lib/cms/diff";
 import { DOCS, docForRegion, getDoc } from "@/lib/cms/docs";
 import { getPath, pickScopes, setPath } from "@/lib/cms/paths";
@@ -95,6 +95,9 @@ export function Workspace({
   const changes = useMemo(() => diffDoc(doc, baseline, value), [doc, baseline, value]);
   const problems = useMemo(() => checkDoc(doc, value), [doc, value]);
   const problemMap = useMemo(() => new Map(problems.map((p) => [p.path, p.message])), [problems]);
+  // Optional wording that is empty: noted under each field, and the ones this publish would newly empty are listed in the review.
+  const blankMap = useMemo(() => new Map(blankFields(doc, value).map((b) => [b.path, b.message])), [doc, value]);
+  const blanked = useMemo(() => newlyBlank(doc, baseline, value), [doc, baseline, value]);
   const changedGroups = useMemo(() => new Set(changes.map((ch) => ch.groupId)), [changes]);
   const problemGroups = useMemo(() => new Set(problems.map((p) => p.groupId)), [problems]);
 
@@ -299,7 +302,7 @@ export function Workspace({
     }
   };
 
-  const showProblem = (p: Problem) => {
+  const showProblem = (p: { groupId: string; path: string }) => {
     const g = doc.groups.find((x) => x.id === p.groupId);
     if (!g) return;
     if (g.variant && g.variant !== variant) setVariant(g.variant);
@@ -327,6 +330,7 @@ export function Workspace({
   const dirty = changes.length > 0;
   const ctx: FieldCtx = {
     problems: problemMap,
+    blanks: blankMap,
     onRegion: (region) => preview.current?.focus(region, { flash: false }),
     jump,
   };
@@ -553,7 +557,7 @@ export function Workspace({
       </div>
 
       {dialogOpen ? (
-        <PublishDialog doc={doc} changes={changes} problems={problems} busy={busy} error={publishError} onPublish={publish} onClose={() => setDialogOpen(false)} onShowProblem={showProblem} />
+        <PublishDialog doc={doc} changes={changes} problems={problems} blanked={blanked} busy={busy} error={publishError} onPublish={publish} onClose={() => setDialogOpen(false)} onShowProblem={showProblem} />
       ) : null}
 
       {historyOpen ? (

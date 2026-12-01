@@ -5,6 +5,12 @@
  *
  * `region` values match `data-cms="…"` markers on the public pages, which is
  * how the live preview scrolls to (and outlines) the part being edited.
+ *
+ * Wording is optional unless it says `required`: the owner can clear a heading,
+ * an intro or a button and the page simply leaves it out. Keep `required` for
+ * what the site can't run without (names used in emails and search results,
+ * legal wording, the title of a list item), and make sure the page hides
+ * whatever you leave optional.
  */
 import { FAQ_CATEGORIES } from "@/content/site";
 import type { Doc, Field, TokenDef } from "./schema";
@@ -38,17 +44,21 @@ export const POLICY_TOKENS: TokenDef[] = [
   { token: "{{rescheduleLimit}}", label: "How many times guests can reschedule" },
 ];
 
+/** What the editor says under a button or link whose wording was left empty. */
+const BUTTON_HIDDEN = "Left blank, so this button is hidden on your website.";
+const LINK_HIDDEN = "Left blank, so this link is hidden on your website.";
+
 const titleDescFields = (titleLabel: string, descLabel: string): Field[] => [
   { kind: "text", path: "title", label: titleLabel, required: true, maxLength: 100 },
-  { kind: "textarea", path: "description", label: descLabel, required: true, maxLength: 500, rows: 2 },
+  { kind: "textarea", path: "description", label: descLabel, maxLength: 500, rows: 2 },
 ];
 
 const pageHeader = (prefix: string, opts: { eyebrow?: boolean; ledeMax?: number; titleMax?: number } = {}): Field[] => [
   ...(opts.eyebrow === false
     ? []
-    : ([{ kind: "text", path: `${prefix}.eyebrow`, label: "Small label above the title", required: true, maxLength: 80 }] as Field[])),
-  { kind: "text", path: `${prefix}.title`, label: "Page title", required: true, maxLength: opts.titleMax ?? 100 },
-  { kind: "textarea", path: `${prefix}.lede`, label: "Intro text under the title", required: true, maxLength: opts.ledeMax ?? 600, rows: 3 },
+    : ([{ kind: "text", path: `${prefix}.eyebrow`, label: "Small label above the title", maxLength: 80 }] as Field[])),
+  { kind: "text", path: `${prefix}.title`, label: "Page title", maxLength: opts.titleMax ?? 100 },
+  { kind: "textarea", path: `${prefix}.lede`, label: "Intro text under the title", maxLength: opts.ledeMax ?? 600, rows: 3 },
 ];
 
 const clauseFields: Field[] = [
@@ -145,13 +155,13 @@ export const DOCS: Doc[] = [
         about: "The first thing visitors see: the big photo, headline and two buttons.",
         region: "home.hero",
         fields: [
-          { kind: "text", path: "heroTitle", label: "Headline", required: true, maxLength: 120 },
+          { kind: "text", path: "heroTitle", label: "Headline", maxLength: 120 },
           { kind: "text", path: "heroTitleAccent", label: "Headline, second part", hint: "Shown in the highlight color. Leave empty for a one-part headline.", maxLength: 120 },
-          { kind: "text", path: "heroPrimaryCta", label: "Button", hint: "Jumps to the booking calendar.", required: true, maxLength: 60 },
-          { kind: "text", path: "heroStatLengthValue", label: "Quick fact 1", required: true, maxLength: 40, half: true },
-          { kind: "text", path: "heroStatLengthLabel", label: "Quick fact 1, small text", required: true, maxLength: 60, half: true },
-          { kind: "text", path: "heroStatLangValue", label: "Quick fact 2", required: true, maxLength: 40, half: true },
-          { kind: "text", path: "heroStatLangLabel", label: "Quick fact 2, small text", required: true, maxLength: 60, half: true },
+          { kind: "text", path: "heroPrimaryCta", label: "Button", hint: "Jumps to the booking calendar.", whenBlank: BUTTON_HIDDEN, maxLength: 60 },
+          { kind: "text", path: "heroStatLengthValue", label: "Quick fact 1", maxLength: 40, half: true },
+          { kind: "text", path: "heroStatLengthLabel", label: "Quick fact 1, small text", maxLength: 60, half: true },
+          { kind: "text", path: "heroStatLangValue", label: "Quick fact 2", maxLength: 40, half: true },
+          { kind: "text", path: "heroStatLangLabel", label: "Quick fact 2, small text", maxLength: 60, half: true },
           {
             kind: "photo",
             path: "heroMainPhoto",
@@ -166,7 +176,7 @@ export const DOCS: Doc[] = [
         title: "Experiences heading",
         region: "home.experiences",
         fields: [
-          { kind: "text", path: "experiencesTitle", label: "Heading", required: true, maxLength: 80, half: true },
+          { kind: "text", path: "experiencesTitle", label: "Heading", maxLength: 80, half: true },
           { kind: "text", path: "experiencesTitleAccent", label: "Highlighted word", maxLength: 80, half: true },
         ],
         note: { text: "The experience cards, prices and photos are edited under", href: "/admin/experiences", linkLabel: "Experiences" },
@@ -176,7 +186,7 @@ export const DOCS: Doc[] = [
         title: "Reviews section",
         region: "home.reviews",
         fields: [
-          { kind: "text", path: "reviewsTitle", label: "Heading", required: true, maxLength: 80, half: true },
+          { kind: "text", path: "reviewsTitle", label: "Heading", maxLength: 80, half: true },
           { kind: "text", path: "reviewsTitleAccent", label: "Highlighted word", maxLength: 80, half: true },
         ],
         note: { text: "Which reviews appear is managed under", href: "/admin/reviews", linkLabel: "Reviews" },
@@ -186,9 +196,9 @@ export const DOCS: Doc[] = [
         title: "Booking section",
         region: "home.booking",
         fields: [
-          { kind: "text", path: "bookingTitle", label: "Heading", required: true, maxLength: 80, half: true },
+          { kind: "text", path: "bookingTitle", label: "Heading", maxLength: 80, half: true },
           { kind: "text", path: "bookingTitleAccent", label: "Highlighted word", maxLength: 80, half: true },
-          { kind: "textarea", path: "bookingIntro", label: "Intro text", required: true, maxLength: 500, rows: 3 },
+          { kind: "textarea", path: "bookingIntro", label: "Intro text", maxLength: 500, rows: 3 },
         ],
       },
       {
@@ -197,12 +207,12 @@ export const DOCS: Doc[] = [
         about: "The two side-by-side cards below the booking calendar.",
         region: "home.extras",
         fields: [
-          { kind: "text", path: "giftTitle", label: "Gift card: title", required: true, maxLength: 80 },
-          { kind: "textarea", path: "giftBody", label: "Gift card: description", required: true, maxLength: 400, rows: 2 },
+          { kind: "text", path: "giftTitle", label: "Gift card: title", maxLength: 80 },
+          { kind: "textarea", path: "giftBody", label: "Gift card: description", maxLength: 400, rows: 2 },
           { kind: "lines", path: "giftChips", label: "Gift card: highlights", hint: "One per line, up to 8. Shown as small tags.", rows: 3 },
-          { kind: "text", path: "giftCta", label: "Gift card: button", required: true, maxLength: 60 },
-          { kind: "text", path: "groupsTitle", label: "Groups: title", required: true, maxLength: 80 },
-          { kind: "textarea", path: "groupsBody", label: "Groups: description", required: true, maxLength: 400, rows: 2 },
+          { kind: "text", path: "giftCta", label: "Gift card: button", whenBlank: BUTTON_HIDDEN, maxLength: 60 },
+          { kind: "text", path: "groupsTitle", label: "Groups: title", maxLength: 80 },
+          { kind: "textarea", path: "groupsBody", label: "Groups: description", maxLength: 400, rows: 2 },
         ],
       },
       {
@@ -210,11 +220,11 @@ export const DOCS: Doc[] = [
         title: "Community events section",
         region: "home.community",
         fields: [
-          { kind: "text", path: "communityTitle", label: "Heading", required: true, maxLength: 80, half: true },
+          { kind: "text", path: "communityTitle", label: "Heading", maxLength: 80, half: true },
           { kind: "text", path: "communityTitleAccent", label: "Highlighted word", maxLength: 80, half: true },
-          { kind: "textarea", path: "communityBody", label: "Description", required: true, maxLength: 500, rows: 3 },
-          { kind: "text", path: "communityEmptyTitle", label: "When no meetup is scheduled: title", required: true, maxLength: 160 },
-          { kind: "text", path: "communityEmptyBody", label: "When no meetup is scheduled: text", required: true, maxLength: 240 },
+          { kind: "textarea", path: "communityBody", label: "Description", maxLength: 500, rows: 3 },
+          { kind: "text", path: "communityEmptyTitle", label: "When no meetup is scheduled: title", maxLength: 160 },
+          { kind: "text", path: "communityEmptyBody", label: "When no meetup is scheduled: text", maxLength: 240 },
         ],
         note: { text: "Individual events are added under", href: "/admin/events", linkLabel: "Events" },
       },
@@ -223,7 +233,7 @@ export const DOCS: Doc[] = [
         title: "Questions section heading",
         region: "home.faq",
         fields: [
-          { kind: "text", path: "faqTitle", label: "Heading", required: true, maxLength: 80, half: true },
+          { kind: "text", path: "faqTitle", label: "Heading", maxLength: 80, half: true },
           { kind: "text", path: "faqTitleAccent", label: "Highlighted part", maxLength: 80, half: true },
         ],
         note: { text: "Choose which questions show on the Home page under", href: "/admin/content/faq", linkLabel: "Questions & answers" },
@@ -251,12 +261,12 @@ export const DOCS: Doc[] = [
         about: "Shown at the top of the About page and in the “Your host” section of the Home page.",
         region: "host.profile",
         fields: [
-          { kind: "text", path: "eyebrow", label: "Small label above the headline", required: true, maxLength: 60 },
-          { kind: "text", path: "intro", label: "Headline", required: true, maxLength: 120 },
-          { kind: "paragraphs", path: "paragraphs", label: "Bio", hint: "Leave an empty line between paragraphs.", required: true, rows: 8 },
+          { kind: "text", path: "eyebrow", label: "Small label above the headline", maxLength: 60 },
+          { kind: "text", path: "intro", label: "Headline", maxLength: 120 },
+          { kind: "paragraphs", path: "paragraphs", label: "Bio", hint: "Leave an empty line between paragraphs.", rows: 8 },
           { kind: "photo", path: "photo", label: "Main photo", portrait: true },
           { kind: "photo", path: "secondaryPhoto", label: "Second photo (About page only)", optional: true },
-          { kind: "text", path: "moreLinkLabel", label: "Link under the bio on the Home page", required: true, maxLength: 80 },
+          { kind: "text", path: "moreLinkLabel", label: "Link under the bio on the Home page", whenBlank: LINK_HIDDEN, maxLength: 80 },
         ],
       },
       {
@@ -332,7 +342,7 @@ export const DOCS: Doc[] = [
         region: "host.story",
         page: "/about",
         fields: [
-          { kind: "text", path: "whyTitle", label: "Heading", required: true, maxLength: 120 },
+          { kind: "text", path: "whyTitle", label: "Heading", maxLength: 120 },
           { kind: "textarea", path: "whyLead", label: "Opening paragraph (larger text)", maxLength: 1000, rows: 4 },
           { kind: "paragraphs", path: "whyBody", label: "More paragraphs", hint: "Leave an empty line between paragraphs.", rows: 4 },
         ],
@@ -343,9 +353,9 @@ export const DOCS: Doc[] = [
         region: "host.closing",
         page: "/about",
         fields: [
-          { kind: "text", path: "reviewsHeading", label: "Heading above guest quotes", required: true, maxLength: 120 },
-          { kind: "text", path: "followHeading", label: "Heading above social links", required: true, maxLength: 120 },
-          { kind: "text", path: "bookCtaLabel", label: "Button", required: true, maxLength: 80 },
+          { kind: "text", path: "reviewsHeading", label: "Heading above guest quotes", maxLength: 120 },
+          { kind: "text", path: "followHeading", label: "Heading above social links", maxLength: 120 },
+          { kind: "text", path: "bookCtaLabel", label: "Button", whenBlank: BUTTON_HIDDEN, maxLength: 80 },
         ],
         note: { text: "The social links themselves are edited under", href: "/admin/content/brand", linkLabel: "Brand & links" },
       },
@@ -376,9 +386,9 @@ export const DOCS: Doc[] = [
         about: "The colored band at the bottom of the page.",
         region: "pages.experiences.cta",
         fields: [
-          { kind: "text", path: "experiences.ctaTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "experiences.ctaBody", label: "Text", required: true, maxLength: 400, rows: 2 },
-          { kind: "text", path: "experiences.ctaButton", label: "Button", required: true, maxLength: 60 },
+          { kind: "text", path: "experiences.ctaTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "experiences.ctaBody", label: "Text", maxLength: 400, rows: 2 },
+          { kind: "text", path: "experiences.ctaButton", label: "Button", whenBlank: BUTTON_HIDDEN, maxLength: 60 },
         ],
       },
     ],
@@ -407,7 +417,7 @@ export const DOCS: Doc[] = [
         about: "The “Made for” cards: birthdays, team building and so on.",
         region: "pages.groups.occasions",
         fields: [
-          { kind: "text", path: "groups.occasionsTitle", label: "Heading", required: true, maxLength: 80 },
+          { kind: "text", path: "groups.occasionsTitle", label: "Heading", maxLength: 80 },
           {
             kind: "list",
             path: "groups.occasions",
@@ -416,7 +426,7 @@ export const DOCS: Doc[] = [
             titleField: "title",
             fields: [
               { kind: "text", path: "title", label: "Title", required: true, maxLength: 100 },
-              { kind: "textarea", path: "description", label: "Description", required: true, maxLength: 400, rows: 2 },
+              { kind: "textarea", path: "description", label: "Description", maxLength: 400, rows: 2 },
               { kind: "select", path: "theme", label: "Color", options: THEME_OPTIONS.map((o) => ({ ...o, label: `${o.label} color` })) },
             ],
             blank: { title: "", description: "", theme: "production" },
@@ -430,7 +440,7 @@ export const DOCS: Doc[] = [
         about: "The numbered steps next to the inquiry form.",
         region: "pages.groups.steps",
         fields: [
-          { kind: "text", path: "groups.stepsTitle", label: "Heading", required: true, maxLength: 100 },
+          { kind: "text", path: "groups.stepsTitle", label: "Heading", maxLength: 100 },
           {
             kind: "list",
             path: "groups.steps",
@@ -469,7 +479,7 @@ export const DOCS: Doc[] = [
         title: "What happens at a meetup",
         region: "pages.events.what",
         fields: [
-          { kind: "text", path: "events.whatHappensTitle", label: "Heading", required: true, maxLength: 100 },
+          { kind: "text", path: "events.whatHappensTitle", label: "Heading", maxLength: 100 },
           {
             kind: "list",
             path: "events.whatHappens",
@@ -487,8 +497,8 @@ export const DOCS: Doc[] = [
         title: "Banner at the bottom",
         region: "pages.events.cta",
         fields: [
-          { kind: "text", path: "events.ctaTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "events.ctaBody", label: "Text", required: true, maxLength: 400, rows: 2 },
+          { kind: "text", path: "events.ctaTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "events.ctaBody", label: "Text", maxLength: 400, rows: 2 },
         ],
       },
     ],
@@ -511,9 +521,9 @@ export const DOCS: Doc[] = [
         title: "Notes beside the form",
         region: "pages.contact.side",
         fields: [
-          { kind: "textarea", path: "contact.alreadyBookedBody", label: "“Already booked?” note", required: true, maxLength: 400, rows: 2 },
-          { kind: "textarea", path: "contact.groupsBody", label: "“Planning for a group?” note", required: true, maxLength: 400, rows: 2 },
-          { kind: "textarea", path: "contact.studioNote", label: "Studio address note", required: true, maxLength: 400, rows: 2 },
+          { kind: "textarea", path: "contact.alreadyBookedBody", label: "“Already booked?” note", maxLength: 400, rows: 2 },
+          { kind: "textarea", path: "contact.groupsBody", label: "“Planning for a group?” note", maxLength: 400, rows: 2 },
+          { kind: "textarea", path: "contact.studioNote", label: "Studio address note", maxLength: 400, rows: 2 },
         ],
         note: { text: "The email address and social links are edited under", href: "/admin/content/brand", linkLabel: "Brand & links" },
       },
@@ -537,8 +547,8 @@ export const DOCS: Doc[] = [
         title: "“Rather gift a set time?” box",
         region: "pages.giftCards.time",
         fields: [
-          { kind: "text", path: "giftCards.giftTimeTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "giftCards.giftTimeBody", label: "Text", required: true, maxLength: 500, rows: 3 },
+          { kind: "text", path: "giftCards.giftTimeTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "giftCards.giftTimeBody", label: "Text", maxLength: 500, rows: 3 },
         ],
       },
     ],
@@ -568,8 +578,8 @@ export const DOCS: Doc[] = [
         about: "Asks past guests for a short video. Shown next to the videos.",
         region: "pages.reviews.video",
         fields: [
-          { kind: "text", path: "reviews.videoAskTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "reviews.videoAskBody", label: "Text", required: true, maxLength: 500, rows: 3 },
+          { kind: "text", path: "reviews.videoAskTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "reviews.videoAskBody", label: "Text", maxLength: 500, rows: 3 },
         ],
       },
       {
@@ -577,8 +587,8 @@ export const DOCS: Doc[] = [
         title: "Banner at the bottom",
         region: "pages.reviews.cta",
         fields: [
-          { kind: "text", path: "reviews.ctaTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "reviews.ctaBody", label: "Text", required: true, maxLength: 400, rows: 2 },
+          { kind: "text", path: "reviews.ctaTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "reviews.ctaBody", label: "Text", maxLength: 400, rows: 2 },
         ],
       },
     ],
@@ -648,8 +658,8 @@ export const DOCS: Doc[] = [
         title: "Top of the FAQ page",
         region: "faq.header",
         fields: [
-          { kind: "text", path: "title", label: "Page title", required: true, maxLength: 120 },
-          { kind: "textarea", path: "lede", label: "Intro text under the title", required: true, maxLength: 500, rows: 2 },
+          { kind: "text", path: "title", label: "Page title", maxLength: 120 },
+          { kind: "textarea", path: "lede", label: "Intro text under the title", maxLength: 500, rows: 2 },
         ],
       },
       {
@@ -658,8 +668,8 @@ export const DOCS: Doc[] = [
         about: "The colored band at the bottom of the FAQ page.",
         region: "faq.ask",
         fields: [
-          { kind: "text", path: "askTitle", label: "Heading", required: true, maxLength: 120 },
-          { kind: "textarea", path: "askBody", label: "Text", required: true, maxLength: 500, rows: 2 },
+          { kind: "text", path: "askTitle", label: "Heading", maxLength: 120 },
+          { kind: "textarea", path: "askBody", label: "Text", maxLength: 500, rows: 2 },
         ],
       },
     ],
@@ -719,8 +729,8 @@ export const DOCS: Doc[] = [
         title: "Top of the page",
         region: "policies.header",
         fields: [
-          { kind: "text", path: "title", label: "Page title", required: true, maxLength: 120 },
-          { kind: "textarea", path: "lede", label: "Intro text under the title", required: true, maxLength: 600, rows: 3 },
+          { kind: "text", path: "title", label: "Page title", maxLength: 120 },
+          { kind: "textarea", path: "lede", label: "Intro text under the title", maxLength: 600, rows: 3 },
         ],
       },
       {
@@ -737,8 +747,8 @@ export const DOCS: Doc[] = [
             titleField: "technology",
             fields: [
               { kind: "text", path: "technology", label: "Name", required: true, maxLength: 120, placeholder: "Stripe Checkout" },
-              { kind: "textarea", path: "purpose", label: "What it is for", required: true, maxLength: 500, rows: 2 },
-              { kind: "text", path: "type", label: "Category", required: true, maxLength: 120, placeholder: "Strictly necessary" },
+              { kind: "textarea", path: "purpose", label: "What it is for", maxLength: 500, rows: 2 },
+              { kind: "text", path: "type", label: "Category", maxLength: 120, placeholder: "Strictly necessary" },
             ],
             blank: { technology: "", purpose: "", type: "" },
             maxItems: 25,
@@ -826,7 +836,7 @@ export const DOCS: Doc[] = [
         region: "business.footer",
         page: "/",
         fields: [
-          { kind: "textarea", path: "footerTagline", label: "One-line description", required: true, maxLength: 300, rows: 2 },
+          { kind: "textarea", path: "footerTagline", label: "One-line description", maxLength: 300, rows: 2 },
           { kind: "text", path: "footerLangNote", label: "Languages note", maxLength: 80, placeholder: "English & Español" },
         ],
       },

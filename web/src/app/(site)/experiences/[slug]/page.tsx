@@ -280,14 +280,16 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
               />
             </div>
             <div>
-              <p className="eyebrow">{isSoloHost ? host.eyebrow : "Your hosts"}</p>
+              {!isSoloHost || host.eyebrow ? <p className="eyebrow">{isSoloHost ? host.eyebrow : "Your hosts"}</p> : null}
               <h2 id="host-title" className={styles.h3}>
                 {hosts}
               </h2>
               {host.paragraphs[0] ? <p className="muted">{host.paragraphs[0]}</p> : null}
-              <Link href="/about" className="link">
-                {isSoloHost ? host.moreLinkLabel : `More about ${host.name} and the co-hosts`}
-              </Link>
+              {!isSoloHost || host.moreLinkLabel ? (
+                <Link href="/about" className="link">
+                  {isSoloHost ? host.moreLinkLabel : `More about ${host.name} and the co-hosts`}
+                </Link>
+              ) : null}
             </div>
           </section>
         </div>

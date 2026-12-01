@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkDoc } from "@/lib/cms/check";
+import { BLANK_MESSAGE, blankFields, checkDoc, newlyBlank } from "@/lib/cms/check";
 import { compactChanges, diffDoc, summarizeChanges } from "@/lib/cms/diff";
 import { DOCS, docForRegion, getDoc, LEGACY_TAB_TO_DOC } from "@/lib/cms/docs";
 import { getPath, isEqual, mergeScopes, moveItem, pickScopes, setPath } from "@/lib/cms/paths";
@@ -158,9 +158,9 @@ describe("what changed", () => {
 });
 
 describe("in-editor checks", () => {
-  it("flags empty required fields, bad links and bad emails next to the field", () => {
-    const home = { ...defaultHomeContent(), heroTitle: "  " };
-    expect(checkDoc(doc("home"), home)).toMatchObject([{ groupId: "hero", path: "heroTitle", message: "This can't be empty." }]);
+  it("flags empty must-have fields, bad links and bad emails next to the field", () => {
+    const names = { ...defaultSection("business"), name: "  " };
+    expect(checkDoc(doc("brand"), names)).toMatchObject([{ groupId: "identity", path: "name", message: "This can't be empty." }]);
 
     const brand = { ...defaultSection("business"), contactEmail: "nope", instagram: "instagram.com/x", extraLinks: [{ label: "", url: "ftp://x" }] };
     const paths = checkDoc(doc("brand"), brand).map((p) => p.path);
@@ -175,9 +175,89 @@ describe("in-editor checks", () => {
   });
 });
 
+/**
+ * The owner may leave most wording empty: the page hides that piece, and the
+ * editor says so without getting in the way. (He once had to type a "." into
+ * the Home page's booking intro because an empty one was refused.)
+ */
+describe("wording left blank on purpose", () => {
+  const TEXTY = new Set(["text", "textarea", "richtext", "paragraphs", "lines", "url"]);
+  const emptyOf = (f: Field) => (f.kind === "paragraphs" || f.kind === "lines" ? [] : "");
+
+  it("is not a problem, publishes, and stays blank instead of snapping back to the launch wording", () => {
+    const home = { ...defaultHomeContent(), bookingIntro: "", heroPrimaryCta: "  " };
+    expect(checkDoc(doc("home"), home)).toEqual([]);
+    const out = validateSection("home", home);
+    expect(out.bookingIntro).toBe("");
+    expect(out.heroPrimaryCta).toBe("");
+    expect(sanitizeSection("home", out).bookingIntro).toBe("");
+    // The autosaved draft keeps it blank too, so the preview shows what will publish.
+    expect(sanitizeSection("home", { ...defaultHomeContent(), bookingIntro: "" }).bookingIntro).toBe("");
+    // Wording that was never saved (a field added after the last publish) still gets the launch text.
+    const older: Partial<ReturnType<typeof defaultHomeContent>> = defaultHomeContent();
+    delete older.bookingIntro;
+    expect(sanitizeSection("home", older).bookingIntro).toBe(defaultHomeContent().bookingIntro);
+  });
+
+  it("is pointed out under the field, saying when a button disappears", () => {
+    const home = { ...defaultHomeContent(), bookingIntro: "", heroPrimaryCta: "" };
+    const notes = blankFields(doc("home"), home);
+    expect(notes.find((n) => n.path === "bookingIntro")).toMatchObject({ groupId: "booking", label: "Intro text", message: BLANK_MESSAGE });
+    expect(notes.find((n) => n.path === "heroPrimaryCta")?.message).toMatch(/button is hidden/);
+    expect(blankFields(doc("home"), defaultHomeContent())).toEqual([]);
+
+    // Inside a list, the note names the item it belongs to.
+    const pages = setPath(defaultPagesContent(), "groups.occasions.0.description", "");
+    expect(blankFields(doc("groups"), pages)).toMatchObject([{ path: "groups.occasions.0.description", label: "“Birthdays” › Description" }]);
+  });
+
+  it("is listed in the publish review only when this publish empties it", () => {
+    const live = { ...defaultHomeContent(), bookingIntro: "" };
+    const draft = { ...live, giftBody: "", heroTitle: "A new headline" };
+    expect(newlyBlank(doc("home"), live, draft).map((n) => n.path)).toEqual(["giftBody"]);
+    expect(newlyBlank(doc("home"), live, live)).toEqual([]);
+    // A freshly added list item with optional parts still empty isn't something the owner "removed".
+    const before = defaultPagesContent();
+    const after = setPath(before, "groups.occasions", [...before.groups.occasions, { title: "Proposals", description: "", theme: "dj" }]);
+    expect(newlyBlank(doc("groups"), before, after)).toEqual([]);
+  });
+
+  it("agrees between the editor and the publish check, field by field", () => {
+    const cases: { id: string; path: string; required: boolean }[] = [];
+    for (const d of DOCS) {
+      const base = defaultSection(d.section);
+      for (const f of d.groups.flatMap((g) => g.fields)) {
+        if (TEXTY.has(f.kind)) cases.push({ id: d.id, path: f.path, required: Boolean(f.required) });
+        if (f.kind !== "list" || !(getPath(base, f.path) as unknown[] | undefined)?.length) continue;
+        for (const sub of f.fields) {
+          if (TEXTY.has(sub.kind)) cases.push({ id: d.id, path: `${f.path}.0.${sub.path}`, required: Boolean(sub.required) });
+        }
+      }
+    }
+    expect(cases.filter((c) => !c.required).length).toBeGreaterThan(80);
+
+    for (const c of cases) {
+      const d = doc(c.id);
+      const leaf = c.path.split(".").pop()!;
+      const field = d.groups.flatMap((g) => g.fields).flatMap((f) => (f.kind === "list" ? [f, ...f.fields] : [f])).find((f) => f.path === c.path || f.path === leaf)!;
+      const blanked = setPath(defaultSection(d.section), c.path, emptyOf(field));
+      const where = `${c.id} › ${c.path}`;
+      if (c.required) {
+        expect(() => validateSection(d.section, blanked), where).toThrow();
+        expect(checkDoc(d, blanked).map((p) => p.path), where).toContain(c.path);
+      } else {
+        const out = validateSection(d.section, blanked);
+        expect(getPath(out, c.path), where).toEqual(emptyOf(field));
+        expect(checkDoc(d, blanked), where).toEqual([]);
+        expect(blankFields(d, blanked).map((n) => n.path), where).toContain(c.path);
+      }
+    }
+  });
+});
+
 describe("publish validation", () => {
   it("rejects what the editor would have flagged, with a readable message", () => {
-    expect(() => validateSection("home", { ...defaultHomeContent(), heroTitle: "" })).toThrow(/Hero headline is required/);
+    expect(() => validateSection("business", { ...defaultSection("business"), name: "" })).toThrow(/Business name is required/);
     expect(() => validateSection("business", { ...defaultSection("business"), contactEmail: "x" })).toThrow(/valid contact email/);
   });
 
@@ -194,9 +274,11 @@ describe("publish validation", () => {
   });
 
   it("never throws on a half-typed draft, and never keeps an unsafe photo", () => {
-    const junk = { heroTitle: "", heroMainPhoto: { src: "javascript:alert(1)" }, giftChips: "nope" };
+    const junk = { heroTitle: 7, heroMainPhoto: { src: "javascript:alert(1)" }, giftChips: "nope" };
     const out = sanitizeSection("home", junk);
     expect(out.heroTitle).toBe(defaultHomeContent().heroTitle);
+    // A must-have left empty mid-edit falls back, so emails and page titles never go out nameless.
+    expect(sanitizeSection("business", { ...defaultSection("business"), name: " " }).name).toBe(defaultSection("business").name);
     expect(out.heroMainPhoto.src).toBe(defaultHomeContent().heroMainPhoto.src);
     expect(sanitizeSection("policies", null)).toEqual(defaultPoliciesContent());
   });

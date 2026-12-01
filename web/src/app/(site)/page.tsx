@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { sectionLabel } from "@/components/site/a11y";
 import { EventCard } from "@/components/site/EventCard";
 import { ExperienceRows } from "@/components/site/ExperienceRow";
 import { FaqList } from "@/components/site/FaqList";
@@ -45,6 +46,20 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const leadQuote = lead ? pullQuote(lead.body) : null;
   const quotes = rest.slice(0, 4);
   const nameBySlug = Object.fromEntries(experiences.map((e) => [e.slug, e.shortName]));
+  // Any wording here may be left empty in Admin → Website & legal; an empty piece is left off the page.
+  const hasHeroTitle = Boolean(home.heroTitle || home.heroTitleAccent);
+  const hasExpsTitle = Boolean(home.experiencesTitle || home.experiencesTitleAccent);
+  const hasBookTitle = Boolean(home.bookingTitle || home.bookingTitleAccent);
+  const hasBookHead = hasBookTitle || Boolean(home.bookingIntro);
+  const hasReviewsTitle = Boolean(home.reviewsTitle || home.reviewsTitleAccent);
+  const hasFaqTitle = Boolean(home.faqTitle || home.faqTitleAccent);
+  const hasCommunityTitle = Boolean(home.communityTitle || home.communityTitleAccent);
+  const heroStats = [
+    { name: "Length", value: home.heroStatLengthValue, label: home.heroStatLengthLabel },
+    { name: "Languages", value: home.heroStatLangValue, label: home.heroStatLangLabel },
+  ].filter((s) => s.value || s.label);
+  const hasGiftCard = Boolean(home.giftTitle || home.giftBody || home.giftChips.length || home.giftCta);
+  const noEventsBody = home.communityEmptyBody ? (business.meetupGroupUrl ? home.communityEmptyBody : "Check back soon, or ask about it when you book.") : "";
 
   return (
     <MoodProvider items={experiences.map((e) => ({ slug: e.slug, theme: e.theme }))} initialSlug={initialSlug} initialPicked={Boolean(requestedSlug)}>
@@ -74,15 +89,24 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
         <div className={`wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 id="hero-title" className={styles.heroTitle}>
-              <span>{home.heroTitle}</span>{" "}
-              {home.heroTitleAccent ? <span className={styles.heroTitleAccent}>{home.heroTitleAccent}</span> : null}
-            </h1>
-            <div className={styles.heroCtas}>
-              <a href="#book" className="btn btn--accent">
-                {home.heroPrimaryCta}
-              </a>
-            </div>
+            {hasHeroTitle ? (
+              <h1 id="hero-title" className={styles.heroTitle}>
+                {home.heroTitle ? <span>{home.heroTitle}</span> : null}{" "}
+                {home.heroTitleAccent ? <span className={styles.heroTitleAccent}>{home.heroTitleAccent}</span> : null}
+              </h1>
+            ) : (
+              // No headline: the page still needs one main heading for screen readers and search engines.
+              <h1 id="hero-title" className="sr-only">
+                {business.name}
+              </h1>
+            )}
+            {home.heroPrimaryCta ? (
+              <div className={styles.heroCtas}>
+                <a href="#book" className="btn btn--accent">
+                  {home.heroPrimaryCta}
+                </a>
+              </div>
+            ) : null}
             <dl className={styles.heroMeta}>
               <div>
                 <dt className="sr-only">Rating</dt>
@@ -92,63 +116,79 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   <span>from {rating.count} ratings</span>
                 </dd>
               </div>
-              <div>
-                <dt className="sr-only">Length</dt>
-                <dd>
-                  <strong>{home.heroStatLengthValue}</strong>
-                  <span>{home.heroStatLengthLabel}</span>
-                </dd>
-              </div>
-              <div>
-                <dt className="sr-only">Languages</dt>
-                <dd>
-                  <strong>{home.heroStatLangValue}</strong>
-                  <span>{home.heroStatLangLabel}</span>
-                </dd>
-              </div>
+              {heroStats.map((s) => (
+                <div key={s.name}>
+                  <dt className="sr-only">{s.name}</dt>
+                  <dd>
+                    {s.value ? <strong>{s.value}</strong> : null}
+                    {s.label ? <span>{s.label}</span> : null}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </div>
         </div>
       </section>
 
       {/* Experiences */}
-      <section data-band="orange" className={styles.exps} id="experiences" aria-labelledby="exps-title">
+      {/* With the heading left empty, the editor's preview marks the whole section instead. */}
+      <section
+        data-band="orange"
+        className={styles.exps}
+        id="experiences"
+        {...sectionLabel("exps-title", hasExpsTitle, "Experiences")}
+        data-cms={hasExpsTitle ? undefined : "home.experiences"}
+      >
         <div className="wrap">
-          <div className={styles.expsHead} data-cms="home.experiences">
-            <h2 id="exps-title">
-              {home.experiencesTitle}{" "}
-              {home.experiencesTitleAccent ? <span className="tt">{home.experiencesTitleAccent}</span> : null}
-            </h2>
-          </div>
+          {hasExpsTitle ? (
+            <div className={styles.expsHead} data-cms="home.experiences">
+              <h2 id="exps-title">
+                {home.experiencesTitle}{" "}
+                {home.experiencesTitleAccent ? <span className="tt">{home.experiencesTitleAccent}</span> : null}
+              </h2>
+            </div>
+          ) : null}
           <ExperienceRows experiences={experiences} pickable />
         </div>
       </section>
 
       {/* Booking */}
-      <section data-band="green" className={styles.book} id="book" aria-labelledby="book-title">
+      <section
+        data-band="green"
+        className={styles.book}
+        id="book"
+        {...sectionLabel("book-title", hasBookTitle, "Book an experience")}
+        data-cms={hasBookHead ? undefined : "home.booking"}
+      >
         <div className="wrap">
-          <div className={styles.head} data-cms="home.booking">
-            <div>
-              <h2 id="book-title">
-                {home.bookingTitle}{" "}
-                {home.bookingTitleAccent ? <span className="tt">{home.bookingTitleAccent}</span> : null}
-              </h2>
+          {hasBookHead ? (
+            <div className={styles.head} data-cms="home.booking">
+              {hasBookTitle ? (
+                <div>
+                  <h2 id="book-title">
+                    {home.bookingTitle}{" "}
+                    {home.bookingTitleAccent ? <span className="tt">{home.bookingTitleAccent}</span> : null}
+                  </h2>
+                </div>
+              ) : null}
+              {home.bookingIntro ? <p>{home.bookingIntro}</p> : null}
             </div>
-            <p>{home.bookingIntro}</p>
-          </div>
+          ) : null}
           <HomeBooking experiences={experiences} />
         </div>
       </section>
 
       {/* Reviews */}
-      <section data-band="purple" className={styles.reviews} id="reviews" aria-labelledby="reviews-title" data-cms="home.reviews">
+      <section data-band="purple" className={styles.reviews} id="reviews" {...sectionLabel("reviews-title", hasReviewsTitle, "Guest reviews")} data-cms="home.reviews">
         <div className="wrap">
           <div className={styles.head}>
             <div className={styles.reviewsTitle}>
-              <h2 id="reviews-title">
-                {home.reviewsTitle}{" "}
-                {home.reviewsTitleAccent ? <span className="tt">{home.reviewsTitleAccent}</span> : null}
-              </h2>
+              {hasReviewsTitle ? (
+                <h2 id="reviews-title">
+                  {home.reviewsTitle}{" "}
+                  {home.reviewsTitleAccent ? <span className="tt">{home.reviewsTitleAccent}</span> : null}
+                </h2>
+              ) : null}
               <Link href="/reviews" className="btn btn--ghost btn--sm">
                 Read all reviews
               </Link>
@@ -199,7 +239,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Host */}
-      <section data-band="sand" className={styles.host} id="alex" aria-labelledby="alex-title" data-cms="host.profile">
+      <section data-band="sand" className={styles.host} id="alex" {...sectionLabel("alex-title", Boolean(host.intro), "Your host")} data-cms="host.profile">
         <div className={`wrap ${styles.hostGrid}`}>
           <div className={styles.hostPhoto}>
             <div className={styles.hostImg}>
@@ -214,9 +254,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </div>
           <div>
             {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
-            <h2 id="alex-title" className={styles.hostTitle}>
-              {host.intro}
-            </h2>
+            {host.intro ? (
+              <h2 id="alex-title" className={styles.hostTitle}>
+                {host.intro}
+              </h2>
+            ) : null}
             {host.paragraphs.map((p, idx) => (
               <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
             ))}
@@ -230,21 +272,25 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 ))}
               </dl>
             ) : null}
-            <Link href="/about" className="link">
-              {host.moreLinkLabel}
-            </Link>
+            {host.moreLinkLabel ? (
+              <Link href="/about" className="link">
+                {host.moreLinkLabel}
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section data-band="orange" className={styles.faq} id="faq" aria-labelledby="faq-title" data-cms="home.faq">
+      <section data-band="orange" className={styles.faq} id="faq" {...sectionLabel("faq-title", hasFaqTitle, "Questions and answers")} data-cms="home.faq">
         <div className={`wrap ${styles.faqGrid}`}>
           <div>
-            <h2 id="faq-title">
-              {home.faqTitle}{" "}
-              {home.faqTitleAccent ? <span className="tt">{home.faqTitleAccent}</span> : null}
-            </h2>
+            {hasFaqTitle ? (
+              <h2 id="faq-title">
+                {home.faqTitle}{" "}
+                {home.faqTitleAccent ? <span className="tt">{home.faqTitleAccent}</span> : null}
+              </h2>
+            ) : null}
             <p className="muted">
               Can&rsquo;t find yours? <Link href="/faq" className="link">See all questions</Link> or{" "}
               <Link href="/contact" className="link">ask us</Link>.
@@ -256,29 +302,34 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {/* Gifts & groups */}
       <section data-band="sand" className={styles.extras} aria-label="Gift cards and groups" data-cms="home.extras">
-        <div className={`wrap ${styles.extrasGrid}`}>
-          <div className={`${styles.extra} ${styles.extraGift}`}>
-            <div>
-              <h3>{home.giftTitle}</h3>
-              <p>{home.giftBody}</p>
+        <div className={`wrap ${styles.extrasGrid}`} style={hasGiftCard ? undefined : { gridTemplateColumns: "1fr" }}>
+          {/* With every part of the gift card left empty there is no card, and the groups card takes the row. */}
+          {hasGiftCard ? (
+            <div className={`${styles.extra} ${styles.extraGift}`}>
+              <div>
+                {home.giftTitle ? <h3>{home.giftTitle}</h3> : null}
+                {home.giftBody ? <p>{home.giftBody}</p> : null}
+              </div>
+              <div className={styles.extraFoot}>
+                {home.giftChips.length ? (
+                  <ul className={styles.chips} aria-label="Gift card features">
+                    {home.giftChips.map((chip) => (
+                      <li key={chip}>{chip}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {home.giftCta ? (
+                  <Link href="/gift-cards" className="btn btn--light">
+                    {home.giftCta}
+                  </Link>
+                ) : null}
+              </div>
             </div>
-            <div className={styles.extraFoot}>
-              {home.giftChips.length ? (
-                <ul className={styles.chips} aria-label="Gift card features">
-                  {home.giftChips.map((chip) => (
-                    <li key={chip}>{chip}</li>
-                  ))}
-                </ul>
-              ) : null}
-              <Link href="/gift-cards" className="btn btn--light">
-                {home.giftCta}
-              </Link>
-            </div>
-          </div>
+          ) : null}
           <div className={`${styles.extra} ${styles.extraGroup}`}>
             <div>
-              <h3>{home.groupsTitle}</h3>
-              <p>{home.groupsBody}</p>
+              {home.groupsTitle ? <h3>{home.groupsTitle}</h3> : null}
+              {home.groupsBody ? <p>{home.groupsBody}</p> : null}
             </div>
             <div className={styles.extraFoot}>
               {/* Custom requests and questions only. Private sessions and their prices live on the calendar. */}
@@ -291,14 +342,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Community */}
-      <section data-band="green" className={styles.community} id="community" aria-labelledby="community-title" data-cms="home.community">
+      <section data-band="green" className={styles.community} id="community" {...sectionLabel("community-title", hasCommunityTitle, "Community events")} data-cms="home.community">
         <div className={`wrap ${styles.communityGrid}`}>
           <div className={styles.communityIntro}>
-            <h2 id="community-title">
-              {home.communityTitle}{" "}
-              {home.communityTitleAccent ? <span className="tt">{home.communityTitleAccent}</span> : null}
-            </h2>
-            <p>{home.communityBody}</p>
+            {hasCommunityTitle ? (
+              <h2 id="community-title">
+                {home.communityTitle}{" "}
+                {home.communityTitleAccent ? <span className="tt">{home.communityTitleAccent}</span> : null}
+              </h2>
+            ) : null}
+            {home.communityBody ? <p>{home.communityBody}</p> : null}
             <div className={styles.communityCtas}>
               <Link href="/events" className="btn">
                 All events
@@ -313,16 +366,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div className={styles.eventList}>
             {events.length ? (
               events.map((ev) => <EventCard key={ev.id} ev={ev} compact />)
-            ) : (
+            ) : home.communityEmptyTitle || noEventsBody ? (
               <div className={styles.eventsEmpty}>
-                <p>
-                  <strong>{home.communityEmptyTitle}</strong>
-                </p>
-                <p className="muted">
-                  {business.meetupGroupUrl ? home.communityEmptyBody : "Check back soon, or ask about it when you book."}
-                </p>
+                {home.communityEmptyTitle ? (
+                  <p>
+                    <strong>{home.communityEmptyTitle}</strong>
+                  </p>
+                ) : null}
+                {noEventsBody ? <p className="muted">{noEventsBody}</p> : null}
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </section>

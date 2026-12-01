@@ -16,7 +16,10 @@ type Base = {
   path: string;
   label: string;
   hint?: string;
+  /** Must be filled in to publish. Without it the field may be left empty: the page hides that piece and the editor says so. */
   required?: boolean;
+  /** Said under the field while it is empty, when "nothing shows here" isn't the whole story (a hidden button, say). */
+  whenBlank?: string;
   maxLength?: number;
   /** Two short fields can share a row. */
   half?: boolean;

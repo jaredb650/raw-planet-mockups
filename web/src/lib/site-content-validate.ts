@@ -5,6 +5,10 @@
  * share one set of rules. `validateSection` throws a ZodError with a readable
  * message when something is missing; `sanitizeSection` never throws and is what
  * the autosaved draft uses while the owner is still typing.
+ *
+ * Most wording may be left empty (the page then hides that piece). `.min(1)` is
+ * kept only where an empty value would break something: names used in emails
+ * and search results, legal wording, and the title of a list item.
  */
 import { z } from "zod";
 import { isSafePhotoSrc } from "@/lib/experience-meta";
@@ -69,12 +73,12 @@ function cleanPhoto(p: z.infer<typeof photoSchema>): EditablePhoto {
 /* ------------------------------ Host & about ------------------------------ */
 
 const hostSchema = z.object({
-  eyebrow: z.string().trim().min(1, "Small label is required.").max(60),
+  eyebrow: z.string().trim().max(60),
   name: z.string().trim().min(1, "Host short name is required.").max(80),
   fullName: z.string().trim().min(1, "Full name is required.").max(120),
   jobTitle: z.string().trim().min(1, "Role / title is required.").max(140),
-  intro: z.string().trim().min(1, "Headline is required.").max(120),
-  paragraphs: z.array(z.string().trim().min(1).max(2000)).min(1, "Add at least one bio paragraph.").max(12),
+  intro: z.string().trim().max(120),
+  paragraphs: z.array(z.string().trim().min(1).max(2000)).max(12),
   credits: z
     .array(
       z.object({
@@ -85,15 +89,15 @@ const hostSchema = z.object({
     .max(12),
   yearsLabel: z.string().trim().max(60),
   yearsValue: z.string().trim().max(30),
-  moreLinkLabel: z.string().trim().min(1).max(80),
-  bookCtaLabel: z.string().trim().min(1).max(80),
+  moreLinkLabel: z.string().trim().max(80),
+  bookCtaLabel: z.string().trim().max(80),
   photo: photoSchema,
   secondaryPhoto: optionalPhotoSchema,
-  whyTitle: z.string().trim().min(1).max(120),
+  whyTitle: z.string().trim().max(120),
   whyLead: z.string().trim().max(1000),
   whyBody: z.array(z.string().trim().min(1).max(2000)).max(8),
-  reviewsHeading: z.string().trim().min(1).max(120),
-  followHeading: z.string().trim().min(1).max(120),
+  reviewsHeading: z.string().trim().max(120),
+  followHeading: z.string().trim().max(120),
   coHostsIntro: z.string().trim().max(600).optional(),
   coHosts: z
     .array(
@@ -114,35 +118,35 @@ const hostSchema = z.object({
 /* -------------------------------- Home page ------------------------------- */
 
 const homeSchema = z.object({
-  heroTitle: z.string().trim().min(1, "Hero headline is required.").max(120),
+  heroTitle: z.string().trim().max(120),
   heroTitleAccent: z.string().trim().max(120),
-  heroPrimaryCta: z.string().trim().min(1).max(60),
+  heroPrimaryCta: z.string().trim().max(60),
   heroSecondaryCta: z.string().trim().max(60).optional().default(""),
-  heroStatLengthValue: z.string().trim().min(1).max(40),
-  heroStatLengthLabel: z.string().trim().min(1).max(60),
-  heroStatLangValue: z.string().trim().min(1).max(40),
-  heroStatLangLabel: z.string().trim().min(1).max(60),
+  heroStatLengthValue: z.string().trim().max(40),
+  heroStatLengthLabel: z.string().trim().max(60),
+  heroStatLangValue: z.string().trim().max(40),
+  heroStatLangLabel: z.string().trim().max(60),
   heroMainPhoto: photoSchema,
   heroSnapPhoto: photoSchema,
-  experiencesTitle: z.string().trim().min(1).max(80),
+  experiencesTitle: z.string().trim().max(80),
   experiencesTitleAccent: z.string().trim().max(80),
-  reviewsTitle: z.string().trim().min(1).max(80),
+  reviewsTitle: z.string().trim().max(80),
   reviewsTitleAccent: z.string().trim().max(80),
-  bookingTitle: z.string().trim().min(1).max(80),
+  bookingTitle: z.string().trim().max(80),
   bookingTitleAccent: z.string().trim().max(80),
-  bookingIntro: z.string().trim().min(1).max(500),
-  giftTitle: z.string().trim().min(1).max(80),
-  giftBody: z.string().trim().min(1).max(400),
+  bookingIntro: z.string().trim().max(500),
+  giftTitle: z.string().trim().max(80),
+  giftBody: z.string().trim().max(400),
   giftChips: z.array(z.string().trim().min(1).max(60)).max(8),
-  giftCta: z.string().trim().min(1).max(60),
-  groupsTitle: z.string().trim().min(1).max(80),
-  groupsBody: z.string().trim().min(1).max(400),
-  communityTitle: z.string().trim().min(1).max(80),
+  giftCta: z.string().trim().max(60),
+  groupsTitle: z.string().trim().max(80),
+  groupsBody: z.string().trim().max(400),
+  communityTitle: z.string().trim().max(80),
   communityTitleAccent: z.string().trim().max(80),
-  communityBody: z.string().trim().min(1).max(500),
-  communityEmptyTitle: z.string().trim().min(1).max(160),
-  communityEmptyBody: z.string().trim().min(1).max(240),
-  faqTitle: z.string().trim().min(1).max(80),
+  communityBody: z.string().trim().max(500),
+  communityEmptyTitle: z.string().trim().max(160),
+  communityEmptyBody: z.string().trim().max(240),
+  faqTitle: z.string().trim().max(80),
   faqTitleAccent: z.string().trim().max(80),
 });
 
@@ -150,88 +154,88 @@ const homeSchema = z.object({
 
 const titleDescSchema = z.object({
   title: z.string().trim().min(1, "Title is required.").max(100),
-  description: z.string().trim().min(1, "Description is required.").max(500),
+  description: z.string().trim().max(500),
 });
 
 const pagesSchema = z.object({
   experiences: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(100),
-    lede: z.string().trim().min(1).max(600),
-    ctaTitle: z.string().trim().min(1).max(120),
-    ctaBody: z.string().trim().min(1).max(400),
-    ctaButton: z.string().trim().min(1).max(60),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(100),
+    lede: z.string().trim().max(600),
+    ctaTitle: z.string().trim().max(120),
+    ctaBody: z.string().trim().max(400),
+    ctaButton: z.string().trim().max(60),
   }),
   groups: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(100),
-    lede: z.string().trim().min(1).max(600),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(100),
+    lede: z.string().trim().max(600),
     photo: photoSchema,
     ratesFootnote: z.string().trim().max(600).optional().default(""),
-    occasionsTitle: z.string().trim().min(1).max(80),
+    occasionsTitle: z.string().trim().max(80),
     occasions: z
       .array(
         z.object({
           title: z.string().trim().min(1, "Each occasion needs a title.").max(100),
-          description: z.string().trim().min(1, "Each occasion needs a description.").max(400),
+          description: z.string().trim().max(400),
           theme: z.enum(["production", "dj", "wellness"]),
         }),
       )
       .max(12),
-    stepsTitle: z.string().trim().min(1).max(100),
+    stepsTitle: z.string().trim().max(100),
     steps: z.array(titleDescSchema).max(8),
   }),
   events: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(100),
-    lede: z.string().trim().min(1).max(600),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(100),
+    lede: z.string().trim().max(600),
     photo: photoSchema,
-    whatHappensTitle: z.string().trim().min(1).max(100),
+    whatHappensTitle: z.string().trim().max(100),
     whatHappens: z.array(titleDescSchema).max(8),
-    ctaTitle: z.string().trim().min(1).max(120),
-    ctaBody: z.string().trim().min(1).max(400),
+    ctaTitle: z.string().trim().max(120),
+    ctaBody: z.string().trim().max(400),
   }),
   contact: z.object({
-    title: z.string().trim().min(1).max(100),
-    lede: z.string().trim().min(1).max(600),
-    alreadyBookedBody: z.string().trim().min(1).max(400),
-    groupsBody: z.string().trim().min(1).max(400),
-    studioNote: z.string().trim().min(1).max(400),
+    title: z.string().trim().max(100),
+    lede: z.string().trim().max(600),
+    alreadyBookedBody: z.string().trim().max(400),
+    groupsBody: z.string().trim().max(400),
+    studioNote: z.string().trim().max(400),
   }),
   giftCards: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(120),
-    lede: z.string().trim().min(1).max(500),
-    giftTimeTitle: z.string().trim().min(1).max(120),
-    giftTimeBody: z.string().trim().min(1).max(500),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(120),
+    lede: z.string().trim().max(500),
+    giftTimeTitle: z.string().trim().max(120),
+    giftTimeBody: z.string().trim().max(500),
   }),
   reviews: z.object({
-    title: z.string().trim().min(1).max(100),
-    lede: z.string().trim().min(1).max(500),
-    videoAskTitle: z.string().trim().min(1).max(120),
-    videoAskBody: z.string().trim().min(1).max(500),
-    ctaTitle: z.string().trim().min(1).max(120),
-    ctaBody: z.string().trim().min(1).max(400),
+    title: z.string().trim().max(100),
+    lede: z.string().trim().max(500),
+    videoAskTitle: z.string().trim().max(120),
+    videoAskBody: z.string().trim().max(500),
+    ctaTitle: z.string().trim().max(120),
+    ctaBody: z.string().trim().max(400),
   }),
   book: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(120),
-    lede: z.string().trim().min(1).max(500),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(120),
+    lede: z.string().trim().max(500),
   }),
   manage: z.object({
-    eyebrow: z.string().trim().min(1).max(80),
-    title: z.string().trim().min(1).max(120),
-    lede: z.string().trim().min(1).max(500),
+    eyebrow: z.string().trim().max(80),
+    title: z.string().trim().max(120),
+    lede: z.string().trim().max(500),
   }),
 });
 
 /* ---------------------------------- FAQs ---------------------------------- */
 
 const faqSchema = z.object({
-  title: z.string().trim().min(1).max(120),
-  lede: z.string().trim().min(1).max(500),
-  askTitle: z.string().trim().min(1).max(120),
-  askBody: z.string().trim().min(1).max(500),
+  title: z.string().trim().max(120),
+  lede: z.string().trim().max(500),
+  askTitle: z.string().trim().max(120),
+  askBody: z.string().trim().max(500),
   entries: z
     .array(
       z.object({
@@ -250,8 +254,8 @@ const faqSchema = z.object({
 /* ----------------------------- Policies & legal --------------------------- */
 
 const policiesSchema = z.object({
-  title: z.string().trim().min(1).max(120),
-  lede: z.string().trim().min(1).max(600),
+  title: z.string().trim().max(120),
+  lede: z.string().trim().max(600),
   lastUpdated: z.string().trim().min(1).max(80),
   sections: z
     .array(
@@ -271,8 +275,8 @@ const policiesSchema = z.object({
     .array(
       z.object({
         technology: z.string().trim().min(1, "Each cookie row needs a name.").max(120),
-        purpose: z.string().trim().min(1, "Each cookie row needs a purpose.").max(500),
-        type: z.string().trim().min(1, "Each cookie row needs a category.").max(120),
+        purpose: z.string().trim().max(500),
+        type: z.string().trim().max(120),
       }),
     )
     .max(25),
@@ -336,7 +340,7 @@ const businessSchema = z.object({
   legalName: z.string().trim().min(1, "Legal entity name is required.").max(140),
   city: z.string().trim().min(1, "City is required.").max(100),
   contactEmail: z.string().trim().email("Enter a valid contact email."),
-  footerTagline: z.string().trim().min(1).max(300),
+  footerTagline: z.string().trim().max(300),
   footerLangNote: z.string().trim().max(80),
   instagram: optionalHttpUrl,
   soundcloud: optionalHttpUrl,
@@ -412,8 +416,8 @@ export function validateSection<S extends SiteContentSection>(section: S, raw: u
 
 /**
  * Lenient clean-up for stored content and autosaved drafts: never throws, drops
- * anything unsafe, and falls back to the launch wording wherever a required
- * field is empty. With nothing stored it returns the launch content, run
+ * anything unsafe, and falls back to the launch wording wherever a must-have
+ * field is empty (wording the owner may leave empty stays empty). With nothing stored it returns the launch content, run
  * through the same clean-up so "nothing saved yet" and "saved, unchanged"
  * compare as equal.
  */

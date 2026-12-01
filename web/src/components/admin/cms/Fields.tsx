@@ -17,6 +17,8 @@ import c from "./cms.module.css";
 export type FieldCtx = {
   /** path → message for everything currently wrong in this doc. */
   problems: Map<string, string>;
+  /** path → what it means for the page, for optional wording that is empty right now. */
+  blanks: Map<string, string>;
   /** Tell the preview which part of the page is being worked on. */
   onRegion: (region: string | undefined) => void;
   /** A list item the workspace wants opened (after a click in the preview). */
@@ -56,7 +58,8 @@ function Label({ htmlFor, field, length }: { htmlFor?: string; field: Field; len
   );
 }
 
-function Notes({ field, error, id }: { field: Field; error?: string; id: string }) {
+/** Hint, then either what's wrong (blocks publishing) or a calm "this is empty" note (doesn't). */
+function Notes({ field, error, blank, id }: { field: Field; error?: string; blank?: string; id: string }) {
   return (
     <>
       {field.hint ? (
@@ -68,13 +71,17 @@ function Notes({ field, error, id }: { field: Field; error?: string; id: string 
         <span className={c.fErr} id={`${id}-err`} role="alert">
           {error}
         </span>
+      ) : blank ? (
+        <span className={c.fBlank} id={`${id}-blank`}>
+          <Icon name="alert" size={14} /> {blank}
+        </span>
       ) : null}
     </>
   );
 }
 
-const describedBy = (field: Field, error: string | undefined, id: string) =>
-  [field.hint ? `${id}-hint` : "", error ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined;
+const describedBy = (field: Field, error: string | undefined, id: string, blank?: string) =>
+  [field.hint ? `${id}-hint` : "", error ? `${id}-err` : blank ? `${id}-blank` : ""].filter(Boolean).join(" ") || undefined;
 
 /** Inserts text at the caret of a textarea and returns the new value. */
 function insertAtCaret(el: HTMLTextAreaElement | null, current: string, snippet: string): string {
@@ -107,6 +114,7 @@ function TextareaInput({ field, path, value, onChange, ctx }: Props & { field: T
   const ref = useRef<HTMLTextAreaElement>(null);
   const v = str(value);
   const error = ctx.problems.get(path);
+  const blank = ctx.blanks.get(path);
   return (
     <div className={c.f}>
       <Label htmlFor={id} field={field} length={v.length} />
@@ -118,11 +126,11 @@ function TextareaInput({ field, path, value, onChange, ctx }: Props & { field: T
         value={v}
         placeholder={field.placeholder}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(field, error, id)}
+        aria-describedby={describedBy(field, error, id, blank)}
         onChange={(ev) => onChange(ev.target.value)}
       />
       {field.tokens?.length ? <TokenBar tokens={field.tokens} onInsert={(t) => onChange(insertAtCaret(ref.current, v, t))} /> : null}
-      <Notes field={field} error={error} id={id} />
+      <Notes field={field} error={error} blank={blank} id={id} />
     </div>
   );
 }
@@ -133,6 +141,7 @@ function RichTextInput({ field, path, value, onChange, ctx }: Props & { field: R
   const ref = useRef<HTMLTextAreaElement>(null);
   const v = str(value);
   const error = ctx.problems.get(path);
+  const blank = ctx.blanks.get(path);
 
   const wrap = (before: string, after: string, placeholder: string) => {
     const el = ref.current;
@@ -192,7 +201,7 @@ function RichTextInput({ field, path, value, onChange, ctx }: Props & { field: R
           rows={field.rows ?? 12}
           value={v}
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(field, error, id)}
+          aria-describedby={describedBy(field, error, id, blank)}
           onChange={(ev) => onChange(ev.target.value)}
         />
       </div>
@@ -215,7 +224,7 @@ function RichTextInput({ field, path, value, onChange, ctx }: Props & { field: R
           </li>
         </ul>
       </details>
-      <Notes field={field} error={error} id={id} />
+      <Notes field={field} error={error} blank={blank} id={id} />
     </div>
   );
 }
@@ -228,6 +237,7 @@ function MultiTextInput({ field, path, value, onChange, ctx, mode }: Props & { m
     (mode === "paragraphs" ? t.split(/\r?\n\s*\r?\n/) : t.split(/\r?\n/)).map((s) => s.trim()).filter(Boolean);
   const [text, setText] = useState(() => (Array.isArray(value) ? value.map(str).join(joiner) : ""));
   const error = ctx.problems.get(path);
+  const blank = ctx.blanks.get(path);
   const rows = "rows" in field && field.rows ? field.rows : 4;
   return (
     <div className={c.f}>
@@ -238,13 +248,13 @@ function MultiTextInput({ field, path, value, onChange, ctx, mode }: Props & { m
         rows={rows}
         value={text}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(field, error, id)}
+        aria-describedby={describedBy(field, error, id, blank)}
         onChange={(ev) => {
           setText(ev.target.value);
           onChange(split(ev.target.value));
         }}
       />
-      <Notes field={field} error={error} id={id} />
+      <Notes field={field} error={error} blank={blank} id={id} />
     </div>
   );
 }
@@ -442,6 +452,7 @@ export function FieldView(props: Props) {
   const { field, path, value, onChange, ctx } = props;
   const id = useId();
   const error = ctx.problems.get(path);
+  const blank = ctx.blanks.get(path);
 
   switch (field.kind) {
     case "textarea":
@@ -544,10 +555,10 @@ export function FieldView(props: Props) {
             value={v}
             placeholder={field.placeholder}
             aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy(field, error, id)}
+            aria-describedby={describedBy(field, error, id, blank)}
             onChange={(ev) => onChange(ev.target.value)}
           />
-          <Notes field={field} error={error} id={id} />
+          <Notes field={field} error={error} blank={blank} id={id} />
         </div>
       );
     }
@@ -564,10 +575,10 @@ export function FieldView(props: Props) {
             value={v}
             placeholder={field.kind === "text" ? field.placeholder : undefined}
             aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy(field, error, id)}
+            aria-describedby={describedBy(field, error, id, blank)}
             onChange={(ev) => onChange(ev.target.value)}
           />
-          <Notes field={field} error={error} id={id} />
+          <Notes field={field} error={error} blank={blank} id={id} />
         </div>
       );
     }

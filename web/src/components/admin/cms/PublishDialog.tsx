@@ -2,7 +2,7 @@
 
 /** "Review your changes": the last look before anything goes live. */
 import { useEffect, useState } from "react";
-import type { Problem } from "@/lib/cms/check";
+import type { BlankNote, Problem } from "@/lib/cms/check";
 import type { Change, Doc } from "@/lib/cms/schema";
 import a from "../admin.module.css";
 import { ChangeList } from "./ChangeList";
@@ -12,6 +12,7 @@ export function PublishDialog({
   doc,
   changes,
   problems,
+  blanked,
   busy,
   error,
   onPublish,
@@ -21,11 +22,13 @@ export function PublishDialog({
   doc: Doc;
   changes: Change[];
   problems: Problem[];
+  /** Wording this publish empties. A heads-up only: it never blocks publishing. */
+  blanked: BlankNote[];
   busy: boolean;
   error: string | null;
   onPublish: (note: string) => void;
   onClose: () => void;
-  onShowProblem: (p: Problem) => void;
+  onShowProblem: (p: { groupId: string; path: string }) => void;
 }) {
   const [note, setNote] = useState("");
 
@@ -87,6 +90,30 @@ export function PublishDialog({
                   </li>
                 ))}
               </ul>
+            </div>
+          ) : null}
+
+          {blanked.length ? (
+            <div>
+              <p className={a.strong} style={{ marginBottom: 4 }}>
+                {blanked.length === 1 ? "You left 1 field blank" : `You left ${blanked.length} fields blank`}
+              </p>
+              <p className={a.muted} style={{ marginBottom: 8 }}>
+                That&rsquo;s fine if you meant to. A blank field is simply left off your website.
+              </p>
+              <ul className={`${c.problemList} ${c.blankList}`}>
+                {blanked.slice(0, 8).map((b) => (
+                  <li key={b.path}>
+                    <span>
+                      <strong>{b.label}:</strong> {b.message}
+                    </span>
+                    <button type="button" className={a.linkBtn} onClick={() => onShowProblem(b)}>
+                      Show me
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {blanked.length > 8 ? <p className={a.muted} style={{ marginTop: 6 }}>And {blanked.length - 8} more.</p> : null}
             </div>
           ) : null}
 

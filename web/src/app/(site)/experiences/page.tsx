@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { sectionLabel } from "@/components/site/a11y";
 import { ExperienceRows } from "@/components/site/ExperienceRow";
 import { ageLabel, durationLabel, extraHourCents, groupLabel, priceLabel, themeOf } from "@/components/site/format";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -144,14 +145,16 @@ export default async function ExperiencesPage() {
         </div>
       </section>
 
-      <section className={styles.cta} aria-labelledby="cta-title" data-cms="pages.experiences.cta">
+      <section className={styles.cta} {...sectionLabel("cta-title", Boolean(copy.ctaTitle), "Not sure which one?")} data-cms="pages.experiences.cta">
         <div className={`wrap ${styles.ctaGrid}`}>
-          <h2 id="cta-title">{copy.ctaTitle}</h2>
-          <p>{copy.ctaBody}</p>
+          {copy.ctaTitle ? <h2 id="cta-title">{copy.ctaTitle}</h2> : null}
+          {copy.ctaBody ? <p>{copy.ctaBody}</p> : null}
           <div className={styles.ctaBtns}>
-            <Link href="/contact" className="btn btn--light">
-              {copy.ctaButton}
-            </Link>
+            {copy.ctaButton ? (
+              <Link href="/contact" className="btn btn--light">
+                {copy.ctaButton}
+              </Link>
+            ) : null}
             <Link href="/groups" className="btn btn--ghost">
               Groups &amp; inquiries
             </Link>

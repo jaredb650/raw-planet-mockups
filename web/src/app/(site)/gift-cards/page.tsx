@@ -40,12 +40,13 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
           </p>
         ) : null}
         <header className={styles.head} data-cms="pages.giftCards.header">
+          {/* Left empty in the editor = left off the page; the page still keeps one main heading for screen readers. */}
           <div>
-            <p className="eyebrow">{gc.eyebrow}</p>
-            <h1 className={styles.title}>{gc.title}</h1>
+            {gc.eyebrow ? <p className="eyebrow">{gc.eyebrow}</p> : null}
+            <h1 className={gc.title ? styles.title : "sr-only"}>{gc.title || "Gift cards"}</h1>
           </div>
           <p className="lede">
-            {gc.lede} From {formatMoney(GIFT_CARD_MIN_CENTS)}.
+            {gc.lede ? `${gc.lede} ` : ""}From {formatMoney(GIFT_CARD_MIN_CENTS)}.
           </p>
         </header>
         <GiftCardForm presets={shown} minCents={GIFT_CARD_MIN_CENTS} maxCents={GIFT_CARD_MAX_CENTS} today={todayKey()} />
@@ -56,8 +57,8 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
             <GiftCardBalance />
           </div>
           <div className={styles.cardSoft} data-cms="pages.giftCards.time">
-            <h2 className={styles.cardTitle}>{gc.giftTimeTitle}</h2>
-            <p className="muted">{gc.giftTimeBody}</p>
+            {gc.giftTimeTitle ? <h2 className={styles.cardTitle}>{gc.giftTimeTitle}</h2> : null}
+            {gc.giftTimeBody ? <p className="muted">{gc.giftTimeBody}</p> : null}
             <Link href="/book" className="btn btn--ghost btn--sm">
               Pick a time
             </Link>

@@ -28,11 +28,12 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     <section className={styles.page}>
       <div className="wrap">
         <header className={styles.head} data-cms="pages.book.header">
+          {/* Left empty in the editor = left off the page; the page still keeps one main heading for screen readers. */}
           <div>
-            <p className="eyebrow">{bk.eyebrow}</p>
-            <h1 className={styles.title}>{bk.title}</h1>
+            {bk.eyebrow ? <p className="eyebrow">{bk.eyebrow}</p> : null}
+            <h1 className={bk.title ? styles.title : "sr-only"}>{bk.title || "Book a session"}</h1>
           </div>
-          <p className="lede">{bk.lede}</p>
+          {bk.lede ? <p className="lede">{bk.lede}</p> : null}
         </header>
         <BookingPicker
           experiences={experiences}

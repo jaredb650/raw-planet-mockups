@@ -209,10 +209,7 @@ export function resolveHostContent(stored?: Partial<HostContent> | null): HostCo
   const base = defaultHostContent();
   if (!stored || typeof stored !== "object") return base;
 
-  const paragraphs =
-    Array.isArray(stored.paragraphs) && stored.paragraphs.length > 0
-      ? stored.paragraphs.map((p) => String(p).trim()).filter(Boolean)
-      : base.paragraphs;
+  const paragraphs = Array.isArray(stored.paragraphs) ? stored.paragraphs.map((p) => String(p).trim()).filter(Boolean) : base.paragraphs;
 
   const credits = Array.isArray(stored.credits)
     ? stored.credits
@@ -249,25 +246,25 @@ export function resolveHostContent(stored?: Partial<HostContent> | null): HostCo
       : base.unlistedCoHosts;
 
   return {
-    eyebrow: strOr(stored.eyebrow, base.eyebrow),
+    eyebrow: optStr(stored.eyebrow, base.eyebrow),
     name: strOr(stored.name, base.name),
     fullName: strOr(stored.fullName, base.fullName),
     jobTitle: strOr(stored.jobTitle, base.jobTitle),
-    intro: strOr(stored.intro, base.intro),
+    intro: optStr(stored.intro, base.intro),
     paragraphs,
     credits,
     yearsLabel: typeof stored.yearsLabel === "string" ? stored.yearsLabel.trim() : base.yearsLabel,
     yearsValue: typeof stored.yearsValue === "string" ? stored.yearsValue.trim() : base.yearsValue,
     // "More about Alex" was the label before the About page also introduced the co-hosts.
-    moreLinkLabel: stored.moreLinkLabel?.trim() === "More about Alex" ? base.moreLinkLabel : strOr(stored.moreLinkLabel, base.moreLinkLabel),
-    bookCtaLabel: strOr(stored.bookCtaLabel, base.bookCtaLabel),
+    moreLinkLabel: stored.moreLinkLabel?.trim() === "More about Alex" ? base.moreLinkLabel : optStr(stored.moreLinkLabel, base.moreLinkLabel),
+    bookCtaLabel: optStr(stored.bookCtaLabel, base.bookCtaLabel),
     photo: sanitizePhoto(stored.photo, base.photo),
     secondaryPhoto: stored.secondaryPhoto === undefined ? base.secondaryPhoto : sanitizeOptionalPhoto(stored.secondaryPhoto),
-    whyTitle: strOr(stored.whyTitle, base.whyTitle),
+    whyTitle: optStr(stored.whyTitle, base.whyTitle),
     whyLead: typeof stored.whyLead === "string" ? stored.whyLead.trim() : base.whyLead,
     whyBody: Array.isArray(stored.whyBody) ? stored.whyBody.map((p) => String(p).trim()).filter(Boolean) : base.whyBody,
-    reviewsHeading: strOr(stored.reviewsHeading, base.reviewsHeading),
-    followHeading: strOr(stored.followHeading, base.followHeading),
+    reviewsHeading: optStr(stored.reviewsHeading, base.reviewsHeading),
+    followHeading: optStr(stored.followHeading, base.followHeading),
     coHostsIntro: typeof stored.coHostsIntro === "string" ? stored.coHostsIntro.trim() : base.coHostsIntro,
     coHosts,
     unlistedCoHosts,
@@ -360,36 +357,36 @@ export function resolveHomeContent(stored?: Partial<HomeContent> | null): HomeCo
   const base = defaultHomeContent();
   if (!stored || typeof stored !== "object") return base;
   return {
-    heroTitle: strOr(stored.heroTitle, base.heroTitle),
+    heroTitle: optStr(stored.heroTitle, base.heroTitle),
     heroTitleAccent: typeof stored.heroTitleAccent === "string" ? stored.heroTitleAccent.trim() : base.heroTitleAccent,
     // The hero has one button now. A saved copy of the old two-button default counts as "not customised".
-    heroPrimaryCta: stored.heroPrimaryCta === "See the experiences" ? base.heroPrimaryCta : strOr(stored.heroPrimaryCta, base.heroPrimaryCta),
+    heroPrimaryCta: stored.heroPrimaryCta === "See the experiences" ? base.heroPrimaryCta : optStr(stored.heroPrimaryCta, base.heroPrimaryCta),
     heroSecondaryCta: "",
-    heroStatLengthValue: strOr(stored.heroStatLengthValue, base.heroStatLengthValue),
-    heroStatLengthLabel: strOr(stored.heroStatLengthLabel, base.heroStatLengthLabel),
-    heroStatLangValue: strOr(stored.heroStatLangValue, base.heroStatLangValue),
-    heroStatLangLabel: strOr(stored.heroStatLangLabel, base.heroStatLangLabel),
+    heroStatLengthValue: optStr(stored.heroStatLengthValue, base.heroStatLengthValue),
+    heroStatLengthLabel: optStr(stored.heroStatLengthLabel, base.heroStatLengthLabel),
+    heroStatLangValue: optStr(stored.heroStatLangValue, base.heroStatLangValue),
+    heroStatLangLabel: optStr(stored.heroStatLangLabel, base.heroStatLangLabel),
     heroMainPhoto: sanitizePhoto(stored.heroMainPhoto, base.heroMainPhoto),
     heroSnapPhoto: sanitizePhoto(stored.heroSnapPhoto, base.heroSnapPhoto),
-    experiencesTitle: strOr(stored.experiencesTitle, base.experiencesTitle),
+    experiencesTitle: optStr(stored.experiencesTitle, base.experiencesTitle),
     experiencesTitleAccent: typeof stored.experiencesTitleAccent === "string" ? stored.experiencesTitleAccent.trim() : base.experiencesTitleAccent,
-    reviewsTitle: strOr(stored.reviewsTitle, base.reviewsTitle),
+    reviewsTitle: optStr(stored.reviewsTitle, base.reviewsTitle),
     reviewsTitleAccent: typeof stored.reviewsTitleAccent === "string" ? stored.reviewsTitleAccent.trim() : base.reviewsTitleAccent,
-    bookingTitle: strOr(stored.bookingTitle, base.bookingTitle),
+    bookingTitle: optStr(stored.bookingTitle, base.bookingTitle),
     bookingTitleAccent: typeof stored.bookingTitleAccent === "string" ? stored.bookingTitleAccent.trim() : base.bookingTitleAccent,
-    bookingIntro: strOr(stored.bookingIntro, base.bookingIntro),
-    giftTitle: strOr(stored.giftTitle, base.giftTitle),
-    giftBody: strOr(stored.giftBody, base.giftBody),
+    bookingIntro: optStr(stored.bookingIntro, base.bookingIntro),
+    giftTitle: optStr(stored.giftTitle, base.giftTitle),
+    giftBody: optStr(stored.giftBody, base.giftBody),
     giftChips: Array.isArray(stored.giftChips) ? stored.giftChips.map((s) => String(s).trim()).filter(Boolean) : base.giftChips,
-    giftCta: strOr(stored.giftCta, base.giftCta),
-    groupsTitle: strOr(stored.groupsTitle, base.groupsTitle),
-    groupsBody: strOr(stored.groupsBody, base.groupsBody),
-    communityTitle: strOr(stored.communityTitle, base.communityTitle),
+    giftCta: optStr(stored.giftCta, base.giftCta),
+    groupsTitle: optStr(stored.groupsTitle, base.groupsTitle),
+    groupsBody: optStr(stored.groupsBody, base.groupsBody),
+    communityTitle: optStr(stored.communityTitle, base.communityTitle),
     communityTitleAccent: typeof stored.communityTitleAccent === "string" ? stored.communityTitleAccent.trim() : base.communityTitleAccent,
-    communityBody: strOr(stored.communityBody, base.communityBody),
-    communityEmptyTitle: strOr(stored.communityEmptyTitle, base.communityEmptyTitle),
-    communityEmptyBody: strOr(stored.communityEmptyBody, base.communityEmptyBody),
-    faqTitle: strOr(stored.faqTitle, base.faqTitle),
+    communityBody: optStr(stored.communityBody, base.communityBody),
+    communityEmptyTitle: optStr(stored.communityEmptyTitle, base.communityEmptyTitle),
+    communityEmptyBody: optStr(stored.communityEmptyBody, base.communityEmptyBody),
+    faqTitle: optStr(stored.faqTitle, base.faqTitle),
     faqTitleAccent: typeof stored.faqTitleAccent === "string" ? stored.faqTitleAccent.trim() : base.faqTitleAccent,
   };
 }
@@ -561,21 +558,21 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
 
   return {
     experiences: {
-      eyebrow: strOr(ex?.eyebrow, base.experiences.eyebrow),
-      title: strOr(ex?.title, base.experiences.title),
-      lede: strOr(ex?.lede, base.experiences.lede),
-      ctaTitle: strOr(ex?.ctaTitle, base.experiences.ctaTitle),
-      ctaBody: strOr(ex?.ctaBody, base.experiences.ctaBody),
-      ctaButton: strOr(ex?.ctaButton, base.experiences.ctaButton),
+      eyebrow: optStr(ex?.eyebrow, base.experiences.eyebrow),
+      title: optStr(ex?.title, base.experiences.title),
+      lede: optStr(ex?.lede, base.experiences.lede),
+      ctaTitle: optStr(ex?.ctaTitle, base.experiences.ctaTitle),
+      ctaBody: optStr(ex?.ctaBody, base.experiences.ctaBody),
+      ctaButton: optStr(ex?.ctaButton, base.experiences.ctaButton),
     },
     groups: {
-      eyebrow: strOr(gr?.eyebrow, base.groups.eyebrow),
-      title: strOr(gr?.title, base.groups.title),
+      eyebrow: optStr(gr?.eyebrow, base.groups.eyebrow),
+      title: optStr(gr?.title, base.groups.title),
       // A saved copy of the old default (which pitched private sessions here) counts as "not customised".
-      lede: typeof gr?.lede === "string" && gr.lede.startsWith("Need a private session for your group?") ? base.groups.lede : strOr(gr?.lede, base.groups.lede),
+      lede: typeof gr?.lede === "string" && gr.lede.startsWith("Need a private session for your group?") ? base.groups.lede : optStr(gr?.lede, base.groups.lede),
       photo: sanitizePhoto(gr?.photo, base.groups.photo),
       ratesFootnote: strOr(gr?.ratesFootnote, base.groups.ratesFootnote),
-      occasionsTitle: strOr(gr?.occasionsTitle, base.groups.occasionsTitle),
+      occasionsTitle: optStr(gr?.occasionsTitle, base.groups.occasionsTitle),
       occasions: Array.isArray(gr?.occasions)
         ? gr.occasions
             .filter((o): o is OccasionItem => Boolean(o && typeof o === "object" && String(o.title ?? "").trim()))
@@ -585,7 +582,7 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
               theme: o.theme === "dj" || o.theme === "wellness" ? o.theme : "production",
             }))
         : base.groups.occasions,
-      stepsTitle: strOr(gr?.stepsTitle, base.groups.stepsTitle),
+      stepsTitle: optStr(gr?.stepsTitle, base.groups.stepsTitle),
       steps: Array.isArray(gr?.steps)
         ? gr.steps
             .filter((s): s is TitleDescItem => Boolean(s && typeof s === "object" && String(s.title ?? "").trim()))
@@ -593,50 +590,50 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
         : base.groups.steps,
     },
     events: {
-      eyebrow: strOr(ev?.eyebrow, base.events.eyebrow),
-      title: strOr(ev?.title, base.events.title),
-      lede: strOr(ev?.lede, base.events.lede),
+      eyebrow: optStr(ev?.eyebrow, base.events.eyebrow),
+      title: optStr(ev?.title, base.events.title),
+      lede: optStr(ev?.lede, base.events.lede),
       photo: sanitizePhoto(ev?.photo, base.events.photo),
-      whatHappensTitle: strOr(ev?.whatHappensTitle, base.events.whatHappensTitle),
+      whatHappensTitle: optStr(ev?.whatHappensTitle, base.events.whatHappensTitle),
       whatHappens: Array.isArray(ev?.whatHappens)
         ? ev.whatHappens
             .filter((s): s is TitleDescItem => Boolean(s && typeof s === "object" && String(s.title ?? "").trim()))
             .map((s) => ({ title: String(s.title).trim(), description: String(s.description ?? "").trim() }))
         : base.events.whatHappens,
-      ctaTitle: strOr(ev?.ctaTitle, base.events.ctaTitle),
-      ctaBody: strOr(ev?.ctaBody, base.events.ctaBody),
+      ctaTitle: optStr(ev?.ctaTitle, base.events.ctaTitle),
+      ctaBody: optStr(ev?.ctaBody, base.events.ctaBody),
     },
     contact: {
-      title: strOr(co?.title, base.contact.title),
-      lede: strOr(co?.lede, base.contact.lede),
-      alreadyBookedBody: strOr(co?.alreadyBookedBody, base.contact.alreadyBookedBody),
-      groupsBody: strOr(co?.groupsBody, base.contact.groupsBody),
-      studioNote: strOr(co?.studioNote, base.contact.studioNote),
+      title: optStr(co?.title, base.contact.title),
+      lede: optStr(co?.lede, base.contact.lede),
+      alreadyBookedBody: optStr(co?.alreadyBookedBody, base.contact.alreadyBookedBody),
+      groupsBody: optStr(co?.groupsBody, base.contact.groupsBody),
+      studioNote: optStr(co?.studioNote, base.contact.studioNote),
     },
     giftCards: {
-      eyebrow: strOr(gc?.eyebrow, base.giftCards.eyebrow),
-      title: strOr(gc?.title, base.giftCards.title),
-      lede: strOr(gc?.lede, base.giftCards.lede),
-      giftTimeTitle: strOr(gc?.giftTimeTitle, base.giftCards.giftTimeTitle),
-      giftTimeBody: strOr(gc?.giftTimeBody, base.giftCards.giftTimeBody),
+      eyebrow: optStr(gc?.eyebrow, base.giftCards.eyebrow),
+      title: optStr(gc?.title, base.giftCards.title),
+      lede: optStr(gc?.lede, base.giftCards.lede),
+      giftTimeTitle: optStr(gc?.giftTimeTitle, base.giftCards.giftTimeTitle),
+      giftTimeBody: optStr(gc?.giftTimeBody, base.giftCards.giftTimeBody),
     },
     reviews: {
-      title: strOr(rv?.title, base.reviews.title),
-      lede: strOr(rv?.lede, base.reviews.lede),
-      videoAskTitle: strOr(rv?.videoAskTitle, base.reviews.videoAskTitle),
-      videoAskBody: strOr(rv?.videoAskBody, base.reviews.videoAskBody),
-      ctaTitle: strOr(rv?.ctaTitle, base.reviews.ctaTitle),
-      ctaBody: strOr(rv?.ctaBody, base.reviews.ctaBody),
+      title: optStr(rv?.title, base.reviews.title),
+      lede: optStr(rv?.lede, base.reviews.lede),
+      videoAskTitle: optStr(rv?.videoAskTitle, base.reviews.videoAskTitle),
+      videoAskBody: optStr(rv?.videoAskBody, base.reviews.videoAskBody),
+      ctaTitle: optStr(rv?.ctaTitle, base.reviews.ctaTitle),
+      ctaBody: optStr(rv?.ctaBody, base.reviews.ctaBody),
     },
     book: {
-      eyebrow: strOr(bk?.eyebrow, base.book.eyebrow),
-      title: strOr(bk?.title, base.book.title),
-      lede: strOr(bk?.lede, base.book.lede),
+      eyebrow: optStr(bk?.eyebrow, base.book.eyebrow),
+      title: optStr(bk?.title, base.book.title),
+      lede: optStr(bk?.lede, base.book.lede),
     },
     manage: {
-      eyebrow: strOr(mg?.eyebrow, base.manage.eyebrow),
-      title: strOr(mg?.title, base.manage.title),
-      lede: strOr(mg?.lede, base.manage.lede),
+      eyebrow: optStr(mg?.eyebrow, base.manage.eyebrow),
+      title: optStr(mg?.title, base.manage.title),
+      lede: optStr(mg?.lede, base.manage.lede),
     },
   };
 }
@@ -788,7 +785,7 @@ export function resolveBusinessContent(stored?: Partial<BusinessContent> | null)
       typeof stored.contactEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(stored.contactEmail.trim())
         ? stored.contactEmail.trim()
         : base.contactEmail,
-    footerTagline: strOr(stored.footerTagline, base.footerTagline),
+    footerTagline: optStr(stored.footerTagline, base.footerTagline),
     footerLangNote: typeof stored.footerLangNote === "string" ? stored.footerLangNote.trim() : base.footerLangNote,
     instagram: optUrl(stored.instagram, base.instagram),
     soundcloud: optUrl(stored.soundcloud, base.soundcloud),
@@ -843,10 +840,10 @@ export function resolveFaqContent(stored?: Partial<EditableFaqContent> | null): 
     : base.entries;
 
   return {
-    title: strOr(stored.title, base.title),
-    lede: strOr(stored.lede, base.lede),
-    askTitle: strOr(stored.askTitle, base.askTitle),
-    askBody: strOr(stored.askBody, base.askBody),
+    title: optStr(stored.title, base.title),
+    lede: optStr(stored.lede, base.lede),
+    askTitle: optStr(stored.askTitle, base.askTitle),
+    askBody: optStr(stored.askBody, base.askBody),
     entries,
   };
 }
@@ -1117,8 +1114,8 @@ export function resolvePoliciesContent(stored?: Partial<PoliciesContent> | null)
     : base.cookiesTable;
 
   return {
-    title: strOr(stored.title, base.title),
-    lede: strOr(stored.lede, base.lede),
+    title: optStr(stored.title, base.title),
+    lede: optStr(stored.lede, base.lede),
     lastUpdated: strOr(stored.lastUpdated, base.lastUpdated),
     sections: sections.length ? sections : base.sections,
     cookiesTable,
@@ -1352,6 +1349,15 @@ export function publicImageForMeta(src: string | null | undefined, siteUrlFn: (p
   return undefined;
 }
 
+/** Text the site can't do without (names, legal wording): an empty value falls back to the launch wording. */
 function strOr(v: unknown, fallback: string): string {
   return typeof v === "string" && v.trim() ? v.trim() : fallback;
+}
+
+/**
+ * Text the owner may leave empty. A saved empty value stays empty (the page
+ * hides that piece); only a value that was never saved gets the launch wording.
+ */
+function optStr(v: unknown, fallback: string): string {
+  return typeof v === "string" ? v.trim() : fallback;
 }

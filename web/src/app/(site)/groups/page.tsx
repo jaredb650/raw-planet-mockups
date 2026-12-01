@@ -4,6 +4,7 @@ import { FaqList } from "@/components/site/FaqList";
 import { resolveFaq } from "@/components/site/faq";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { JsonLd } from "@/components/site/JsonLd";
+import { sectionLabel } from "@/components/site/a11y";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd } from "@/components/site/schema";
@@ -75,16 +76,18 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
       </PageHeader>
 
       {copy.occasions.length ? (
-        <section className={styles.occasions} aria-labelledby="occ-title" data-cms="pages.groups.occasions">
+        <section className={styles.occasions} {...sectionLabel("occ-title", Boolean(copy.occasionsTitle), "Occasions")} data-cms="pages.groups.occasions">
           <div className="wrap">
-            <h2 id="occ-title" className={styles.h2}>
-              {copy.occasionsTitle}
-            </h2>
+            {copy.occasionsTitle ? (
+              <h2 id="occ-title" className={styles.h2}>
+                {copy.occasionsTitle}
+              </h2>
+            ) : null}
             <ul className={styles.occGrid}>
               {copy.occasions.map((o, idx) => (
                 <li key={`${idx}-${o.title}`} data-theme={o.theme}>
                   <h3>{o.title}</h3>
-                  <p>{o.description}</p>
+                  {o.description ? <p>{o.description}</p> : null}
                 </li>
               ))}
             </ul>
@@ -92,12 +95,14 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
         </section>
       ) : null}
 
-      <section className={styles.request} id="request" aria-labelledby="req-title">
+      <section className={styles.request} id="request" {...sectionLabel("req-title", Boolean(copy.stepsTitle), "Send an inquiry")}>
         <div className={`wrap ${styles.reqGrid}`}>
           <div className={styles.reqIntro} data-cms="pages.groups.steps">
-            <h2 id="req-title" className={styles.h2}>
-              {copy.stepsTitle}
-            </h2>
+            {copy.stepsTitle ? (
+              <h2 id="req-title" className={styles.h2}>
+                {copy.stepsTitle}
+              </h2>
+            ) : null}
             <ol className={styles.steps}>
               {copy.steps.map((s, i) => (
                 <li key={`${i}-${s.title}`}>
@@ -106,7 +111,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
                   </span>
                   <div>
                     <strong>{s.title}</strong>
-                    <p>{s.description}</p>
+                    {s.description ? <p>{s.description}</p> : null}
                   </div>
                 </li>
               ))}

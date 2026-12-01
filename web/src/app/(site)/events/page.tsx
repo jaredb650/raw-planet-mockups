@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard } from "@/components/site/EventCard";
 import { JsonLd } from "@/components/site/JsonLd";
+import { sectionLabel } from "@/components/site/a11y";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd, eventJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
@@ -108,16 +109,18 @@ export default async function EventsPage() {
       </section>
 
       {copy.whatHappens.length ? (
-        <section className={styles.how} aria-labelledby="how-title" data-cms="pages.events.what">
+        <section className={styles.how} {...sectionLabel("how-title", Boolean(copy.whatHappensTitle), "What happens at a meetup")} data-cms="pages.events.what">
           <div className="wrap">
-            <h2 id="how-title" className={styles.howTitle}>
-              {copy.whatHappensTitle}
-            </h2>
+            {copy.whatHappensTitle ? (
+              <h2 id="how-title" className={styles.howTitle}>
+                {copy.whatHappensTitle}
+              </h2>
+            ) : null}
             <ul className={styles.howList}>
               {copy.whatHappens.map((w, idx) => (
                 <li key={`${idx}-${w.title}`}>
                   <h3>{w.title}</h3>
-                  <p>{w.description}</p>
+                  {w.description ? <p>{w.description}</p> : null}
                 </li>
               ))}
             </ul>
@@ -125,11 +128,11 @@ export default async function EventsPage() {
         </section>
       ) : null}
 
-      <section className={styles.next} aria-labelledby="next-title" data-cms="pages.events.cta">
+      <section className={styles.next} {...sectionLabel("next-title", Boolean(copy.ctaTitle), "More from Raw Planet")} data-cms="pages.events.cta">
         <div className={`wrap ${styles.nextGrid}`}>
           <div>
-            <h2 id="next-title">{copy.ctaTitle}</h2>
-            <p>{copy.ctaBody}</p>
+            {copy.ctaTitle ? <h2 id="next-title">{copy.ctaTitle}</h2> : null}
+            {copy.ctaBody ? <p>{copy.ctaBody}</p> : null}
           </div>
           <div className={styles.nextBtns}>
             <Link href="/experiences" className="btn btn--light">

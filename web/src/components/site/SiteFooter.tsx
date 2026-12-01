@@ -21,6 +21,7 @@ export function SiteFooter({
               Book an experience
             </Link>
           </p>
+          {/* Both lines may be left empty; the paragraph stays so the editor's preview can still point at this spot. */}
           <p className={styles.bigSide} data-cms="business.footer">
             {biz.footerTagline}
             {biz.footerLangNote ? <span className={styles.lang}>{biz.footerLangNote}</span> : null}
