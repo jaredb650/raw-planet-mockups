@@ -403,13 +403,6 @@ export const DOCS: Doc[] = [
         fields: [...pageHeader("groups"), { kind: "photo", path: "groups.photo", label: "Photo", compact: true }],
       },
       {
-        id: "rates",
-        title: "Note under the private prices",
-        region: "pages.groups.rates",
-        fields: [{ kind: "textarea", path: "groups.ratesFootnote", label: "Small print", required: true, maxLength: 600, rows: 4 }],
-        note: { text: "The private prices themselves come from", href: "/admin/experiences", linkLabel: "Experiences" },
-      },
-      {
         id: "occasions",
         title: "Occasion ideas",
         about: "The “Made for” cards: birthdays, team building and so on.",

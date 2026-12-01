@@ -478,7 +478,7 @@ export function defaultPagesContent(): PagesContent {
     groups: {
       eyebrow: "Groups & custom inquiries",
       title: "Custom events & groups",
-      lede: "Need a private session for your group? You can book any experience privately right on our calendar. Planning a corporate event, bigger group, or something custom? Reach out below and we'll put it together with you.",
+      lede: "Planning a corporate event, a very large group or something that doesn't fit the calendar? Tell us what you have in mind, or just ask a question, and Alex will put it together with you.",
       photo: { src: SITE_MEDIA.groups.src, alt: SITE_MEDIA.groups.alt },
       ratesFootnote:
         "Private bookings reserve the whole time slot exclusively for your group (if your group's standard per-person total is higher than the buyout minimum, standard per-person pricing applies). Need more guests, custom hours, or an off-site event? Use the inquiry form below.",
@@ -571,7 +571,8 @@ export function resolvePagesContent(stored?: Partial<PagesContent> | null): Page
     groups: {
       eyebrow: strOr(gr?.eyebrow, base.groups.eyebrow),
       title: strOr(gr?.title, base.groups.title),
-      lede: strOr(gr?.lede, base.groups.lede),
+      // A saved copy of the old default (which pitched private sessions here) counts as "not customised".
+      lede: typeof gr?.lede === "string" && gr.lede.startsWith("Need a private session for your group?") ? base.groups.lede : strOr(gr?.lede, base.groups.lede),
       photo: sanitizePhoto(gr?.photo, base.groups.photo),
       ratesFootnote: strOr(gr?.ratesFootnote, base.groups.ratesFootnote),
       occasionsTitle: strOr(gr?.occasionsTitle, base.groups.occasionsTitle),

@@ -168,7 +168,7 @@ const pagesSchema = z.object({
     title: z.string().trim().min(1).max(100),
     lede: z.string().trim().min(1).max(600),
     photo: photoSchema,
-    ratesFootnote: z.string().trim().min(1).max(600),
+    ratesFootnote: z.string().trim().max(600).optional().default(""),
     occasionsTitle: z.string().trim().min(1).max(80),
     occasions: z
       .array(

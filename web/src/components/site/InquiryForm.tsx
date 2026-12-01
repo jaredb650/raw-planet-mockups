@@ -15,6 +15,9 @@ const KIND_LABEL: Record<Kind, string> = {
   press: "Press or collab",
 };
 
+/** On Groups & inquiries the same kinds read as custom requests (private sessions are booked on the calendar, not here). */
+const GROUP_KIND_LABEL: Partial<Record<Kind, string>> = { group: "Large group or party", general: "Custom idea or question" };
+
 /**
  * Contact + group request form. Posts JSON to /api/inquiries. `variant="group"`
  * asks for group size, date and experience; `"contact"` keeps it short.
@@ -30,7 +33,7 @@ export function InquiryForm({
 }) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const id = useId();
-  const kindOptions: Kind[] = variant === "group" ? ["private_event", "group", "corporate"] : ["general", "group", "press"];
+  const kindOptions: Kind[] = variant === "group" ? ["group", "corporate", "general"] : ["general", "group", "press"];
   const err = state.kind === "error" ? state : null;
   const invalid = (f: string) => (err?.field === f ? true : undefined);
 
@@ -90,7 +93,7 @@ export function InquiryForm({
           {kindOptions.map((k, i) => (
             <label key={k} className={styles.choice}>
               <input type="radio" name="kind" value={k} defaultChecked={i === 0} />
-              <span>{KIND_LABEL[k]}</span>
+              <span>{(variant === "group" && GROUP_KIND_LABEL[k]) || KIND_LABEL[k]}</span>
             </label>
           ))}
         </fieldset>

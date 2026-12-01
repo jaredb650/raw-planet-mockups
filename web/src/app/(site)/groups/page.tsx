@@ -8,9 +8,6 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
-import { PRIVATE_SESSION_CENTS } from "@/content/site";
-import { formatMoney } from "@/lib/money";
-import { themeOf } from "@/components/site/format";
 import { getActiveExperiences, getPublishedReviews } from "@/lib/queries/public";
 import { getFaqContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "./groups.module.css";
@@ -19,7 +16,7 @@ import { pageOpenGraph } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Groups & custom inquiries",
   description:
-    "Book a private music production, DJ or meditation session directly online, or send a custom inquiry for corporate events, birthdays, larger groups and special setups in NYC.",
+    "Planning a corporate event, a very large group or something custom in NYC? Send an inquiry for music production, DJ and sound meditation experiences built around your group.",
   alternates: { canonical: "/groups" },
   openGraph: pageOpenGraph("/groups"),
 };
@@ -71,50 +68,11 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
         }
       >
         <div className={styles.ctas}>
-          <Link href="/book?private=1" className="btn btn--accent">
-            Book a private session
-          </Link>
-          <a href="#request" className="btn btn--ghost">
-            Send a custom inquiry
+          <a href="#request" className="btn btn--accent">
+            Send an inquiry
           </a>
         </div>
       </PageHeader>
-
-      <section className={styles.rates} aria-labelledby="rates-title">
-        <div className="wrap">
-          <h2 id="rates-title" className={styles.h2}>
-            Book a private session online
-          </h2>
-          <ul className={styles.rateGrid}>
-            {experiences.map((e) => {
-              const cents = e.meta ? e.meta.privateRateCents : (PRIVATE_SESSION_CENTS[e.theme] ?? null);
-              return (
-                <li key={e.slug} data-theme={themeOf(e)}>
-                  <h3>{e.name}</h3>
-                  <p className={styles.rate}>{cents ? `From ${formatMoney(cents)}` : "Custom quote"}</p>
-                  <p>
-                    {cents
-                      ? `Private buyout minimum for up to ${e.maxGuests} guests. Reserves the entire slot exclusively.`
-                      : "Tell us about your group and we'll put a quote together."}
-                  </p>
-                  {cents ? (
-                    <Link href={`/book/${e.slug}?private=1`} className="btn btn--sm">
-                      Book private online
-                      <span className="sr-only">: {e.name}</span>
-                    </Link>
-                  ) : (
-                    <a href="#request" className="btn btn--sm">
-                      Ask for a quote
-                      <span className="sr-only">: {e.name}</span>
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <p className={styles.small} data-cms="pages.groups.rates">{copy.ratesFootnote}</p>
-        </div>
-      </section>
 
       {copy.occasions.length ? (
         <section className={styles.occasions} aria-labelledby="occ-title" data-cms="pages.groups.occasions">
@@ -153,13 +111,6 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
                 </li>
               ))}
             </ol>
-            <p className={styles.small}>
-              Ready to pick a time now? Both shared and private sessions can be{" "}
-              <Link href="/book" className="link">
-                booked directly online
-              </Link>
-              .
-            </p>
           </div>
           <div className={styles.formCard}>
             <h3 className={styles.formTitle}>Send an inquiry</h3>
@@ -191,6 +142,19 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
           </div>
         </section>
       ) : null}
+
+      {/* This page is for custom requests only. Private sessions are booked on the calendar, so point strays there. */}
+      <section className={styles.private} aria-labelledby="private-title">
+        <div className={`wrap ${styles.privateGrid}`}>
+          <div>
+            <h2 id="private-title">Looking to book a private session instead?</h2>
+            <p>You don&rsquo;t need to send an inquiry. Check the calendar, pick a day and choose &ldquo;Private&rdquo; to see private pricing and reserve the whole studio for your group.</p>
+          </div>
+          <Link href="/book?private=1" className="btn btn--light">
+            Check the calendar
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

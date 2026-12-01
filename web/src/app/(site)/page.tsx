@@ -57,6 +57,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     <MoodProvider items={experiences.map((e) => ({ slug: e.slug, theme: e.theme }))} initialSlug={initialSlug} initialPicked={Boolean(requestedSlug)}>
       <JsonLd data={businessJsonLd(rating, home.heroMainPhoto.src, business, host.fullName || host.name)} />
 
+      {/*
+       * Order is the sales funnel: what it is → pick a time → proof for the unconvinced → objections →
+       * other ways to buy → the free community meetups (a different audience, so last).
+       */}
       {/* Hero */}
       <section data-band="purple" className={styles.hero} aria-labelledby="hero-title" data-cms="home.hero">
         <div className={styles.heroBgWrap}>
@@ -127,42 +131,19 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      {/* Host */}
-      <section data-band="sand" className={styles.host} id="alex" aria-labelledby="alex-title" data-cms="host.profile">
-        <div className={`wrap ${styles.hostGrid}`}>
-          <div className={styles.hostPhoto}>
-            <div className={styles.hostImg}>
-              <SiteImage
-                src={host.photo.src}
-                alt={host.photo.alt}
-                sizes="(max-width: 980px) 92vw, 560px"
-                className={styles.cover}
-                style={{ objectPosition: host.photo.objectPosition || "28% 50%" }}
-              />
+      {/* Booking */}
+      <section data-band="green" className={styles.book} id="book" aria-labelledby="book-title">
+        <div className="wrap">
+          <div className={styles.head} data-cms="home.booking">
+            <div>
+              <h2 id="book-title">
+                {home.bookingTitle}{" "}
+                {home.bookingTitleAccent ? <span className="tt">{home.bookingTitleAccent}</span> : null}
+              </h2>
             </div>
+            <p>{home.bookingIntro}</p>
           </div>
-          <div>
-            {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
-            <h2 id="alex-title" className={styles.hostTitle}>
-              {host.intro}
-            </h2>
-            {host.paragraphs.map((p, idx) => (
-              <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
-            ))}
-            {host.credits.length ? (
-              <dl className={styles.credits}>
-                {host.credits.map((c, idx) => (
-                  <div key={`${idx}-${c.label}`}>
-                    <dt>{c.label}</dt>
-                    <dd>{c.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            <Link href="/about" className="link">
-              {host.moreLinkLabel}
-            </Link>
-          </div>
+          <HomeBooking experiences={experiences} />
         </div>
       </section>
 
@@ -238,19 +219,59 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      {/* Booking */}
-      <section data-band="green" className={styles.book} id="book" aria-labelledby="book-title">
-        <div className="wrap">
-          <div className={styles.head} data-cms="home.booking">
-            <div>
-              <h2 id="book-title">
-                {home.bookingTitle}{" "}
-                {home.bookingTitleAccent ? <span className="tt">{home.bookingTitleAccent}</span> : null}
-              </h2>
+      {/* Host */}
+      <section data-band="sand" className={styles.host} id="alex" aria-labelledby="alex-title" data-cms="host.profile">
+        <div className={`wrap ${styles.hostGrid}`}>
+          <div className={styles.hostPhoto}>
+            <div className={styles.hostImg}>
+              <SiteImage
+                src={host.photo.src}
+                alt={host.photo.alt}
+                sizes="(max-width: 980px) 92vw, 560px"
+                className={styles.cover}
+                style={{ objectPosition: host.photo.objectPosition || "28% 50%" }}
+              />
             </div>
-            <p>{home.bookingIntro}</p>
           </div>
-          <HomeBooking experiences={experiences} />
+          <div>
+            {host.eyebrow ? <p className="eyebrow">{host.eyebrow}</p> : null}
+            <h2 id="alex-title" className={styles.hostTitle}>
+              {host.intro}
+            </h2>
+            {host.paragraphs.map((p, idx) => (
+              <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
+            ))}
+            {host.credits.length ? (
+              <dl className={styles.credits}>
+                {host.credits.map((c, idx) => (
+                  <div key={`${idx}-${c.label}`}>
+                    <dt>{c.label}</dt>
+                    <dd>{c.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            <Link href="/about" className="link">
+              {host.moreLinkLabel}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section data-band="orange" className={styles.faq} id="faq" aria-labelledby="faq-title" data-cms="home.faq">
+        <div className={`wrap ${styles.faqGrid}`}>
+          <div>
+            <h2 id="faq-title">
+              {home.faqTitle}{" "}
+              {home.faqTitleAccent ? <span className="tt">{home.faqTitleAccent}</span> : null}
+            </h2>
+            <p className="muted">
+              Can&rsquo;t find yours? <Link href="/faq" className="link">See all questions</Link> or{" "}
+              <Link href="/contact" className="link">ask us</Link>.
+            </p>
+          </div>
+          <FaqList items={faq} />
         </div>
       </section>
 
@@ -302,7 +323,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Community */}
-      <section data-band="purple" className={styles.community} id="community" aria-labelledby="community-title" data-cms="home.community">
+      <section data-band="green" className={styles.community} id="community" aria-labelledby="community-title" data-cms="home.community">
         <div className={`wrap ${styles.communityGrid}`}>
           <div className={styles.communityIntro}>
             <h2 id="community-title">
@@ -335,23 +356,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               </div>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section data-band="orange" className={styles.faq} id="faq" aria-labelledby="faq-title" data-cms="home.faq">
-        <div className={`wrap ${styles.faqGrid}`}>
-          <div>
-            <h2 id="faq-title">
-              {home.faqTitle}{" "}
-              {home.faqTitleAccent ? <span className="tt">{home.faqTitleAccent}</span> : null}
-            </h2>
-            <p className="muted">
-              Can&rsquo;t find yours? <Link href="/faq" className="link">See all questions</Link> or{" "}
-              <Link href="/contact" className="link">ask us</Link>.
-            </p>
-          </div>
-          <FaqList items={faq} />
         </div>
       </section>
     </MoodProvider>
