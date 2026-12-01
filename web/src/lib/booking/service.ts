@@ -25,6 +25,7 @@ import {
   promoCodes,
   refunds,
   waitlist,
+  waivers,
   type Booking,
   type BookingSource,
   type Experience,
@@ -240,6 +241,11 @@ export type CreateBookingInput = QuoteRequest & {
   gift?: { recipientName: string; recipientEmail?: string | null; message?: string | null } | null;
   /** The total the guest was shown. If the server's total differs, stop rather than charge a surprise. */
   expectedTotalCents?: number;
+  /**
+   * The participation release the guest ticked at checkout: the exact wording shown (never the client's copy)
+   * plus where it came from. Stored as the booking's agreement record.
+   */
+  waiverAcceptance?: { version: string; text: string; ip?: string | null; userAgent?: string | null } | null;
 };
 
 export type CreateBookingResult = { booking: Booking; next: { type: "redirect"; url: string } };
@@ -367,6 +373,23 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
       public: false,
     });
     if (input.marketingOptIn) await logEvent(tx, b.id, "marketing_opt_in", "Guest ticked “send me news” at checkout", { actor: "customer" });
+    if (input.waiverAcceptance) {
+      await tx.insert(waivers).values({
+        bookingId: b.id,
+        signerName: input.contact.name.trim(),
+        signerEmail: input.contact.email.trim().toLowerCase(),
+        // The release tells guests sessions may be photographed or filmed and how to opt out; nobody opts out at checkout.
+        recordingConsent: true,
+        waiverVersion: input.waiverAcceptance.version,
+        waiverText: input.waiverAcceptance.text,
+        ip: input.waiverAcceptance.ip ?? null,
+        userAgent: input.waiverAcceptance.userAgent?.slice(0, 500) ?? null,
+      });
+      await logEvent(tx, b.id, "waiver_agreed", `Guest agreed to the participation release at checkout (version ${input.waiverAcceptance.version})`, {
+        actor: "customer",
+        public: false,
+      });
+    }
     return b;
   });
 

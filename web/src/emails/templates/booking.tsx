@@ -232,7 +232,7 @@ function CancellationPanel({ v }: { v: BookingView }) {
 
 /* ------------------------------------------------------------------ */
 
-/** Asks the group to sign. The link is safe to forward: it only opens the signing page. */
+/** Points the group at the participation release (agreed to at checkout, nothing to sign). The link is the public read-only page. */
 function WaiverNote({ v }: { v: BookingView }) {
   if (!v.waiverUrl) return null;
   return (
@@ -240,11 +240,13 @@ function WaiverNote({ v }: { v: BookingView }) {
       <H2>{es(v) ? "Antes de tu sesión" : "Before your session"}</H2>
       <P>
         {es(v)
-          ? "Cada persona que venga necesita firmar una autorización corta de participación y grabación. Si alguien de tu grupo aún no lo ha hecho, reenvíale este enlace."
-          : "Everyone coming needs to sign a short participation and recording release. If anyone in your group hasn't signed yet, forward them this link."}
+          ? "Participar significa que tú y tu grupo aceptan nuestra breve autorización de participación: qué esperar, el cuidado del estudio y que a veces tomamos fotos o grabamos en las sesiones (puedes pedir no aparecer). No hay nada que firmar. Si vienes con más personas, compárteles el enlace."
+          : "Taking part means you and your group agree to our short participation release: what to expect, looking after the studio, and that we sometimes take photos or film in sessions (you can ask to be left out). There's nothing to sign. If you're bringing others, please pass the link on."}
       </P>
       <Actions>
-        <Btn href={v.waiverUrl}>{es(v) ? "Firmar la autorización" : "Sign the waiver"}</Btn>
+        <Btn href={v.waiverUrl} variant="secondary">
+          {es(v) ? "Leer la autorización" : "Read the release"}
+        </Btn>
       </Actions>
     </>
   );

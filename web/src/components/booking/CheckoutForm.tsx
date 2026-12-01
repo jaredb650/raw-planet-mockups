@@ -37,6 +37,7 @@ export function CheckoutForm({
   isPrivate = false,
   adjustPercent,
   seatsLeft,
+  waiver = null,
 }: {
   experience: PublicExperience;
   date: string;
@@ -50,6 +51,8 @@ export function CheckoutForm({
   adjustPercent?: number;
   /** Seats still open when other guests have already joined this session. */
   seatsLeft?: number;
+  /** The participation release to agree to before paying (both languages); null when this experience doesn't ask for it. */
+  waiver?: Record<"en" | "es", { title: string; intro: string; clauses: { heading: string; body: string }[] }> | null;
 }) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -135,6 +138,7 @@ export function CheckoutForm({
     if (!/^\S+@\S+\.\S+$/.test(String(fd.get("email") ?? "").trim())) local.email = "Enter a valid email address.";
     if (isGift && !String(fd.get("giftRecipientName") ?? "").trim()) local.giftRecipientName = "Who's the gift for?";
     if (!fd.get("acceptPolicies")) local.acceptPolicies = "Please agree to the booking policies.";
+    if (waiver && !fd.get("acceptWaiver")) local.acceptWaiver = "Please read and agree to the participation release to book.";
     if (Object.keys(local).length) {
       setFields(local);
       setFormError({ message: "Please check the highlighted fields." });
@@ -166,6 +170,7 @@ export function CheckoutForm({
           notes: fd.get("notes") || null,
           marketingOptIn: Boolean(fd.get("marketingOptIn")),
           acceptPolicies: Boolean(fd.get("acceptPolicies")),
+          acceptWaiver: Boolean(fd.get("acceptWaiver")),
           isGift,
           giftRecipientName: isGift ? fd.get("giftRecipientName") : null,
           giftRecipientEmail: isGift ? fd.get("giftRecipientEmail") || null : null,
@@ -441,6 +446,32 @@ export function CheckoutForm({
                 </span>
               </label>
               {err("acceptPolicies")}
+              {waiver ? (
+                <div lang={spanish ? "es" : undefined}>
+                  <label className="check">
+                    <input type="checkbox" name="acceptWaiver" value="1" {...invalid("acceptWaiver")} />
+                    <span className="small">
+                      {spanish
+                        ? "Leí y acepto la autorización de participación, por mí y por mi grupo."
+                        : "I've read and agree to the participation release, for myself and my group."}
+                    </span>
+                  </label>
+                  <details className={styles.release}>
+                    <summary>{spanish ? "Leerla (1 minuto)" : "Read it (1 minute)"}</summary>
+                    <div className={styles.releaseDoc}>
+                      <p>
+                        <strong>{waiver[spanish ? "es" : "en"].title}.</strong> {waiver[spanish ? "es" : "en"].intro}
+                      </p>
+                      {waiver[spanish ? "es" : "en"].clauses.map((c) => (
+                        <p key={c.heading}>
+                          <strong>{c.heading}.</strong> {c.body}
+                        </p>
+                      ))}
+                    </div>
+                  </details>
+                </div>
+              ) : null}
+              {err("acceptWaiver")}
               <label className="check">
                 <input type="checkbox" name="marketingOptIn" value="1" />
                 <span className="small muted" lang={spanish ? "es" : undefined}>

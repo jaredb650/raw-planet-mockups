@@ -98,7 +98,7 @@ function experience(theme: string): Experience {
     name: "Music Production Experience",
     shortName: "Music production",
     theme: "production",
-    includes: ["All studio gear and software", "A bounced audio file of the music you create", "Pictures from your experience"],
+    includes: ["All studio gear and software", "A bounced audio file of the music you create"],
     goodToKnow: ["Ages 10 and up", "Shared session, up to 15 guests", "Please arrive on time. Sessions are scheduled and reserved in advance, so we can't guarantee extra time for late arrivals", "Sessions in English or Spanish"],
     pricingMode: "per_person",
     durationOptions: [{ minutes: 120, priceCents: 15000 }],

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 const TAKE_HOME: Record<string, string> = {
-  production: "A bounced audio file of your music, plus pictures",
+  production: "A bounced audio file of your music",
   dj: "A recording of the mix you create",
   wellness: "The full meditation recording and original compositions",
 };

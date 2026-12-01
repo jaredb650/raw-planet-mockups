@@ -259,8 +259,8 @@ export default async function BookingDetailPage({
           {(x.waiverRequired || r.waivers.length > 0) && (
             <Panel
               id="waivers"
-              title="Waivers"
-              count={`${r.waivers.length} of ${b.guests} signed`}
+              title="Participation release"
+              count={r.waivers.length === 0 ? "Not on file" : `${r.waivers.length} on file`}
               action={signingState(b, r.waivers.length) !== "closed" ? <CopyButton text={waiverUrlFor(b)} label="Copy signing link" /> : undefined}
             >
               {(b.source === "airbnb" || b.source === "viator") && (
@@ -269,7 +269,7 @@ export default async function BookingDetailPage({
                 </p>
               )}
               {r.waivers.length === 0 ? (
-                <Empty>Nobody has signed yet.</Empty>
+                <Empty>Nothing on file. Website bookings agree at checkout; for this one, copy the signing link and send it.</Empty>
               ) : (
                 <ul className={a.list}>
                   {r.waivers.map((w) => (
@@ -281,7 +281,7 @@ export default async function BookingDetailPage({
                           {fmt(w.signedAt, "MMM d, h:mmaaa")}
                         </div>
                         <details>
-                          <summary className={a.small}>Read what they signed</summary>
+                          <summary className={a.small}>Read what they agreed to</summary>
                           <p className={`${a.small} ${a.muted}`}>
                             Version {w.waiverVersion} · IP {w.ip ?? "unknown"} · {w.userAgent ?? "unknown device"}
                           </p>

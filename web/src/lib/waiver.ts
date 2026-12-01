@@ -1,13 +1,17 @@
 /**
  * Participation and recording release: the wording (EN + ES) and the rules for
- * who can still sign. Pure, so the signing form, the API and tests share it.
+ * who can still sign. Pure, so checkout, the signing form, the API and tests share it.
+ *
+ * Guests agree to it with a required box at checkout (one record per booking, see
+ * `createBooking`). The signing page still exists for bookings made without the
+ * website checkout, or when a client wants individual signatures.
  *
  * shortcut: plain-language draft, not legal advice, a New York lawyer must review it before real use.
  * Any change to the wording must bump WAIVER_VERSION; signed copies keep the text they agreed to.
  */
 export type WaiverLang = "en" | "es";
 
-export const WAIVER_VERSION = "2026-11-v3";
+export const WAIVER_VERSION = "2026-12-v4";
 
 /** Room above the guest count for a swapped-in friend or a parent signing as well. */
 const SIGNER_SLACK = 2;
@@ -15,7 +19,7 @@ const SIGNER_SLACK = 2;
 export const WAIVER_COPY = {
   en: {
     title: "Participation and recording release",
-    intro: "Please read this before your session. It's written in plain language, and if anything is unclear you can ask Alex before you sign.",
+    intro: "A quick read so you know what to expect at your session. It's written in plain language, and if anything is unclear you can ask Alex.",
     sections: [
       {
         heading: "Your session",
@@ -29,14 +33,18 @@ export const WAIVER_COPY = {
         heading: "Risk and responsibility",
         body: "I understand that any activity like this carries some risk, and I choose to take part. As far as the law allows, I accept responsibility for the ordinary risks of the session and agree not to hold Raw Planet or its host responsible for them. This doesn't take away any rights that the law says can't be given up.",
       },
+      {
+        heading: "Booking for a group",
+        body: "If I'm booking for other people, I'll share this with them before the session, and I confirm they're happy to take part on the same terms.",
+      },
     ],
     recording: {
-      heading: "Recording and photos (optional)",
-      body: "I agree that Raw Planet can record audio and video of me and take photos during the session, and can use them on its website, on social media and in its marketing, without payment to me. If I change my mind later, I can write to Raw Planet and it will stop using them in anything new.",
+      heading: "Photos and recording",
+      body: "I understand that Raw Planet sometimes takes photos and records audio or video during its sessions, and may use them on its website, on social media and in its marketing, without payment. Appearing in them is not a condition of taking part: if I or anyone in my group would rather not be shown, we can tell the host at any point and Raw Planet will keep us out of anything it shares. If I change my mind later, I can write to Raw Planet and it will take down, or stop using, anything that shows me. The music I make and my own photos and videos stay mine.",
     },
     minor: {
-      heading: "Signing for a minor",
-      body: "If I name a minor when I sign, I confirm that I'm their parent or legal guardian and that I agree to all of this on their behalf.",
+      heading: "Guests under 18",
+      body: "If anyone under 18 takes part on my booking, or I name a minor when I sign, I confirm that I'm their parent or legal guardian, or have their parent's or guardian's permission, and that I agree to all of this on their behalf.",
     },
     ui: {
       pageTitle: "Sign your waiver",
@@ -45,8 +53,8 @@ export const WAIVER_COPY = {
       name: "Your full name",
       nameHint: "Typing your name here counts as your signature.",
       agree: "I've read this and I agree to it.",
-      recording: "Yes, I agree to the recording and photo terms above.",
-      recordingHint: "This one is up to you. You can still take part if you leave it unticked, and we'll keep you out of anything we share publicly.",
+      recording: "It's fine to feature me in photos and video from the session.",
+      recordingHint: "This one is up to you. Leave it unticked and we'll keep you out of anything we share publicly.",
       forMinor: "I am signing for a minor",
       minorName: "The minor's full name",
       minorHint: "One signature per minor. If you have two, sign once for each.",
@@ -72,7 +80,7 @@ export const WAIVER_COPY = {
   },
   es: {
     title: "Autorización de participación y grabación",
-    intro: "Léela antes de tu sesión. Está escrita en lenguaje sencillo y, si algo no queda claro, puedes preguntarle a Alex antes de firmar.",
+    intro: "Una lectura rápida para que sepas qué esperar en tu sesión. Está escrita en lenguaje sencillo y, si algo no queda claro, puedes preguntarle a Alex.",
     sections: [
       {
         heading: "Tu sesión",
@@ -86,14 +94,18 @@ export const WAIVER_COPY = {
         heading: "Riesgo y responsabilidad",
         body: "Entiendo que una actividad como esta conlleva algún riesgo y elijo participar. En la medida en que la ley lo permita, acepto la responsabilidad por los riesgos normales de la sesión y acepto no responsabilizar de ellos a Raw Planet ni a su anfitrión. Esto no me quita ningún derecho al que la ley no permita renunciar.",
       },
+      {
+        heading: "Reservar para un grupo",
+        body: "Si reservo para otras personas, les compartiré este texto antes de la sesión y confirmo que están de acuerdo en participar en las mismas condiciones.",
+      },
     ],
     recording: {
-      heading: "Grabación y fotos (opcional)",
-      body: "Acepto que Raw Planet grabe audio y video de mí y tome fotos durante la sesión, y que los use en su sitio web, en redes sociales y en su publicidad, sin pagarme por ello. Si más adelante cambio de opinión, puedo escribir a Raw Planet y dejará de usarlos en cualquier material nuevo.",
+      heading: "Fotos y grabación",
+      body: "Entiendo que Raw Planet a veces toma fotos y graba audio o video durante sus sesiones, y que puede usarlos en su sitio web, en redes sociales y en su publicidad, sin pago. Aparecer en ellos no es una condición para participar: si yo o alguien de mi grupo preferimos no salir, podemos decírselo al anfitrión en cualquier momento y Raw Planet nos dejará fuera de todo lo que comparta. Si más adelante cambio de opinión, puedo escribir a Raw Planet y retirará, o dejará de usar, cualquier material en el que aparezca. La música que haga y mis propias fotos y videos siguen siendo míos.",
     },
     minor: {
-      heading: "Firmar por un menor",
-      body: "Si indico el nombre de un menor al firmar, confirmo que soy su madre, padre o tutor legal y que acepto todo esto en su nombre.",
+      heading: "Menores de 18 años",
+      body: "Si alguien menor de 18 años participa en mi reserva, o indico el nombre de un menor al firmar, confirmo que soy su madre, padre o tutor legal, o que tengo el permiso de su madre, padre o tutor, y que acepto todo esto en su nombre.",
     },
     ui: {
       pageTitle: "Firma tu autorización",
@@ -102,8 +114,8 @@ export const WAIVER_COPY = {
       name: "Tu nombre completo",
       nameHint: "Escribir tu nombre aquí cuenta como tu firma.",
       agree: "He leído esto y estoy de acuerdo.",
-      recording: "Sí, acepto las condiciones de grabación y fotos de arriba.",
-      recordingHint: "Esto lo decides tú. Puedes participar igual si no lo marcas, y te dejaremos fuera de todo lo que compartamos públicamente.",
+      recording: "Pueden mostrarme en fotos y videos de la sesión.",
+      recordingHint: "Esto lo decides tú. Si no lo marcas, te dejaremos fuera de todo lo que compartamos públicamente.",
       forMinor: "Estoy firmando por un menor",
       minorName: "Nombre completo del menor",
       minorHint: "Una firma por cada menor. Si son dos, firma una vez por cada uno.",

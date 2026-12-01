@@ -21,6 +21,7 @@ async function fillDetails(page: Page, opts: { name?: string; email?: string } =
   await page.getByLabel("Full name").fill(opts.name ?? "E2E Guest");
   await page.getByLabel("Email", { exact: true }).fill(opts.email ?? `e2e+${Date.now()}@example.com`);
   await page.getByRole("checkbox", { name: /I agree to the/ }).check();
+  await page.getByRole("checkbox", { name: /agree to the participation release/ }).check();
 }
 
 /** /book → first open slot → details → test checkout. Returns the test checkout page. */
@@ -191,6 +192,9 @@ test.describe("api", () => {
     expect((await noConsent.json()).fields).toHaveProperty("acceptPolicies");
     const honeypot = await request.post("/api/checkout", { data: { ...base, acceptPolicies: true, website: "http://spam" } });
     expect(honeypot.status()).toBe(400);
+    const noRelease = await request.post("/api/checkout", { data: { ...base, acceptPolicies: true } });
+    expect(noRelease.status()).toBe(400);
+    expect((await noRelease.json()).fields).toHaveProperty("acceptWaiver");
   });
 
   test("webhooks accept unsigned events in dev", async ({ request }) => {

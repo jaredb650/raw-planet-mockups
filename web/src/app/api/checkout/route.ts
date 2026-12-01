@@ -14,6 +14,8 @@ import { getDb } from "@/lib/db";
 import { getExperienceBySlugOrId } from "@/lib/booking/availability";
 import { createBooking } from "@/lib/booking/service";
 import { cleanPhone, isValidPhone } from "@/lib/phone";
+import { waiverSnapshotFromContent, waiverVersionFromContent } from "@/lib/site-content";
+import { getWaiverContent } from "@/lib/site-content-db";
 import { LIMITS, clientIp, domainErrorResponse, fieldErrors, jsonError, rateLimit, readJson, tooMany } from "../_lib/http";
 
 const OCCASIONS = ["birthday", "date", "team", "just_because", "other"] as const;
@@ -53,6 +55,8 @@ const checkoutSchema = z
     notes: optionalText(2000),
     marketingOptIn: z.boolean().optional().default(false),
     acceptPolicies: z.literal(true, { message: "Please agree to the booking policies." }),
+    /** Required when the experience asks for the participation release (checked below, once the experience is known). */
+    acceptWaiver: z.boolean().optional().default(false),
     isGift: z.boolean().optional().default(false),
     giftRecipientName: optionalText(120),
     giftRecipientEmail: z
@@ -91,6 +95,23 @@ export async function POST(req: NextRequest) {
     const experience = await getExperienceBySlugOrId(db, b.experience);
     if (!experience || !experience.active) return jsonError(404, "That experience isn't available.", { code: "not_found" });
 
+    let waiverAcceptance: { version: string; text: string; ip: string; userAgent: string | null } | null = null;
+    if (experience.waiverRequired) {
+      if (!b.acceptWaiver) {
+        return jsonError(400, "Please check the highlighted fields.", {
+          code: "invalid",
+          fields: { acceptWaiver: "Please read and agree to the participation release to book." },
+        });
+      }
+      const waiver = await getWaiverContent();
+      waiverAcceptance = {
+        version: waiverVersionFromContent(waiver, b.language),
+        text: waiverSnapshotFromContent(waiver, b.language),
+        ip,
+        userAgent: req.headers.get("user-agent"),
+      };
+    }
+
     const result = await createBooking({
       experienceId: experience.id,
       start: b.start,
@@ -106,6 +127,7 @@ export async function POST(req: NextRequest) {
       notes: b.notes ?? undefined,
       occasion: b.occasion ?? null,
       marketingOptIn: b.marketingOptIn,
+      waiverAcceptance,
       gift: b.isGift && b.giftRecipientName
         ? { recipientName: b.giftRecipientName, recipientEmail: b.giftRecipientEmail, message: b.giftMessage }
         : null,

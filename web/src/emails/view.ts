@@ -6,7 +6,6 @@
 import type { Booking, Experience } from "@/lib/db/schema";
 import { siteUrl } from "@/lib/config";
 import { reviewToken } from "@/lib/review-token";
-import { waiverUrlFor } from "@/lib/waiver-token";
 import { googleCalendarUrl } from "@/lib/ics";
 import { localDateKey } from "@/lib/time";
 import type { PriceLine } from "./components/ui";
@@ -132,7 +131,7 @@ export function buildBookingView(input: BookingViewInput): BookingView {
     manageUrl: manage,
     bookUrl: siteUrl(`/book/${e.slug}`),
     reviewUrl: siteUrl(`/review/${b.code}?t=${reviewToken(b.id)}`),
-    waiverUrl: e.waiverRequired && ["direct", "manual", "phone", "cal"].includes(b.source) ? waiverUrlFor(b) : null,
+    waiverUrl: e.waiverRequired && ["direct", "manual", "phone", "cal"].includes(b.source) ? siteUrl(`/waiver${lang === "es" ? "?lang=es" : ""}`) : null,
     googleCalendarUrl: googleCalendarUrl({
       start: b.startAt,
       end: b.endAt,

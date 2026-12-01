@@ -24,12 +24,13 @@ export default async function ManifestPage({ searchParams }: { searchParams: Pro
 
   const guests = sessions.reduce((n, s) => n + s.guests, 0);
   const owed = sessions.reduce((n, s) => n + s.owedCents, 0);
-  const unsigned = sessions.reduce((n, s) => n + (s.waiverRequired ? Math.max(0, s.guests - s.waiversSigned) : 0), 0);
+  // Website bookings agree to the release at checkout; only bookings with nothing on file are worth a mention.
+  const unsigned = sessions.reduce((n, s) => n + (s.waiverRequired && s.waiversSigned === 0 ? 1 : 0), 0);
   const summary = [
     plural(sessions.length, "session"),
     plural(guests, "guest"),
     owed ? `${formatMoney(owed)} owed` : null,
-    unsigned ? `${plural(unsigned, "waiver")} to sign` : null,
+    unsigned ? `${plural(unsigned, "booking")} with no release on file` : null,
   ].filter(Boolean);
   const dayLink = (key: string) => `/admin/manifest?date=${key}`;
   const day = fromLocal(date, "12:00");
@@ -69,7 +70,7 @@ export default async function ManifestPage({ searchParams }: { searchParams: Pro
               <th scope="col">Party</th>
               <th scope="col">Details</th>
               <th scope="col">Notes</th>
-              <th scope="col">Waivers</th>
+              <th scope="col">Release</th>
               <th scope="col">Owed</th>
               <th scope="col">Checked in</th>
             </tr>
@@ -103,10 +104,10 @@ export default async function ManifestPage({ searchParams }: { searchParams: Pro
                       {s.internalNotes && <span className={m.line}>Private: {s.internalNotes}</span>}
                     </span>
                   </td>
-                  <td data-label="Waivers">
+                  <td data-label="Release">
                     {s.waiverRequired ? (
                       <span>
-                        <span className={`${m.line} ${s.waiversSigned < s.guests ? m.strong : ""}`}>{s.waiversSigned} of {s.guests} signed</span>
+                        <span className={`${m.line} ${s.waiversSigned === 0 ? m.strong : ""}`}>{s.waiversSigned === 0 ? "Not on file" : s.waiversSigned === 1 ? "Agreed" : `Agreed · ${s.waiversSigned} on file`}</span>
                         {s.recordingDeclined > 0 && <span className={m.line}>{s.recordingDeclined} no recording</span>}
                       </span>
                     ) : (

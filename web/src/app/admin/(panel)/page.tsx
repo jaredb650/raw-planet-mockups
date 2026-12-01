@@ -196,7 +196,7 @@ export default async function TodayPage() {
               {att.waivers.map((w) => (
                 <li key={w.id}>
                   <div className={t.attMain}>
-                    <span className={t.attKind}>Waivers not all signed · {w.signed} of {w.guests}</span>
+                    <span className={t.attKind}>No participation release on file</span>
                     <Link href={`/admin/bookings/${w.id}#waivers`} className={t.attTitle}>{w.name}</Link>
                     <p className={t.attText}>
                       {w.experience}, {fmt(w.startAt, "EEE h:mmaaa")}

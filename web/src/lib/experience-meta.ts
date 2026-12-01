@@ -33,7 +33,7 @@ export function isOriginalExperienceSlug(slug: string): boolean {
 }
 
 const TAKE_HOME_DEFAULTS: Record<string, string> = {
-  "music-production": "A bounced audio file of your music, plus pictures",
+  "music-production": "A bounced audio file of your music",
   "dj-session": "A recording of the mix you create",
   "sound-meditation": "The full meditation recording and original compositions",
 };

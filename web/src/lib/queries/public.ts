@@ -17,7 +17,7 @@ export type PublicExperience = Pick<
   Experience,
   | "id" | "slug" | "name" | "shortName" | "tagline" | "summary" | "description" | "theme" | "highlights" | "includes"
   | "goodToKnow" | "media" | "pricingMode" | "durationOptions" | "includedGuests" | "extraGuestCents" | "minGuests"
-  | "maxGuests" | "minAge" | "locationArea" | "address" | "cancellationHours" | "leadTimeHours" | "maxAdvanceDays" | "isPlaceholder" | "airbnbUrl"
+  | "maxGuests" | "minAge" | "locationArea" | "address" | "cancellationHours" | "leadTimeHours" | "maxAdvanceDays" | "isPlaceholder" | "airbnbUrl" | "waiverRequired"
 > & {
   addons: { id: string; name: string; description: string; priceCents: number; pricing: "per_booking" | "per_guest" }[];
   /** A live smart pricing rule covers this experience, so a flat headline price would be untrue. */
@@ -39,7 +39,7 @@ function toPublic(
     media: e.media, pricingMode: e.pricingMode, durationOptions: e.durationOptions, includedGuests: e.includedGuests,
     extraGuestCents: e.extraGuestCents, minGuests: e.minGuests, maxGuests: e.maxGuests, minAge: e.minAge,
     locationArea: e.locationArea, address: e.address, cancellationHours: e.cancellationHours, leadTimeHours: e.leadTimeHours,
-    maxAdvanceDays: e.maxAdvanceDays, isPlaceholder: e.isPlaceholder, airbnbUrl: e.airbnbUrl,
+    maxAdvanceDays: e.maxAdvanceDays, isPlaceholder: e.isPlaceholder, airbnbUrl: e.airbnbUrl, waiverRequired: e.waiverRequired,
     priceVaries: rules.some((r) => (!r.experienceIds?.length || r.experienceIds.includes(e.id)) && (!r.dateTo || r.dateTo >= today)),
     meta: meta ?? defaultMetaForSlug(e.slug),
     addons: addonRows

@@ -337,7 +337,9 @@ export async function getAttention(now = new Date()): Promise<Attention> {
           eq(experiences.waiverRequired, true),
           gt(bookings.startAt, now),
           lt(bookings.startAt, new Date(now.getTime() + 48 * 3600_000)),
-          sql`${waiversSigned} < ${bookings.guests}`,
+          // Website bookings agree at checkout. Only bookings Alex entered himself can reach the day with nothing on file.
+          inArray(bookings.source, ["manual", "phone"]),
+          sql`${waiversSigned} = 0`,
         ),
       )
       .orderBy(asc(bookings.startAt))

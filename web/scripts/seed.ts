@@ -57,7 +57,7 @@ const EXPERIENCES: (typeof s.experiences.$inferInsert)[] = [
       "Learn the tricks producers use on real records",
       "Leave with your music",
     ],
-    includes: ["All studio gear and software", "A bounced audio file of the music you create", "Pictures from your experience"],
+    includes: ["All studio gear and software", "A bounced audio file of the music you create"],
     goodToKnow: ["Ages 10 and up", "Shared session, up to 15 guests", "Extra hours are $150 per hour", ON_TIME, "Sessions in English or Spanish"],
     media: [],
     pricingMode: "per_person",

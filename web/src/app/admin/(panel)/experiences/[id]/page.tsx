@@ -88,8 +88,8 @@ export default async function EditExperiencePage({
             <label className={a.check}>
               <input type="checkbox" name="waiverRequired" defaultChecked={x.waiverRequired} />
               <span>
-                <strong>Guests sign a waiver</strong>
-                <span className={a.cellSub}>Adds the signing link to confirmation and reminder emails, and shows who has signed on the manifest.</span>
+                <strong>Guests agree to the participation release</strong>
+                <span className={a.cellSub}>Adds a required “I agree” box at checkout, saves what they agreed to on the booking, and links the release in confirmation and reminder emails.</span>
               </span>
             </label>
             <label className={a.check}>

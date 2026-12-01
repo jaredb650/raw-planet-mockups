@@ -27,6 +27,7 @@ function makeExperience(overrides: Partial<PublicExperience> & Pick<PublicExperi
     locationArea: "New York, NY",
     address: "New York, NY",
     cancellationHours: 24,
+    waiverRequired: true,
     leadTimeHours: 12,
     maxAdvanceDays: 90,
     isPlaceholder: false,

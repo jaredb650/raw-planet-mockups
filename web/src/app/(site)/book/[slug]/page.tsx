@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { getAvailability, getExperienceBySlugOrId } from "@/lib/booking/availability";
 import { expireBooking, getBookingForCustomer } from "@/lib/booking/service";
 import { getPublicExperience } from "@/lib/queries/public";
+import { getWaiverContent } from "@/lib/site-content-db";
 import { localDateKey } from "@/lib/time";
 import { BookingPicker } from "@/components/booking/BookingPicker";
 import { CheckoutForm } from "@/components/booking/CheckoutForm";
@@ -118,6 +119,7 @@ export default async function BookExperiencePage({ params, searchParams }: Props
             isPrivate={isPrivate}
             adjustPercent={slot.adjustPercent}
             seatsLeft={slot.seatsLeft}
+            waiver={experience.waiverRequired ? await releaseForCheckout() : null}
           />
         </div>
       </section>
@@ -151,4 +153,11 @@ export default async function BookExperiencePage({ params, searchParams }: Props
       </div>
     </section>
   );
+}
+
+/** The participation release in both languages, trimmed to what the checkout box shows. */
+async function releaseForCheckout() {
+  const w = await getWaiverContent();
+  const one = (c: (typeof w)["en"]) => ({ title: c.title, intro: c.intro, clauses: [...c.sections, c.recording, c.minor] });
+  return { en: one(w.en), es: one(w.es) };
 }
