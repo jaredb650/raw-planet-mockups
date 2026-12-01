@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "db:reset": "rm -rf .data/pglite && tsx scripts/seed.ts --demo"
+    "db:reset": "rm -rf .data/pglite && tsx scripts/seed.ts --demo",
+    "admin:password": "tsx scripts/admin-password.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

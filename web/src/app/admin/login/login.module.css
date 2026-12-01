@@ -26,3 +26,11 @@
 }
 .title { font: 700 22px/1.15 var(--a-display); text-transform: uppercase; letter-spacing: -0.02em; margin: 0 0 8px; }
 .lede { color: var(--a-grey); margin-bottom: 22px !important; font-size: 14.5px; }
+.labelRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.labelRow label { font-weight: 600; font-size: 13.5px; }
+.aside { font-size: 13px; font-weight: 600; color: var(--purple); text-decoration: none; }
+.aside:hover { text-decoration: underline; text-underline-offset: 3px; }
+.back { display: inline-block; margin-top: 18px; font-size: 13.5px; font-weight: 600; color: var(--purple); text-decoration: none; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.notice { padding: 14px 16px; border-radius: 12px; background: var(--powder); font-size: 14.5px; line-height: 1.5; }
+.notice strong { display: block; margin-bottom: 4px; }

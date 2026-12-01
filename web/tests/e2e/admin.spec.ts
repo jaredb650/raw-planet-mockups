@@ -1,15 +1,17 @@
 /**
  * Admin flows in a real browser. Needs the same running app as booking.spec.ts.
- * Set E2E_ADMIN_PASSWORD if the app uses a non-default password, and E2E_SHOTS
+ * Set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD if the app uses non-default credentials, and E2E_SHOTS
  * to a folder to also capture every new screen.
  */
 import { expect, test, type Page } from "@playwright/test";
 
+const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "alex@rawplanetexperiences.com";
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "rawplanet";
 const SHOTS = process.env.E2E_SHOTS;
 
 async function login(page: Page) {
   await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByLabel("Password").press("Enter");
   await expect(page).toHaveURL(/\/admin$/);

@@ -1,43 +1,34 @@
 /**
- * Owner/admin authentication: a single shared password (ADMIN_PASSWORD) →
- * signed, httpOnly session cookie (JWT, HS256, 30 days). Good fit for a
- * one-person business; swap for Auth.js/Clerk if staff accounts are needed.
+ * Owner/admin authentication: email + password (see `admin-account.ts`) →
+ * signed, httpOnly session cookie (JWT, HS256, 30 days).
+ *
+ * The session names the admin (`sub`) and carries a fingerprint of the
+ * password it was issued for (`pv`). Changing or resetting that password
+ * changes the fingerprint, which signs every device out; so does rotating
+ * AUTH_SECRET.
  */
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
+import { currentCredentialVersion } from "@/lib/admin-account";
+import { safeEqual } from "@/lib/admin-credentials";
 
 export const SESSION_COOKIE = "rp_admin";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
-/**
- * Signing key = AUTH_SECRET + the admin password. Changing ADMIN_PASSWORD (or AUTH_SECRET)
- * therefore signs out every existing session — the "log out everywhere" switch.
- */
 function secret(): Uint8Array {
   const s = process.env.AUTH_SECRET;
   if (!s && process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET must be set in production");
-  const pw = process.env.ADMIN_PASSWORD ?? "";
-  return createHash("sha256").update(`${s ?? "dev-only-insecure-secret-change-me-please-32b"}:${pw}`).digest();
+  return createHash("sha256").update(`rp-admin-session:${s ?? "dev-only-insecure-secret-change-me-please-32b"}`).digest();
 }
 
-export function adminPasswordConfigured(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD) || process.env.NODE_ENV !== "production";
-}
-
-export function checkPassword(input: string): boolean {
-  const expected = process.env.ADMIN_PASSWORD ?? (process.env.NODE_ENV !== "production" ? "rawplanet" : "");
-  if (!expected) return false;
-  const a = createHash("sha256").update(input).digest();
-  const b = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(a, b);
-}
-
-export async function createAdminSession(): Promise<void> {
-  const token = await new SignJWT({ role: "admin" })
+/** Starts a session for an admin whose password was just verified (or just set). */
+export async function createAdminSession(email: string, version: string): Promise<void> {
+  const token = await new SignJWT({ role: "admin", pv: version })
     .setProtectedHeader({ alg: "HS256" })
+    .setSubject(email)
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
     .sign(secret());
@@ -54,18 +45,33 @@ export async function destroyAdminSession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-export async function verifySessionToken(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
+/** The signed-in admin's email, or null. Rejects sessions issued for a password that has since changed. */
+export async function sessionEmail(token: string | undefined): Promise<string | null> {
+  if (!token) return null;
+  let sub: unknown, pv: unknown;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.role === "admin";
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    if (payload.role !== "admin") return null;
+    ({ sub, pv } = payload);
   } catch {
-    return false;
+    return null; // forged, expired, or signed with an old AUTH_SECRET
   }
+  if (typeof sub !== "string" || typeof pv !== "string") return null;
+  const current = await currentCredentialVersion(sub);
+  return current && safeEqual(current, pv) ? sub : null;
+}
+
+export async function verifySessionToken(token: string | undefined): Promise<boolean> {
+  return (await sessionEmail(token)) !== null;
+}
+
+/** Email of the admin making this request, or null when signed out. */
+export async function currentAdminEmail(): Promise<string | null> {
+  return sessionEmail((await cookies()).get(SESSION_COOKIE)?.value);
 }
 
 export async function isAdmin(): Promise<boolean> {
-  return verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+  return (await currentAdminEmail()) !== null;
 }
 
 /** Use at the top of every admin page, server action and admin API route. */

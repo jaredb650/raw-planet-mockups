@@ -224,6 +224,7 @@
 /* ------------------------------------------------------------------ */
 
 .form { display: grid; gap: 14px; }
+.narrowForm { max-width: 440px; }
 .formRow { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 640px) { .formRow { grid-template-columns: minmax(0, 1fr); } }
 .field { display: grid; gap: 5px; min-width: 0; align-content: start; }

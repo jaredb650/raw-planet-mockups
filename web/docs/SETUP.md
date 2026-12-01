@@ -10,7 +10,9 @@ Budget about two hours. Do them in this order.
 2. In the Vercel project: **Storage → Create → Neon Postgres**. It adds `DATABASE_URL`.
 3. Add the environment variables from `.env.example`:
    - `NEXT_PUBLIC_SITE_URL` (e.g. `https://rawplanetexperiences.com`)
-   - `ADMIN_PASSWORD` (long passphrase). Changing it later signs every device out of the admin, so use that if a phone is lost.
+   - `ADMIN_EMAILS` (optional): who may sign in to `/admin`, comma-separated. Defaults to `alex@rawplanetexperiences.com`.
+   - `ADMIN_PASSWORD` (long passphrase): the **first sign-in** password. It works with an admin email only until that
+     person sets their own password, so it can be deleted afterwards. See "Admin sign-in" below.
    - `AUTH_SECRET` (`openssl rand -base64 32`)
    - `CRON_SECRET` (`openssl rand -base64 32`)
 4. Create the tables and load the experiences and reviews, once from your laptop:
@@ -27,6 +29,18 @@ Budget about two hours. Do them in this order.
    job at cron-job.org that calls
    `GET https://YOUR-DOMAIN/api/cron/run` every 10 minutes with header
    `Authorization: Bearer <CRON_SECRET>`.
+
+### Admin sign-in
+
+- Sign in at `/admin/login` with an admin email and password.
+- **First time / forgot it:** click **Forgot password?**, enter the email, and open the link that arrives (valid 60
+  minutes, single use). That needs email sending (step 4) to be working. Until then, the admin email plus
+  `ADMIN_PASSWORD` gets you in.
+- **Change it:** Admin → Settings → Account. Changing or resetting a password signs that person out on every other device,
+  so do that if a phone is lost. Rotating `AUTH_SECRET` signs everyone out.
+- **Locked out with email down:** from a laptop, `DATABASE_URL="postgres://…" npm run admin:password -- alex@rawplanetexperiences.com`
+  sets a password straight in the database.
+- Passwords are stored hashed (scrypt) in the database, never in the hosting environment.
 
 ## 2. Payments (Stripe)
 

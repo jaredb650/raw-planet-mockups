@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { Turnstile, resetTurnstile } from "@/components/Turnstile";
 import { login, type LoginState } from "./actions";
 import a from "@/components/admin/admin.module.css";
+import s from "./login.module.css";
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, null);
@@ -15,7 +17,30 @@ export function LoginForm({ next }: { next: string }) {
     <form action={action} className={a.form}>
       <input type="hidden" name="next" value={next} />
       <div className={a.field}>
-        <label htmlFor="password">Password</label>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          className={a.input}
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          defaultValue={state?.email ?? ""}
+          required
+          autoFocus={!state?.email}
+          aria-invalid={state?.error ? true : undefined}
+          aria-describedby={state?.error ? "login-error" : undefined}
+        />
+      </div>
+      <div className={a.field}>
+        <div className={s.labelRow}>
+          <label htmlFor="password">Password</label>
+          <Link href="/admin/login/forgot" className={s.aside}>
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="password"
           name="password"
@@ -23,7 +48,7 @@ export function LoginForm({ next }: { next: string }) {
           className={a.input}
           autoComplete="current-password"
           required
-          autoFocus
+          autoFocus={Boolean(state?.email)}
           aria-invalid={state?.error ? true : undefined}
           aria-describedby={state?.error ? "login-error" : undefined}
         />

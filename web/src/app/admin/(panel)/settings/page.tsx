@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { hasOwnPassword } from "@/lib/admin-account";
+import { adminEmails, MIN_PASSWORD_LENGTH } from "@/lib/admin-credentials";
+import { currentAdminEmail, requireAdmin } from "@/lib/auth";
 import { getSetting, getStringSetting } from "@/lib/automation/settings";
 import { BUSINESS, hostNotificationEmail, integrations, siteUrl, stripeDashboardUrl } from "@/lib/config";
 import { fmt } from "@/lib/time";
@@ -8,7 +10,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Icon } from "@/components/admin/Icon";
 import { Pill } from "@/components/admin/Pill";
 import { logout } from "../../login/actions";
-import { runAutomationsAction, saveContactAction, saveMarketingAction } from "./actions";
+import { changePasswordAction, runAutomationsAction, saveContactAction, saveMarketingAction } from "./actions";
 import a from "@/components/admin/admin.module.css";
 
 export const metadata = { title: "Settings" };
@@ -25,6 +27,8 @@ export default async function SettingsPage() {
     getSetting<{ at: string; ok: boolean }>("lastCronRun"),
   ]);
   const env = (k: string) => Boolean(process.env[k]);
+  const adminEmail = (await currentAdminEmail()) ?? "";
+  const ownPassword = adminEmail ? await hasOwnPassword(adminEmail) : false;
   const stripeTest = integrations.stripeTestMode();
   const stripeReady = integrations.stripe() && env("STRIPE_WEBHOOK_SECRET");
   const checks: { name: string; on: boolean; warn?: string; what: string; off: string; href?: string; hrefLabel?: string }[] = [
@@ -45,7 +49,15 @@ export default async function SettingsPage() {
     { name: "Email sending (Resend)", on: integrations.resend(), what: "Confirmations, reminders and follow-ups go out.", off: "Emails are only logged. Add RESEND_API_KEY." },
     { name: "Spam protection (Turnstile)", on: integrations.turnstile(), what: "Booking, gift card and contact forms check for bots.", off: "Forms only have rate limits. Add NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY." },
     { name: "Scheduled automations", on: env("CRON_SECRET"), what: "Reminders, follow-ups and calendar sync run every 10 minutes.", off: "Add CRON_SECRET so the scheduler can run them." },
-    { name: "Admin password", on: env("ADMIN_PASSWORD") && env("AUTH_SECRET"), what: "Set from ADMIN_PASSWORD.", off: "Using the development password. Set ADMIN_PASSWORD and AUTH_SECRET before going live." },
+    {
+      name: "Admin sign-in",
+      on: env("AUTH_SECRET") && (ownPassword || env("ADMIN_PASSWORD")),
+      warn: ownPassword ? undefined : "Shared first-time password",
+      what: ownPassword
+        ? `${adminEmail} signs in with their own password. Reset links go to that inbox.`
+        : "Still on the shared first-time password. Set your own under Account below.",
+      off: "Using the development password. Set AUTH_SECRET (and ADMIN_PASSWORD for the first sign-in) before going live.",
+    },
   ];
   const now = new Date();
   const stale = lastRun ? now.getTime() - new Date(lastRun.at).getTime() > 30 * 60_000 : true;
@@ -188,8 +200,33 @@ export default async function SettingsPage() {
         <Panel title="Account">
           <div className={a.panelBody}>
             <p className={a.hint} style={{ marginBottom: 12 }}>
-              The admin password is set in the hosting environment (ADMIN_PASSWORD). Changing it, or AUTH_SECRET, signs everyone out.
+              Signed in as <strong>{adminEmail}</strong>.{" "}
+              {ownPassword
+                ? "Changing your password signs out your other devices."
+                : "You're on the shared first-time password. Choose your own below; the shared one stops working for this email as soon as you do."}{" "}
+              Forgot it later? Use “Forgot password?” on the sign-in page and a reset link is emailed to you.
+              {adminEmails().length > 1 ? ` Admins: ${adminEmails().join(", ")}.` : ""}
             </p>
+            <ActionForm action={changePasswordAction} className={`${a.form} ${a.narrowForm}`} resetOnSuccess aria-label="Change password">
+              <input type="email" name="email" value={adminEmail} autoComplete="username" readOnly hidden />
+              <div className={a.field}>
+                <label htmlFor="currentPassword">Current password</label>
+                <input id="currentPassword" name="currentPassword" type="password" className={a.input} autoComplete="current-password" required />
+              </div>
+              <div className={a.field}>
+                <label htmlFor="newPassword">New password</label>
+                <input id="newPassword" name="newPassword" type="password" className={a.input} autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+                <p className={a.hint}>At least {MIN_PASSWORD_LENGTH} characters.</p>
+              </div>
+              <div className={a.field}>
+                <label htmlFor="confirmPassword">New password again</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" className={a.input} autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+              </div>
+              <div className={a.formFoot}>
+                <SubmitButton pendingText="Saving…">Change password</SubmitButton>
+              </div>
+            </ActionForm>
+            <hr style={{ border: 0, borderTop: "1px solid var(--a-line)", margin: "18px 0" }} />
             <form action={logout}>
               <button type="submit" className={a.btn}>
                 Sign out

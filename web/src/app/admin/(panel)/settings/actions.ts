@@ -4,6 +4,8 @@ import { z } from "zod";
 import { setSetting } from "@/lib/automation/settings";
 import { runJobs } from "@/lib/automation/jobs";
 import { adminAction, bool, str } from "@/lib/admin/action";
+import { changePassword } from "@/lib/admin-account";
+import { createAdminSession, currentAdminEmail } from "@/lib/auth";
 import { POSTAL_ADDRESS_MISSING } from "@/lib/admin/campaigns";
 import { parsePhone } from "@/lib/phone";
 import type { ActionResult } from "@/components/admin/types";
@@ -37,5 +39,18 @@ export async function runAutomationsAction(): Promise<ActionResult> {
     const failed = r.jobs.filter((j) => !j.ok);
     if (failed.length) throw new Error(`Ran, but ${failed.map((j) => `${j.job}${j.error ? ` (${j.error})` : ""}`).join(", ")} failed.`);
     return `Done in ${(r.ms / 1000).toFixed(1)}s. ${sent} email${sent === 1 ? "" : "s"} sent.`;
+  });
+}
+
+/** Settings → Account: change the signed-in admin's password. Other devices are signed out; this one stays in. */
+export async function changePasswordAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  return adminAction(async () => {
+    const email = await currentAdminEmail();
+    if (!email) throw new Error("Sign in again, then change your password.");
+    const next = String(fd.get("newPassword") ?? "");
+    if (next !== String(fd.get("confirmPassword") ?? "")) throw new Error("Those two new passwords don't match.");
+    const { version } = await changePassword(email, String(fd.get("currentPassword") ?? ""), next);
+    await createAdminSession(email, version);
+    return "Password changed. Other devices have been signed out.";
   });
 }
