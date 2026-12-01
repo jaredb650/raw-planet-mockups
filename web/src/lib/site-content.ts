@@ -877,26 +877,49 @@ export type PoliciesContent = {
   cookiesTable: CookieRow[];
 };
 
+/**
+ * Launch wording for the Policies page.
+ *
+ * shortcut: a plain-language starting draft, not legal advice. A New York
+ * lawyer must review it before it is relied on (Admin → Website & legal →
+ * Policies & terms tracks whether that has happened).
+ *
+ * Rules this draft follows, so it stays safe to show while that review is
+ * pending. Keep to them when editing:
+ *  - Say only what the software really does (cutoffs, holds, refunds to gift
+ *    cards, what data is stored). If behaviour changes, change this too.
+ *  - No absolutes or guarantees ("never", "always", "100% secure").
+ *  - No statute citations and no claims of legal compliance or certification.
+ *  - Name a service provider only if it is wired into the code; describe the
+ *    rest generically (hosting and database vary by deployment).
+ *  - Numbers that the owner can change in admin (ages, cutoffs, limits) come
+ *    from live data or a {{token}}, never typed into the text.
+ */
 export function defaultPoliciesContent(): PoliciesContent {
   return {
     title: "Policies & legal",
-    lede: "Cancel for free up to the cutoff, move your session yourself, and read our full Terms of Service, Privacy Policy, Cookie Policy, and Accessibility Statement.",
-    lastUpdated: "November 25, 2026",
+    lede: "How cancelling and moving a booking works, our gift card terms, the Terms of Service, and how we handle privacy, cookies and accessibility.",
+    lastUpdated: "November 30, 2026",
     cookiesTable: [
       {
         technology: "Cloudflare Turnstile",
-        purpose: "Protects booking, inquiry, waitlist, gift card, and RSVP forms from bots and automated spam.",
-        type: "Strictly necessary (security)",
+        purpose: "Checks that our forms (booking, inquiries, waitlist, gift cards and RSVPs) are being filled in by a person and not a bot.",
+        type: "Necessary (security)",
       },
       {
         technology: "Stripe Checkout",
-        purpose: "Processes payments securely and prevents payment fraud when you are redirected to Stripe to pay.",
-        type: "Strictly necessary (payment, third-party domain)",
+        purpose: "Takes payments on Stripe's own secure pages and helps prevent card fraud.",
+        type: "Necessary (payment, set by Stripe)",
+      },
+      {
+        technology: "Video players (YouTube, Vimeo)",
+        purpose: "Some pages include videos hosted by YouTube or Vimeo. Those services may store data in your browser when a video loads or plays.",
+        type: "Third party (video)",
       },
       {
         technology: "`rp_admin` cookie",
-        purpose: "Signed, HTTP-only authentication cookie set only when studio staff sign into the private admin dashboard. Never set for guests.",
-        type: "Strictly necessary (staff auth)",
+        purpose: "Keeps studio staff signed in to the private admin area. It is not set for visitors.",
+        type: "Necessary (staff sign-in)",
       },
     ],
     sections: [
@@ -906,12 +929,12 @@ export function defaultPoliciesContent(): PoliciesContent {
         title: "Cancelling & moving",
         showCancellationTable: true,
         body: [
-          "- **Full refund before the cutoff.** Cancel from the “Manage your booking” link in your confirmation email and the money goes back to your original payment method. Any portion paid with a gift card is credited back to that gift card.",
-          "- **Reschedule online.** Pick another open time from your manage link up to the same cutoff. You can reschedule online up to {{rescheduleLimit}}; after that, contact us directly.",
-          "- **After the cutoff.** Bookings cannot be cancelled or rescheduled online after the cutoff because studio time and host availability are reserved exclusively for your session. Reply to your confirmation email anyway: if we can refill the slot, we will do what we can.",
-          "- **No-shows.** Guests who do not arrive for a scheduled session without notice before the cutoff are not eligible for a refund.",
-          "- **If we must cancel.** In the rare event we need to cancel or reschedule (such as illness, studio emergency, or severe weather), you may choose either a rescheduled time or a 100% refund.",
-          "- Card refunds typically appear on your statement within 5 to 10 business days, depending on your financial institution.",
+          "- **Free cancellation before the cutoff.** Cancel from the “Manage your booking” link in your confirmation email before the cutoff shown above, and we refund what you paid to your original payment method. Any part paid with a gift card goes back onto that gift card.",
+          "- **Moving your session.** You can move your booking to another open time yourself from the same link, up to the same cutoff. You can do this online up to {{rescheduleLimit}} per booking; after that, please contact us.",
+          "- **After the cutoff.** After the cutoff, bookings can't be cancelled or moved online and are generally not refundable, because the studio and your host are reserved for you. If something comes up, reply to your confirmation email and we'll do what we reasonably can.",
+          "- **No-shows.** If you don't arrive for your session and didn't cancel before the cutoff, the booking isn't refundable.",
+          "- **If we have to cancel.** If we need to cancel or move a session (for example because of illness, a problem at the studio or severe weather), you can choose a new time or a full refund.",
+          "- **Refund timing.** Card refunds usually show on your statement within 5 to 10 business days, depending on your bank.",
         ].join("\n"),
       },
       {
@@ -919,11 +942,12 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "On the day & safety",
         title: "On the day & safety",
         body: [
-          "- **Studio address & entry.** Because sessions take place in working private studios, the street address and entry instructions are sent after booking confirmation. We do not accept walk-ins.",
-          "- **Punctuality.** Please arrive on time. Sessions are scheduled back-to-back, so late arrivals cannot be guaranteed extra time or extensions.",
-          "- **Age & minors.** Anyone under 18 must have a parent or legal guardian complete the booking and sign the participation waiver on their behalf. Music production sessions welcome ages 10 and up.",
-          "- **Studio equipment & conduct.** All instruments, studio gear, and DJ equipment are provided. Please follow your host's instructions and treat all equipment with care. We reserve the right to end a session without refund if a guest arrives visibly intoxicated, behaves unsafely or abusively, or intentionally damages studio property.",
-          "- **Sound & wellness notice.** Music production and DJ sessions take place in active studios and may involve elevated sound levels; let your host know if you have sound sensitivity or need lower volume. Sound meditation sessions are for relaxation and creative enjoyment only and are not medical, psychological, or therapeutic treatment.",
+          "- **Address and entry.** Sessions take place in working private studios, so the street address and entry instructions are sent with your booking confirmation. We don't take walk-ins.",
+          "- **Arriving on time.** Please arrive on time. Sessions run back to back, so we usually can't extend a session that starts late.",
+          "- **Ages and minors.** Minimum ages are listed on each experience page. Guests under 18 need a parent or legal guardian to make the booking and sign the participation waiver for them.",
+          "- **Equipment and conduct.** Instruments and studio equipment are provided. Please follow your host's instructions and treat the equipment with care. We may end a session without a refund if a guest appears intoxicated, behaves unsafely or abusively, or deliberately damages studio property.",
+          "- **Sound levels.** Music production and DJ sessions can be loud. Tell your host if you're sensitive to sound or would like the volume lower.",
+          "- **Sound meditation.** Sound meditation sessions are for relaxation and enjoyment. They are not medical, psychological or therapeutic treatment. If you have a health condition, check with your doctor before taking part.",
         ].join("\n"),
       },
       {
@@ -931,11 +955,11 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "Gift cards",
         title: "Gift cards",
         body: [
-          "- Gift cards are issued by {{legalName}} and can be redeemed toward any bookable experience on our website.",
-          "- **No expiration or fees.** In accordance with New York law (NY Gen. Bus. Law § 396-i), gift cards do not expire and carry no inactivity, dormancy, or service fees.",
-          "- Unused balances stay on the card for future bookings until the balance reaches zero.",
-          "- Gift cards are delivered electronically by email immediately or on your chosen delivery date. Please double-check the recipient's email address before checkout.",
-          "- Gift cards are non-refundable and cannot be redeemed for cash, except where required by law (including New York's right to redeem a remaining gift card balance of less than $5.00 for cash upon request). If a booking paid with a gift card is cancelled within the free cancellation window, the redeemed amount returns to the same gift card.",
+          "- Gift cards are issued by {{legalName}} and can be used toward any experience booked on this website.",
+          "- **No expiry, no fees.** Gift cards don't expire, and we don't charge fees on them.",
+          "- Any unused balance stays on the card for a future booking.",
+          "- Gift cards are sent by email, either right away or on the delivery date you choose. Please double-check the recipient's email address before you pay.",
+          "- Gift cards can't be refunded or exchanged for cash, except where the law requires it. If a booking paid with a gift card is cancelled before the cutoff, the amount goes back onto the same gift card.",
         ].join("\n"),
       },
       {
@@ -943,31 +967,31 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "Terms of Service",
         title: "Terms of Service",
         body: [
-          "These Terms of Service (“Terms”) govern your access to this website and your booking or attendance at any session, workshop, or community event offered by **{{legalName}}** (“{{businessName}},” “we,” “us,” or “our”) in {{city}}. By accessing the site, purchasing a gift card, or booking an experience, you agree to these Terms.",
+          "These Terms of Service (“Terms”) apply when you use this website, buy a gift card, or book or attend a session or event run by **{{legalName}}** (“{{businessName}},” “we,” “us” or “our”) in {{city}}. By booking, buying a gift card or using the site, you agree to these Terms and to the policies on this page.",
           "",
-          "### 1. Bookings, pricing & payment",
-          "All prices are listed in US dollars (USD). Bookings are confirmed once full payment is authorized through our payment processor, Stripe (or covered by a valid gift card or promo code). During checkout, a time slot is temporarily held for up to 30 minutes while payment completes; unpaid holds expire automatically. You represent that you are authorized to use the payment method submitted and agree to contact us directly to resolve any billing issue before initiating a payment dispute.",
+          "### 1. Bookings, prices and payment",
+          "Prices are in US dollars, and you see the full total before you pay. A booking is confirmed once payment goes through our payment processor, Stripe, or is covered by a valid gift card or promo code. While you're checking out, your time slot is held for about 30 minutes; if payment isn't completed in that time, the hold is released. Please only use a payment method you're authorized to use. If a charge ever looks wrong, contact us and we'll look into it promptly.",
           "",
-          "### 2. Shared vs. private sessions",
-          "Standard online bookings are shared sessions up to the listed maximum party size unless you book a dedicated private session. Full private buyouts are arranged separately through our [Private sessions & groups](/groups) request form.",
+          "### 2. Shared and private sessions",
+          "Unless you book a private session, sessions are shared: other guests may book the same time slot, up to the group size shown for that experience. Private sessions can be booked online for open time slots. For larger groups, corporate events or custom requests, send us an inquiry on the [Groups & inquiries](/groups) page.",
           "",
-          "### 3. Participation waiver & assumption of risk",
-          "Before attending a session, each participant (or a parent/legal guardian for minors) may be required to sign our online Participation & Recording Release waiver. Participating in an in-person studio experience involves ordinary risks associated with audio equipment, cables, sound levels, and studio facilities. By attending, you voluntarily assume those ordinary risks to the fullest extent permitted by New York law.",
+          "### 3. Waiver and taking part",
+          "Before a session, each guest (or a parent or legal guardian for anyone under 18) may be asked to sign our participation and recording release. Being in a working studio involves some ordinary risks, such as loud sound, cables and equipment. By attending, you accept those ordinary risks to the extent the law allows.",
           "",
-          "### 4. Intellectual property & recordings",
-          "Tracks, mixes, and audio bounces created during your session are provided to you for your personal, non-commercial listening and sharing (such as social media or sharing with friends and family). Any commercial release or monetization involving pre-existing studio instrumentals, samples, or host compositions requires separate written agreement. All website copy, logos, photography, branding, and instructional materials remain the property of {{legalName}} or its licensors.",
+          "### 4. Your music and our materials",
+          "Recordings, mixes and files made during your session are yours to keep and share for personal, non-commercial use, such as with friends and family or on your own social media. If you'd like to release or sell something that uses the studio's instrumentals, samples or a host's compositions, please ask us first; that needs a separate written agreement. The text, logos, photos and other materials on this website belong to {{legalName}} or the people who licensed them to us.",
           "",
-          "### 5. Photos & video during sessions",
-          "Promotional photography or video recording of guests is optional. We only feature identifiable photos or clips of you publicly if you give consent (via the optional release checkbox on your waiver or verbally on the day). You may withdraw consent for future promotional use at any time by emailing [{{contactEmail}}](mailto:{{contactEmail}}).",
+          "### 5. Photos and video",
+          "Being photographed or filmed is optional. We only use identifiable photos or clips of you in our marketing if you agree, either with the optional box on the waiver or by telling us on the day. You can change your mind at any time by emailing [{{contactEmail}}](mailto:{{contactEmail}}), and we'll stop using them in anything new.",
           "",
-          "### 6. Limitation of liability & indemnification",
-          "To the maximum extent permitted by applicable law, {{legalName}}, its owners, hosts, contractors, and studio partners shall not be liable for any indirect, incidental, consequential, special, or punitive damages, or for loss of personal belongings brought into a studio. To the extent permitted by New York law, our total aggregate liability arising out of or relating to any booking or use of this website shall not exceed the total amount actually paid by you for the specific session giving rise to the claim. Nothing in these Terms limits liability for gross negligence, willful misconduct, or any right that cannot legally be waived under New York law.",
+          "### 6. Limits on our liability",
+          "To the extent the law allows, {{legalName}} and its owners, hosts, contractors and studio partners are not responsible for indirect or consequential losses, or for personal belongings brought to a session, and our total liability for any claim related to a booking is limited to the amount you paid for that booking. Nothing in these Terms limits liability that cannot be limited under New York law, including for gross negligence or intentional misconduct, or takes away rights you have as a consumer.",
           "",
-          "### 7. Force majeure",
-          "We are not liable for delays or cancellations caused by events beyond our reasonable control, including severe weather, transit or utility outages, building emergencies, public health orders, or third-party service interruptions. In such cases, we will work with you to reschedule or issue a full refund.",
+          "### 7. Things outside our control",
+          "Sometimes a session can't go ahead because of something outside our reasonable control, such as severe weather, a transit or power outage, a building emergency or a public health order. If that happens, we'll offer you a new time or a full refund.",
           "",
-          "### 8. Governing law, disputes & changes",
-          "These Terms are governed by the laws of the State of New York, without regard to conflict-of-law principles. Any dispute arising under these Terms that cannot be resolved informally shall be brought in the state or federal courts located in New York, New York. If any provision of these Terms is held unenforceable, the remaining provisions stay in full effect. We may update these Terms from time to time by posting a revised date at the bottom of this page; the version in effect when you complete a booking applies to that booking.",
+          "### 8. Governing law and changes",
+          "These Terms are governed by the laws of the State of New York. If we can't resolve a disagreement with you directly, it will be handled by the state or federal courts located in New York County, New York. If part of these Terms is found to be unenforceable, the rest still applies. We may update these Terms from time to time; the date at the bottom of this page shows the latest version, and the version in place when you booked applies to that booking.",
         ].join("\n"),
       },
       {
@@ -975,41 +999,39 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "Privacy Policy",
         title: "Privacy Policy",
         body: [
-          "This Privacy Policy explains how **{{legalName}}** collects, uses, stores, and protects personal information when you visit our website, submit an inquiry, RSVP to an event, purchase a gift card, or book a session.",
+          "This Privacy Policy explains what personal information **{{legalName}}** collects when you use this website, send an inquiry, RSVP to an event, buy a gift card or book a session, and what we do with it.",
           "",
-          "### 1. Information we collect",
-          "- **Booking & contact details:** name, email address, phone number (if provided), preferred language (English or Spanish), session date/experience, party size, occasion, gift recipient details, and any notes you include.",
-          "- **Payment information:** payments are processed directly by **Stripe**. We receive payment confirmation status, totals, and Stripe reference IDs, but your full credit/debit card number and CVC never touch or pass through our servers.",
-          "- **Waiver & review records:** when you sign a waiver or submit a review, we store your typed name, minor's name (if applicable), consent selections, timestamp, and—for signed waivers—your IP address and browser user agent as a verification record.",
-          "- **Technical & security data:** IP addresses and request metadata are processed transiently for rate limiting, abuse prevention, and Cloudflare Turnstile bot verification.",
+          "### 1. What we collect",
+          "- **Booking and contact details:** your name, email address, phone number (if you give it), preferred language, the session you booked, group size, occasion, gift recipient details and any notes you add.",
+          "- **Payment details:** payments are handled by **Stripe**. We receive confirmation that you paid, the amount and a Stripe reference. We don't receive or store your full card number or security code.",
+          "- **Waivers and reviews:** when you sign a waiver or leave a review, we keep the name you typed, a minor's name if you signed for one, your consent choices and the time. For signed waivers we also keep your IP address and browser details as a record of the signature.",
+          "- **Technical information:** like most websites, we process IP addresses and basic request details to keep the site running and to prevent spam and abuse.",
           "",
-          "### 2. How we use your information",
-          "- To schedule, confirm, reschedule, refund, and deliver your booked experiences and audio/mix deliverables.",
-          "- To send transactional emails (booking confirmations, calendar invites, 24-hour reminders, track delivery, and post-session review invites).",
-          "- To prevent double bookings across our studio calendars and detect fraud, spam, or automated abuse.",
-          "- To send occasional news, community meetup updates, or offers **only if you opt in**.",
+          "### 2. How we use it",
+          "- To take, confirm, change, refund and deliver your bookings and anything you make in a session.",
+          "- To send emails about your booking, such as confirmations, calendar invites, reminders, your recordings and a request for a review.",
+          "- To keep our calendars accurate and to prevent fraud, spam and misuse.",
+          "- To send news, event updates or offers, **only if you ask to receive them**.",
           "",
-          "### 3. Service providers & data sharing",
-          "**We do not sell your personal information** and do not share it with third parties for cross-context behavioral advertising. We share data only with the infrastructure providers needed to run our business:",
-          "- **Stripe** (payment processing and refunds)",
-          "- **Resend** (transactional and opted-in email delivery)",
-          "- **Cloudflare Turnstile** (bot and spam protection on public forms)",
-          "- **Vercel & Neon Postgres** (website hosting and encrypted database storage)",
-          "- **Google Calendar / Cal.com** (scheduling and conflict sync so times are never double-booked)",
+          "### 3. Who we share it with",
+          "**We don't sell your personal information.** We share it only with companies that help us run the business, and only as needed for that work. These include **Stripe** (payments and refunds), **Resend** (sending email), **Cloudflare** (protecting our forms from bots), and the providers we use for website hosting, our database and our calendars.",
           "",
-          "We may also disclose information if required by law, subpoena, or to protect the safety and legal rights of our guests and business.",
+          "We may also share information if the law requires it, or to protect the safety and rights of our guests, our team or our business.",
           "",
-          "### 4. Email marketing & opt-out (CAN-SPAM)",
-          "Opting into promotional emails is never required to book a session. Every promotional email includes a working one-click unsubscribe link and our physical mailing address. Unsubscribing stops marketing emails immediately while keeping transactional booking messages active.",
+          "### 4. Marketing emails",
+          "You don't have to sign up for marketing emails to book. If you do sign up, every marketing email has an unsubscribe link. Unsubscribing stops marketing emails; you'll still get emails about bookings you make.",
           "",
-          "### 5. Data retention & security",
-          "We retain booking, payment, and signed waiver records for as long as needed to deliver sessions, comply with tax/accounting obligations, and maintain legal records. Connections to our website and database use TLS encryption, administrative access is protected by signed HTTP-only sessions and rate-limited authentication, and guest manage/waiver/review links use unique cryptographic tokens.",
+          "### 5. How long we keep it and how we protect it",
+          "We keep booking, payment and waiver records for as long as we need them to run sessions, keep our tax and accounting records and meet our legal obligations. We take reasonable steps to protect your information, but no website or email system can be guaranteed completely secure.",
           "",
-          "### 6. Your privacy rights",
-          "Regardless of where you live, you may request to access, correct, export, or delete personal information we hold about you (subject to records we must keep for legal, tax, or signed waiver compliance), or opt out of marketing emails at any time by writing to [{{contactEmail}}](mailto:{{contactEmail}}). We will respond within 30 days.",
+          "### 6. Your choices",
+          "You can ask us to show you, correct or delete the personal information we hold about you, or to stop sending you marketing emails, by writing to [{{contactEmail}}](mailto:{{contactEmail}}). We aim to reply within 30 days. We may need to keep some records, such as payment records and signed waivers, where the law requires or allows it.",
           "",
-          "### 7. Children's privacy",
-          "Our website and checkout are intended for adults aged 18 and older. While children aged 10+ may attend music production sessions with a parent or guardian, we do not knowingly collect personal information directly from children under 13 without parental involvement. If you believe a child under 13 submitted personal information directly, please contact us and we will promptly delete it.",
+          "### 7. Children",
+          "Bookings are made by adults. Children may attend some sessions with a parent or guardian, and a parent or guardian may give us a child's name when signing a waiver for them. We don't knowingly collect personal information directly from children under 13. If you think a child has sent us their information, contact us and we'll delete it.",
+          "",
+          "### 8. Changes and questions",
+          "We may update this policy as the business or the website changes; the date at the bottom of this page shows the latest version. Questions about your privacy can go to [{{contactEmail}}](mailto:{{contactEmail}}).",
         ].join("\n"),
       },
       {
@@ -1018,11 +1040,11 @@ export function defaultPoliciesContent(): PoliciesContent {
         title: "Cookie & storage policy",
         showCookiesTable: true,
         body: [
-          "We keep this website clean and lightweight. **We do not use third-party advertising cookies, tracking pixels, or behavioral ad networks.** Only strictly necessary cookies and security storage are used:",
+          "This website doesn't use advertising or analytics cookies. The cookies and similar tools on it are the ones listed here:",
           "",
           "{{cookiesTable}}",
           "",
-          "You can configure your browser to block cookies at any time, though blocking strictly necessary security or payment cookies may prevent Cloudflare Turnstile or Stripe Checkout from completing your booking.",
+          "You can block cookies in your browser settings. If you block the necessary ones, booking and payment may not work.",
         ].join("\n"),
       },
       {
@@ -1030,9 +1052,11 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "Accessibility",
         title: "Accessibility statement",
         body: [
-          "{{legalName}} is committed to making our website and in-person studio experiences accessible to everyone. We aim to conform with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA, including keyboard navigation, clear focus states, semantic headings, screen-reader labels, sufficient color contrast, and reduced-motion support.",
+          "We want everyone to be able to use this website and enjoy a session. We work toward the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA, and we fix problems as we learn about them.",
           "",
-          "Because sessions take place in historic New York City buildings that may involve stairs or specific studio setups, please reach out before booking if you have mobility, sensory, or other accessibility needs—we will gladly provide details on each studio space and work with you on accommodations. If you encounter any barrier on this website, email [{{contactEmail}}](mailto:{{contactEmail}}) and we will help you book directly and fix the issue.",
+          "Sessions take place in older New York City buildings, and access differs from studio to studio. If you have mobility, sensory or other access needs, please contact us before you book. We'll tell you plainly what each space is like and what we can arrange.",
+          "",
+          "If something on this website doesn't work for you, email [{{contactEmail}}](mailto:{{contactEmail}}). We'll help you book another way and work on fixing it.",
         ].join("\n"),
       },
       {
@@ -1040,7 +1064,7 @@ export function defaultPoliciesContent(): PoliciesContent {
         navLabel: "Business & legal contact",
         title: "Business & legal contact",
         showContactBox: true,
-        body: "For questions about these policies, privacy requests, accessibility assistance, or legal notices, contact:",
+        body: "For questions about these policies, privacy requests, accessibility help or legal notices, contact:",
       },
     ],
   };
@@ -1271,7 +1295,8 @@ export function parsePolicyBlocks(body: string, tokens: Record<string, string>):
       blocks.push({ kind: "h3", text: line.slice(4).trim() });
       continue;
     }
-    if (line.startsWith("- ") || line.startsWith("* ")) {
+    // "- item", "* item", or a "• item" pasted from Word / Google Docs.
+    if (line.startsWith("- ") || line.startsWith("* ") || line.startsWith("• ")) {
       flushPara();
       list.push(line.slice(2).trim());
       continue;

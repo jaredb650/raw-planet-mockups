@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BookingPicker } from "@/components/booking/BookingPicker";
 import { getActiveExperiences } from "@/lib/queries/public";
-import { getPagesContent } from "@/lib/site-content-db";
+import { getPagesContent } from "@/lib/site-content-view";
 import styles from "@/components/booking/pages.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -27,7 +27,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   return (
     <section className={styles.page}>
       <div className="wrap">
-        <header className={styles.head}>
+        <header className={styles.head} data-cms="pages.book.header">
           <div>
             <p className="eyebrow">{bk.eyebrow}</p>
             <h1 className={styles.title}>{bk.title}</h1>

@@ -230,13 +230,13 @@ export const FAQ: FaqEntry[] = [
     id: "airbnb",
     category: "booking",
     q: "Can I still book through Airbnb?",
-    a: "You can, and our reviews there are where the 4.98 rating comes from. Booking here directly is the same session with the same host; it just comes straight to us.",
+    a: "You can, and many of our reviews come from there. Booking here directly is the same session with the same host; it just comes straight to us.",
   },
   {
     id: "pay",
     category: "payment",
     q: "How do I pay?",
-    a: "You pay online when you book. Payment is handled by Stripe, so your card details go straight to them and never touch our servers. Have a gift card or promo code? Enter it at checkout.",
+    a: "You pay online when you book. Payment is handled by Stripe, so we don't see or store your full card number. Have a gift card or promo code? Enter it at checkout.",
   },
   {
     id: "gift-cards",

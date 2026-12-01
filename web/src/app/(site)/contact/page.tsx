@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { socialLinksFromBusiness } from "@/lib/site-content";
-import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "./contact.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -34,15 +34,15 @@ export default async function ContactPage() {
           { name: "Contact", path: "/contact" },
         ])}
       />
-      <PageHeader crumbs={[{ name: "Contact" }]} title={copy.title} lede={copy.lede} />
+      <PageHeader crumbs={[{ name: "Contact" }]} title={copy.title} lede={copy.lede} cms="pages.contact.header" />
       <section className={styles.section} aria-label="Contact options">
         <div className={`wrap ${styles.grid}`}>
           <div className={styles.formCard}>
             <h2 className={styles.h2}>Send a message</h2>
             <InquiryForm variant="contact" experiences={experiences.map((e) => ({ slug: e.slug, shortName: e.shortName }))} />
           </div>
-          <aside className={styles.side} aria-label="Other ways to reach us">
-            <div className={styles.tile}>
+          <aside className={styles.side} aria-label="Other ways to reach us" data-cms="pages.contact.side">
+            <div className={styles.tile} data-cms="business.contact">
               <h2 className={styles.h3}>Email</h2>
               <p>
                 <a href={`mailto:${business.contactEmail}`} className="link">
@@ -65,7 +65,7 @@ export default async function ContactPage() {
               </Link>
             </div>
             {socialLinks.length ? (
-              <div className={styles.tile}>
+              <div className={styles.tile} data-cms="business.social">
                 <h2 className={styles.h3}>Follow along</h2>
                 <ul className={styles.social}>
                   {socialLinks.map((item) => (

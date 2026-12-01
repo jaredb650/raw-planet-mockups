@@ -8,7 +8,7 @@ import { getStringSetting } from "@/lib/automation/settings";
 import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { parseInlineTokens, parsePolicyBlocks, type CookieRow } from "@/lib/site-content";
-import { getBusinessContent, getPoliciesContent } from "@/lib/site-content-db";
+import { getBusinessContent, getPoliciesContent } from "@/lib/site-content-view";
 import styles from "./policies.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -56,7 +56,7 @@ function InlineRich({ text }: { text: string }) {
 function CookiesTable({ rows }: { rows: CookieRow[] }) {
   if (!rows.length) return null;
   return (
-    <div className={styles.tableWrap} role="region" aria-label="Cookies and browser storage used" tabIndex={0}>
+    <div className={styles.tableWrap} role="region" aria-label="Cookies and browser storage used" tabIndex={0} data-cms="policies.cookies">
       <table className={styles.table}>
         <thead>
           <tr>
@@ -111,7 +111,7 @@ export default async function PoliciesPage() {
           { name: "Policies", path: "/policies" },
         ])}
       />
-      <PageHeader crumbs={[{ name: "Policies" }]} title={policies.title} lede={policies.lede} />
+      <PageHeader crumbs={[{ name: "Policies" }]} title={policies.title} lede={policies.lede} cms="policies.header" />
       <div className={`wrap ${styles.layout}`}>
         <nav className={styles.toc} aria-label="On this page">
           <ul>
@@ -128,7 +128,7 @@ export default async function PoliciesPage() {
             const hasExplicitCookies = blocks.some((b) => b.kind === "cookiesTable");
             const isLast = sIdx === policies.sections.length - 1;
             return (
-              <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`}>
+              <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} data-cms={`policies.section.${sec.id}`}>
                 <h2 id={`${sec.id}-title`}>{sec.title}</h2>
 
                 {sec.showCancellationTable && experiences.length ? (
@@ -178,7 +178,7 @@ export default async function PoliciesPage() {
                 {sec.showCookiesTable && !hasExplicitCookies ? <CookiesTable rows={policies.cookiesTable} /> : null}
 
                 {sec.showContactBox ? (
-                  <div className={styles.addressBox}>
+                  <div className={styles.addressBox} data-cms="business.legal">
                     <p>
                       <strong>{business.legalName}</strong> (doing business as {business.name})
                     </p>

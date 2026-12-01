@@ -9,7 +9,7 @@ import { Stars } from "@/components/site/Stars";
 import { siteUrl } from "@/lib/config";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
 import { publicImageForMeta, sameAsUrlsFromBusiness, socialLinksFromBusiness } from "@/lib/site-content";
-import { getBusinessContent, getHostContent } from "@/lib/site-content-db";
+import { getBusinessContent, getHostContent } from "@/lib/site-content-view";
 import { Breadcrumbs } from "@/components/site/PageHeader";
 import styles from "./about.module.css";
 import { metaDescription, pageOpenGraph } from "@/lib/seo";
@@ -83,7 +83,7 @@ export default async function AboutPage() {
         ]}
       />
 
-      <section className={styles.hero} aria-labelledby="about-title">
+      <section className={styles.hero} aria-labelledby="about-title" data-cms="host.profile">
         <div className={`wrap ${styles.heroGrid}`}>
           <div>
             <Breadcrumbs crumbs={[{ name: "About" }]} />
@@ -132,7 +132,7 @@ export default async function AboutPage() {
       </section>
 
       {host.yearsValue || host.credits.length ? (
-        <section className={styles.credits} aria-labelledby="credits-title">
+        <section className={styles.credits} aria-labelledby="credits-title" data-cms="host.credits">
           <div className="wrap">
             <h2 id="credits-title" className="sr-only">
               Background
@@ -156,7 +156,7 @@ export default async function AboutPage() {
       ) : null}
 
       {hasAnyCoHosts ? (
-        <section className={styles.team} aria-labelledby="team-title">
+        <section className={styles.team} aria-labelledby="team-title" data-cms="host.cohosts">
           <div className={`wrap ${styles.whyGrid}`}>
             <h2 id="team-title">Co-hosts</h2>
             <div>
@@ -225,7 +225,7 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      <section className={styles.why} aria-labelledby="why-title">
+      <section className={styles.why} aria-labelledby="why-title" data-cms="host.story">
         <div className={`wrap ${styles.whyGrid}`}>
           <h2 id="why-title">{host.whyTitle}</h2>
           <div>
@@ -263,7 +263,7 @@ export default async function AboutPage() {
       </section>
 
       {aboutAlex.length ? (
-        <section className={styles.quotes} aria-labelledby="quotes-title">
+        <section className={styles.quotes} aria-labelledby="quotes-title" data-cms="host.closing">
           <div className="wrap">
             <h2 id="quotes-title" className={styles.h2}>
               {host.reviewsHeading}
@@ -297,7 +297,7 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      <section className={styles.follow} aria-labelledby="follow-title">
+      <section className={styles.follow} aria-labelledby="follow-title" data-cms="host.closing">
         <div className={`wrap ${styles.followGrid}`}>
           <h2 id="follow-title">{host.followHeading}</h2>
           {followLinks.length ? (

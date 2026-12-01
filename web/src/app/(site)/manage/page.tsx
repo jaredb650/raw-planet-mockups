@@ -4,7 +4,7 @@ import { ManageFinder } from "@/components/booking/ManageFinder";
 import { noticeLabel } from "@/components/booking/format";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
-import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "@/components/booking/pages.module.css";
 import { requestManageLinks } from "./actions";
 import { pageOpenGraph } from "@/lib/seo";
@@ -22,7 +22,7 @@ export default async function ManagePage() {
   return (
     <section className={styles.page}>
       <div className="wrap">
-        <header className={styles.head}>
+        <header className={styles.head} data-cms="pages.manage.header">
           <div>
             <p className="eyebrow">{mg.eyebrow}</p>
             <h1 className={styles.title}>{mg.title}</h1>

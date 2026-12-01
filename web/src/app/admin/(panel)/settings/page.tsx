@@ -70,7 +70,7 @@ export default async function SettingsPage() {
           title="Public website copy, photos, links & legal"
           action={
             <div className={a.row}>
-              <Link href="/admin/content?tab=business" className={`${a.btn} ${a.btnSm}`}>
+              <Link href="/admin/content/brand" className={`${a.btn} ${a.btnSm}`}>
                 Social &amp; external links
               </Link>
               <Link href="/admin/content" className={`${a.btn} ${a.btnSm} ${a.btnPrimary}`}>

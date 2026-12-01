@@ -12,7 +12,7 @@ import { PRIVATE_SESSION_CENTS } from "@/content/site";
 import { formatMoney } from "@/lib/money";
 import { themeOf } from "@/components/site/format";
 import { getActiveExperiences, getPublishedReviews } from "@/lib/queries/public";
-import { getFaqContent, getPagesContent } from "@/lib/site-content-db";
+import { getFaqContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "./groups.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -54,6 +54,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
         eyebrow={copy.eyebrow}
         title={copy.title}
         lede={copy.lede}
+        cms="pages.groups.header"
         aside={
           <div className={styles.art}>
             <div className={styles.img}>
@@ -111,12 +112,12 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
               );
             })}
           </ul>
-          <p className={styles.small}>{copy.ratesFootnote}</p>
+          <p className={styles.small} data-cms="pages.groups.rates">{copy.ratesFootnote}</p>
         </div>
       </section>
 
       {copy.occasions.length ? (
-        <section className={styles.occasions} aria-labelledby="occ-title">
+        <section className={styles.occasions} aria-labelledby="occ-title" data-cms="pages.groups.occasions">
           <div className="wrap">
             <h2 id="occ-title" className={styles.h2}>
               {copy.occasionsTitle}
@@ -135,7 +136,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
 
       <section className={styles.request} id="request" aria-labelledby="req-title">
         <div className={`wrap ${styles.reqGrid}`}>
-          <div className={styles.reqIntro}>
+          <div className={styles.reqIntro} data-cms="pages.groups.steps">
             <h2 id="req-title" className={styles.h2}>
               {copy.stepsTitle}
             </h2>

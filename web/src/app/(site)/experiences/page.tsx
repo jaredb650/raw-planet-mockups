@@ -8,7 +8,7 @@ import { breadcrumbJsonLd } from "@/components/site/schema";
 import { siteUrl } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
-import { getPagesContent } from "@/lib/site-content-db";
+import { getPagesContent } from "@/lib/site-content-view";
 import styles from "./experiences.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -48,6 +48,7 @@ export default async function ExperiencesPage() {
         eyebrow={copy.eyebrow}
         title={copy.title}
         lede={copy.lede}
+        cms="pages.experiences.header"
       />
 
       <section className={styles.compareWrap} aria-labelledby="compare-title">
@@ -143,7 +144,7 @@ export default async function ExperiencesPage() {
         </div>
       </section>
 
-      <section className={styles.cta} aria-labelledby="cta-title">
+      <section className={styles.cta} aria-labelledby="cta-title" data-cms="pages.experiences.cta">
         <div className={`wrap ${styles.ctaGrid}`}>
           <h2 id="cta-title">{copy.ctaTitle}</h2>
           <p>{copy.ctaBody}</p>

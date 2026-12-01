@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd, eventJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
 import { getUpcomingEvents } from "@/lib/queries/public";
-import { getBusinessContent, getPagesContent } from "@/lib/site-content-db";
+import { getBusinessContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "./events.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -44,6 +44,7 @@ export default async function EventsPage() {
         eyebrow={copy.eyebrow}
         title={copy.title}
         lede={copy.lede}
+        cms="pages.events.header"
         aside={
           <div className={styles.headArt}>
             <div className={styles.headImg}>
@@ -107,7 +108,7 @@ export default async function EventsPage() {
       </section>
 
       {copy.whatHappens.length ? (
-        <section className={styles.how} aria-labelledby="how-title">
+        <section className={styles.how} aria-labelledby="how-title" data-cms="pages.events.what">
           <div className="wrap">
             <h2 id="how-title" className={styles.howTitle}>
               {copy.whatHappensTitle}
@@ -124,7 +125,7 @@ export default async function EventsPage() {
         </section>
       ) : null}
 
-      <section className={styles.next} aria-labelledby="next-title">
+      <section className={styles.next} aria-labelledby="next-title" data-cms="pages.events.cta">
         <div className={`wrap ${styles.nextGrid}`}>
           <div>
             <h2 id="next-title">{copy.ctaTitle}</h2>

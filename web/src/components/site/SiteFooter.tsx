@@ -21,7 +21,7 @@ export function SiteFooter({
               Book an experience
             </Link>
           </p>
-          <p className={styles.bigSide}>
+          <p className={styles.bigSide} data-cms="business.footer">
             {biz.footerTagline}
             {biz.footerLangNote ? <span className={styles.lang}>{biz.footerLangNote}</span> : null}
           </p>
@@ -61,7 +61,7 @@ export function SiteFooter({
             ))}
           </div>
         </div>
-        <div className={styles.legal}>
+        <div className={styles.legal} data-cms="business.legal">
           <span className={styles.legalMark}>
             © {year} {biz.legalName}
           </span>

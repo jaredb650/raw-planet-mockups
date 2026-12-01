@@ -5,7 +5,7 @@ import styles from "@/components/booking/pages.module.css";
 import { GIFT_CARD_MAX_CENTS, GIFT_CARD_MIN_CENTS } from "@/lib/giftcards";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
-import { getPagesContent } from "@/lib/site-content-db";
+import { getPagesContent } from "@/lib/site-content-view";
 import { todayKey } from "@/lib/time";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -39,7 +39,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
             No payment was taken. Try again whenever you&rsquo;re ready.
           </p>
         ) : null}
-        <header className={styles.head}>
+        <header className={styles.head} data-cms="pages.giftCards.header">
           <div>
             <p className="eyebrow">{gc.eyebrow}</p>
             <h1 className={styles.title}>{gc.title}</h1>
@@ -55,7 +55,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
             <h2 className={styles.cardTitle}>Check a balance</h2>
             <GiftCardBalance />
           </div>
-          <div className={styles.cardSoft}>
+          <div className={styles.cardSoft} data-cms="pages.giftCards.time">
             <h2 className={styles.cardTitle}>{gc.giftTimeTitle}</h2>
             <p className="muted">{gc.giftTimeBody}</p>
             <Link href="/book" className="btn btn--ghost btn--sm">

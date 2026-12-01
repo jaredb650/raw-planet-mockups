@@ -21,7 +21,7 @@ import { EXPERIENCE_FAQ } from "@/content/site";
 import { defaultMetaForSlug, isLocalAsset, isOriginalExperienceSlug } from "@/lib/experience-meta";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
-import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-db";
+import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-view";
 import styles from "./experience.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 

@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { FAQ_CATEGORIES } from "@/content/site";
 import { getActiveExperiences } from "@/lib/queries/public";
-import { getFaqContent } from "@/lib/site-content-db";
+import { getFaqContent } from "@/lib/site-content-view";
 import styles from "./faq.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -40,7 +40,7 @@ export default async function FaqPage() {
           ]),
         ]}
       />
-      <PageHeader crumbs={[{ name: "FAQ" }]} title={faqContent.title} lede={faqContent.lede}>
+      <PageHeader crumbs={[{ name: "FAQ" }]} title={faqContent.title} lede={faqContent.lede} cms="faq.header">
         <div className={styles.search}>
           <FaqSearch scopeId="faq-all" />
         </div>
@@ -59,7 +59,7 @@ export default async function FaqPage() {
             ))}
           </ul>
         </nav>
-        <div id="faq-all" className={styles.groups}>
+        <div id="faq-all" className={styles.groups} data-cms="faq.entries">
           {groups.map((g) => (
             <section key={g.id} id={g.id} className={styles.group} aria-labelledby={`${g.id}-title`} data-faq-group="">
               <h2 id={`${g.id}-title`} className={styles.h2}>
@@ -71,7 +71,7 @@ export default async function FaqPage() {
         </div>
       </div>
 
-      <section className={styles.ask} aria-labelledby="ask-title">
+      <section className={styles.ask} aria-labelledby="ask-title" data-cms="faq.ask">
         <div className={`wrap ${styles.askGrid}`}>
           <h2 id="ask-title">{faqContent.askTitle}</h2>
           <p>{faqContent.askBody}</p>

@@ -8,7 +8,7 @@ import { MAX_CUSTOMER_RESCHEDULES, getBookingForCustomer } from "@/lib/booking/s
 import { refundForCancellation } from "@/lib/booking/pricing";
 import { BUSINESS } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
-import { getBusinessContent } from "@/lib/site-content-db";
+import { getBusinessContent } from "@/lib/site-content-view";
 import { fmt, fmtDateLong, fmtTime } from "@/lib/time";
 import { bookingCalendarEvent } from "@/components/booking/server/calendar-event";
 import { BookingDetails } from "@/components/booking/server/BookingDetails";

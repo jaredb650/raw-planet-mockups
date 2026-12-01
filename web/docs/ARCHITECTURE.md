@@ -35,6 +35,18 @@ Abandoned checkouts → `expired` (cron + Stripe `checkout.session.expired`).
 **All state changes go through the service.** Routes/actions validate input
 (zod), call the service, and render. Never update `bookings` directly elsewhere.
 
+## Website & legal editor (`/admin/content`)
+
+The owner edits public copy, photos, FAQs, policies and the waiver page by page, beside a live preview of the real page. Nothing a guest sees changes until he publishes, and every publish can be undone.
+
+- **What is editable** is declared once in `src/lib/cms/docs.ts`: each editor page ("doc") lists its groups and fields with a plain-language label, the public page it shows on, and a `region`. The editor form, the "Review your changes" list, the "Edited" markers and the version history are all generated from that. To make something new editable: add the field to the content type and resolver in `src/lib/site-content.ts`, to the zod schema in `src/lib/site-content-validate.ts`, and to a group in `docs.ts`. `tests/unit/cms.test.ts` fails if a field points at nothing or a region has no marker.
+- **Storage** stays in the `settings` key/value table (no migration): `siteContent:<section>` is what the site shows; `siteContentDraft:<section>` is the autosaved draft; `siteContentRev:<section>:<id>` is one `{ meta, data }` row per publish or restore (pruned to 60 entries / 16 MB per section, never below 8); `siteContentReview:<section>` records when a lawyer last reviewed the legal wording. All writes go through `src/lib/cms/store.ts`; `site-content-db.ts` is read-only.
+- **Several editor pages can share one stored section** (Experiences, Groups, Events, Contact, Gift cards, Reviews and Booking pages all live in `pages`). Each doc has `scopes`, the top-level keys it owns; drafts, publishes and restores only ever replace those keys, so restoring one page never rewinds another.
+- **Preview**: the editor frames the real public page with `?rp_preview=draft` (or `v.<doc>.<version>` for a history entry). `src/proxy.ts` turns that into an `x-rp-preview` request header when an admin cookie is present; `src/lib/site-content-view.ts` (used by every `(site)` page) re-verifies the session and then serves the draft. Emails, cron and API routes import `site-content-db` directly, so a draft cannot reach a guest. `next.config.ts` allows same-origin framing only on URLs with that parameter.
+- **Click-to-edit**: public pages carry `data-cms="<region>"` markers. `components/site/PreviewBridge.tsx` (rendered only in preview) outlines the region being edited, reports clicks back to the editor, and switches links and forms off so a preview can never book, pay or send.
+- **Publish rules** (`applyPublishRules` in the store): changing waiver wording bumps the waiver version (signatures keep the exact text signed); changing policy wording moves "Last updated" to today.
+- **Legal wording** shipped in code (`defaultPoliciesContent`, `WAIVER_COPY`) is a starting draft pending a lawyer. The rules it must keep to are in the comment above `defaultPoliciesContent()` and enforced by the "default legal wording stays conservative" tests.
+
 ## Local development with no keys
 
 | Integration | Not configured → |

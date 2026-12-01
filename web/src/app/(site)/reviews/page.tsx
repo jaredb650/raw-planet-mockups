@@ -10,7 +10,7 @@ import { ReviewCard } from "@/components/site/ReviewCard";
 import { breadcrumbJsonLd, businessJsonLd, reviewJsonLd } from "@/components/site/schema";
 import { Stars } from "@/components/site/Stars";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
-import { getBusinessContent, getHomeContent, getHostContent, getPagesContent } from "@/lib/site-content-db";
+import { getBusinessContent, getHomeContent, getHostContent, getPagesContent } from "@/lib/site-content-view";
 import { videoEmbed } from "@/lib/video";
 import styles from "./reviews.module.css";
 import { pageOpenGraph } from "@/lib/seo";
@@ -76,8 +76,9 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
         title={rv.title}
         tone="accent"
         lede={rv.lede}
+        cms="pages.reviews.header"
         aside={
-          <div className={styles.summary}>
+          <div className={styles.summary} data-cms="business.rating">
             <div className={styles.score}>
               <strong className="tabular">{rating.score.toFixed(2)}</strong>
               <span>
@@ -134,7 +135,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                   </figcaption>
                 </figure>
               ))}
-              <div className={styles.videoAsk}>
+              <div className={styles.videoAsk} data-cms="pages.reviews.video">
                 <h3>{rv.videoAskTitle}</h3>
                 <p>{rv.videoAskBody}</p>
                 <Link href="/contact" className="btn btn--ghost btn--sm">
@@ -185,7 +186,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
         </div>
       </section>
 
-      <section className={styles.cta} aria-labelledby="cta-title">
+      <section className={styles.cta} aria-labelledby="cta-title" data-cms="pages.reviews.cta">
         <div className={`wrap ${styles.ctaGrid}`}>
           <h2 id="cta-title">{rv.ctaTitle}</h2>
           <p>{rv.ctaBody}</p>

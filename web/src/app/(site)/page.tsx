@@ -19,7 +19,7 @@ import { PRIVATE_SESSION_CENTS } from "@/content/site";
 import { BUSINESS } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary, getUpcomingEvents } from "@/lib/queries/public";
-import { getAllSiteContent } from "@/lib/site-content-db";
+import { getAllSiteContent } from "@/lib/site-content-view";
 import styles from "./home.module.css";
 import { pageOpenGraph } from "@/lib/seo";
 
@@ -58,7 +58,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <JsonLd data={businessJsonLd(rating, home.heroMainPhoto.src, business, host.fullName || host.name)} />
 
       {/* Hero */}
-      <section data-band="purple" className={styles.hero} aria-labelledby="hero-title">
+      <section data-band="purple" className={styles.hero} aria-labelledby="hero-title" data-cms="home.hero">
         <div className={styles.heroBgWrap}>
           <SiteImage
             src={home.heroMainPhoto.src}
@@ -120,7 +120,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* Experiences */}
       <section data-band="orange" className={styles.exps} id="experiences" aria-labelledby="exps-title">
         <div className="wrap">
-          <div className={styles.expsHead}>
+          <div className={styles.expsHead} data-cms="home.experiences">
             <h2 id="exps-title">
               {home.experiencesTitle}{" "}
               {home.experiencesTitleAccent ? <span className="tt">{home.experiencesTitleAccent}</span> : null}
@@ -131,7 +131,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Host */}
-      <section data-band="sand" className={styles.host} id="alex" aria-labelledby="alex-title">
+      <section data-band="sand" className={styles.host} id="alex" aria-labelledby="alex-title" data-cms="host.profile">
         <div className={`wrap ${styles.hostGrid}`}>
           <div className={styles.hostPhoto}>
             <div className={styles.hostImg}>
@@ -170,7 +170,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Reviews */}
-      <section data-band="purple" className={styles.reviews} id="reviews" aria-labelledby="reviews-title">
+      <section data-band="purple" className={styles.reviews} id="reviews" aria-labelledby="reviews-title" data-cms="home.reviews">
         <div className="wrap">
           <div className={styles.head}>
             <div className={styles.reviewsTitle}>
@@ -244,7 +244,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* Booking */}
       <section data-band="green" className={styles.book} id="book" aria-labelledby="book-title">
         <div className="wrap">
-          <div className={styles.head}>
+          <div className={styles.head} data-cms="home.booking">
             <div>
               <h2 id="book-title">
                 {home.bookingTitle}{" "}
@@ -258,7 +258,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Gifts & groups */}
-      <section data-band="sand" className={styles.extras} aria-label="Gift cards and groups">
+      <section data-band="sand" className={styles.extras} aria-label="Gift cards and groups" data-cms="home.extras">
         <div className={`wrap ${styles.extrasGrid}`}>
           <div className={`${styles.extra} ${styles.extraGift}`}>
             <div>
@@ -305,7 +305,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* Community */}
-      <section data-band="purple" className={styles.community} id="community" aria-labelledby="community-title">
+      <section data-band="purple" className={styles.community} id="community" aria-labelledby="community-title" data-cms="home.community">
         <div className={`wrap ${styles.communityGrid}`}>
           <div className={styles.communityIntro}>
             <h2 id="community-title">
@@ -342,7 +342,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       {/* FAQ */}
-      <section data-band="orange" className={styles.faq} id="faq" aria-labelledby="faq-title">
+      <section data-band="orange" className={styles.faq} id="faq" aria-labelledby="faq-title" data-cms="home.faq">
         <div className={`wrap ${styles.faqGrid}`}>
           <div>
             <h2 id="faq-title">

@@ -13,6 +13,7 @@ export function PageHeader({
   aside,
   tone = "plain",
   id = "page-title",
+  cms,
 }: {
   title: React.ReactNode;
   eyebrow?: string;
@@ -22,9 +23,11 @@ export function PageHeader({
   aside?: React.ReactNode;
   tone?: "plain" | "mist" | "ink" | "accent";
   id?: string;
+  /** Editor preview marker (see lib/cms/docs.ts). */
+  cms?: string;
 }) {
   return (
-    <header className={styles.head} data-tone={tone} data-band="purple">
+    <header className={styles.head} data-tone={tone} data-band="purple" data-cms={cms}>
       <div className={`wrap ${styles.grid}`} data-aside={aside ? "" : undefined}>
         <div className={styles.copy}>
           {crumbs?.length ? <Breadcrumbs crumbs={crumbs} /> : null}

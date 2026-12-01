@@ -3,8 +3,9 @@ import Link from "next/link";
 import { getExperienceSummary } from "@/components/site/queries";
 import { WaiverForm } from "@/components/site/WaiverForm";
 import { experienceName, fmtDayYear, fmtRange, langOf } from "@/emails/i18n";
+import type { WaiverLangContent } from "@/lib/site-content";
 import { signingState, WAIVER_COPY, type WaiverLang } from "@/lib/waiver";
-import { getWaiverContent } from "@/lib/site-content-db";
+import { getPreviewMode, getWaiverContent } from "@/lib/site-content-view";
 import { countWaivers, getBookingForWaiver } from "@/lib/waiver-token";
 import styles from "./waiver.module.css";
 
@@ -22,8 +23,34 @@ export default async function WaiverPage({
 }) {
   const [{ code }, sp] = await Promise.all([params, searchParams]);
   const token = typeof sp.t === "string" ? sp.t : "";
-  const booking = token ? await getBookingForWaiver(code, token) : undefined;
   const picked = sp.lang === "es" || sp.lang === "en" ? (sp.lang as WaiverLang) : null;
+
+  // Admin → Website & legal preview: the wording on a sample signing page.
+  if (code === "preview" && (await getPreviewMode())) {
+    const lang = picked ?? "en";
+    const waiver = await getWaiverContent();
+    const c = waiver[lang];
+    return (
+      <Shell lang={lang} title={WAIVER_COPY[lang].ui.pageTitle} eyebrow={lang === "es" ? "Vista previa · sesión de ejemplo" : "Preview · sample session"}>
+        <p className="lede">{WAIVER_COPY[lang].ui.each}</p>
+        <div className={styles.card}>
+          <WaiverDoc c={c} />
+          <div data-cms="waiver.form">
+            <WaiverForm
+              code="preview"
+              token=""
+              lang={lang}
+              guests={2}
+              signed={0}
+              labels={{ agree: c.agreeLabel, recording: c.recordingLabel, recordingHint: c.recordingHint }}
+            />
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  const booking = token ? await getBookingForWaiver(code, token) : undefined;
 
   if (!booking) {
     const t = WAIVER_COPY[picked ?? "en"].ui;
@@ -70,24 +97,7 @@ export default async function WaiverPage({
         </Link>
       </p>
       <div className={styles.card}>
-        <div className={styles.doc}>
-          <h2>{c.title}</h2>
-          <p>{c.intro}</p>
-          {c.sections.map((s, idx) => (
-            <section key={`${idx}-${s.heading}`}>
-              <h3>{s.heading}</h3>
-              <p>{s.body}</p>
-            </section>
-          ))}
-          <section>
-            <h3>{c.recording.heading}</h3>
-            <p>{c.recording.body}</p>
-          </section>
-          <section>
-            <h3>{c.minor.heading}</h3>
-            <p>{c.minor.body}</p>
-          </section>
-        </div>
+        <WaiverDoc c={c} />
         <WaiverForm
           code={booking.code}
           token={token}
@@ -98,6 +108,33 @@ export default async function WaiverPage({
         />
       </div>
     </Shell>
+  );
+}
+
+function WaiverDoc({ c }: { c: WaiverLangContent }) {
+  return (
+    <div className={styles.doc}>
+      <div data-cms="waiver.intro">
+        <h2>{c.title}</h2>
+        <p>{c.intro}</p>
+      </div>
+      <div data-cms="waiver.clauses">
+        {c.sections.map((s, idx) => (
+          <section key={`${idx}-${s.heading}`}>
+            <h3>{s.heading}</h3>
+            <p>{s.body}</p>
+          </section>
+        ))}
+      </div>
+      <section data-cms="waiver.recording">
+        <h3>{c.recording.heading}</h3>
+        <p>{c.recording.body}</p>
+      </section>
+      <section data-cms="waiver.minor">
+        <h3>{c.minor.heading}</h3>
+        <p>{c.minor.body}</p>
+      </section>
+    </div>
   );
 }
 

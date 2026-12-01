@@ -16,29 +16,36 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   async headers() {
+    const csp = (frameAncestors: "'none'" | "'self'") =>
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
+        "img-src 'self' data: blob: https:",
+        "media-src 'self' https:",
+        "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com",
+        "connect-src 'self' https://challenges.cloudflare.com",
+        "base-uri 'self'",
+        "object-src 'none'",
+        `frame-ancestors ${frameAncestors}`,
+        "form-action 'self' https://checkout.stripe.com",
+      ].join("; ");
     const baseSecurity = [
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self), browsing-topics=()" },
-      {
-        key: "Content-Security-Policy",
-        value: [
-          "default-src 'self'",
-          "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-          "style-src 'self' 'unsafe-inline'",
-          "font-src 'self'",
-          "img-src 'self' data: blob: https:",
-          "media-src 'self' https:",
-          "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com",
-          "connect-src 'self' https://challenges.cloudflare.com",
-          "base-uri 'self'",
-          "object-src 'none'",
-          "frame-ancestors 'none'",
-          "form-action 'self' https://checkout.stripe.com",
-        ].join("; "),
-      },
+      { key: "Content-Security-Policy", value: csp("'none'") },
+    ];
+    // Admin → Website & legal shows the public page in a same-origin frame while editing.
+    // Only this site may frame it, and only on URLs carrying the preview parameter.
+    const editorPreviewFraming = [
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: csp("'self'") },
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      { key: "Cache-Control", value: "no-store, max-age=0" },
     ];
     const privateTokenHeaders = [
       { key: "Referrer-Policy", value: "no-referrer" },
@@ -53,6 +60,7 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: baseSecurity },
+      { source: "/:path*", has: [{ type: "query", key: "rp_preview" }], headers: editorPreviewFraming },
       {
         source: "/admin/:path*",
         headers: [...privateTokenHeaders, { key: "Cache-Control", value: "no-store, max-age=0" }],
