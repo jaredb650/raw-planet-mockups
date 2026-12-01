@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { PublicExperience } from "@/lib/queries/public";
 import { BUSINESS } from "@/lib/config";
+import { isInquiryOnly } from "@/lib/experience-meta";
 import { formatMoney } from "@/lib/money";
 import { fmtTimeRange } from "@/lib/time";
 import { addDays, addMonths, monthOf, shortDate, todayKey, type MonthKey } from "./dates";
@@ -12,6 +13,7 @@ import { MonthCalendar } from "./MonthCalendar";
 import { SlotPicker } from "./SlotPicker";
 import { GuestStepper } from "./GuestStepper";
 import { WaitlistForm } from "./WaitlistForm";
+import { AskAboutDates } from "./AskAboutDates";
 import {
   cancellationLine,
   clampGuests,
@@ -49,6 +51,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
  * Experience tabs → month calendar → session type → start times → guests → continue.
  * Picks the first open day automatically and skips ahead to the next month
  * when the current one is fully booked. Continue goes to /book/[slug].
+ * An experience whose online booking is switched off shows an "ask about dates" form in place of all that.
  */
 export function BookingPicker({
   experiences,
@@ -99,7 +102,9 @@ export function BookingPicker({
   const privateRate = exp ? privateRateOf(exp) : null;
   const effectivePrivate = Boolean(isPrivate && privateRate);
 
-  const avail = useAvailability({ slug: exp?.slug ?? null, duration, month, isPrivate: effectivePrivate });
+  // Dates aren't set for this one yet: no calendar to load, guests ask instead.
+  const inquiryOnly = exp ? isInquiryOnly(exp) : false;
+  const avail = useAvailability({ slug: inquiryOnly ? null : (exp?.slug ?? null), duration, month, isPrivate: effectivePrivate });
   const loading = avail.status === "loading" || avail.status === "idle";
 
   // Adjusting state during render (not in an effect) so the skip happens before paint.
@@ -222,7 +227,7 @@ export function BookingPicker({
               <span>
                 {e.shortName}
                 <small>
-                  {fromPriceLabel(e)}
+                  {isInquiryOnly(e) ? "Ask about dates" : fromPriceLabel(e)}
                   {e.isPlaceholder ? (
                     <>
                       {" "}
@@ -254,194 +259,200 @@ export function BookingPicker({
         role={multi ? "tabpanel" : undefined}
         aria-labelledby={multi ? `${uid}-tab-${exp.slug}` : undefined}
       >
-        <MonthCalendar
-          month={month}
-          minMonth={minMonth}
-          maxMonth={maxMonth}
-          onMonthChange={(m) => {
-            setAuto((a) => ({ ...a, navigated: true }));
-            setMonth(m);
-            setPickedStart(null);
-          }}
-          selected={date}
-          onSelect={(k) => {
-            setPickedDate(k);
-            setPickedStart(null);
-          }}
-          days={avail.days}
-          loading={loading}
-          today={today}
-        />
+        {inquiryOnly ? (
+          <AskAboutDates key={exp.slug} experience={exp} />
+        ) : (
+          <>
+            <MonthCalendar
+              month={month}
+              minMonth={minMonth}
+              maxMonth={maxMonth}
+              onMonthChange={(m) => {
+                setAuto((a) => ({ ...a, navigated: true }));
+                setMonth(m);
+                setPickedStart(null);
+              }}
+              selected={date}
+              onSelect={(k) => {
+                setPickedDate(k);
+                setPickedStart(null);
+              }}
+              days={avail.days}
+              loading={loading}
+              today={today}
+            />
 
-        <div className={styles.side}>
-          {privateRate ? (
-            <div>
-              <h4 className={styles.sideTitle} id={`${uid}-mode`}>
-                Session type
-              </h4>
-              <div className={styles.modeGrid} role="group" aria-labelledby={`${uid}-mode`}>
-                <button
-                  type="button"
-                  className={styles.modeBtn}
-                  aria-pressed={!effectivePrivate}
-                  onClick={() => setSessionPrivate(false)}
-                >
-                  <span>Shared</span>
-                  <span className={styles.modeRate}>{fromPriceLabel(exp)}</span>
-                  <small>May include other guests</small>
-                </button>
-                <button
-                  type="button"
-                  className={styles.modeBtn}
-                  aria-pressed={effectivePrivate}
-                  onClick={() => setSessionPrivate(true)}
-                >
-                  <span>Private</span>
-                  <span className={styles.modeRate}>From {formatMoney(privateRate)}</span>
-                  <small>Entire studio to yourselves</small>
-                </button>
-              </div>
-              {effectivePrivate ? (
-                <p className={styles.modeNote}>
-                  Reserves the whole slot exclusively for your group. Only open times with no other bookings are shown.
+            <div className={styles.side}>
+              {privateRate ? (
+                <div>
+                  <h4 className={styles.sideTitle} id={`${uid}-mode`}>
+                    Session type
+                  </h4>
+                  <div className={styles.modeGrid} role="group" aria-labelledby={`${uid}-mode`}>
+                    <button
+                      type="button"
+                      className={styles.modeBtn}
+                      aria-pressed={!effectivePrivate}
+                      onClick={() => setSessionPrivate(false)}
+                    >
+                      <span>Shared</span>
+                      <span className={styles.modeRate}>{fromPriceLabel(exp)}</span>
+                      <small>May include other guests</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.modeBtn}
+                      aria-pressed={effectivePrivate}
+                      onClick={() => setSessionPrivate(true)}
+                    >
+                      <span>Private</span>
+                      <span className={styles.modeRate}>From {formatMoney(privateRate)}</span>
+                      <small>Entire studio to yourselves</small>
+                    </button>
+                  </div>
+                  {effectivePrivate ? (
+                    <p className={styles.modeNote}>
+                      Reserves the whole slot exclusively for your group. Only open times with no other bookings are shown.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {durations.length > 1 ? (
+                <div>
+                  <h4 className={styles.sideTitle} id={`${uid}-dur`}>
+                    How long?
+                  </h4>
+                  <div className={styles.chips} role="group" aria-labelledby={`${uid}-dur`}>
+                    {durations.map((o) => {
+                      const c = durationChip(exp, o.minutes, effectivePrivate);
+                      return (
+                        <button
+                          key={o.minutes}
+                          type="button"
+                          className={styles.chip}
+                          aria-pressed={o.minutes === duration}
+                          onClick={() => {
+                            setDuration(o.minutes);
+                            setPickedStart(null);
+                          }}
+                        >
+                          {c.title}
+                          <small>{c.price}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {avail.status === "error" ? (
+                <div className="notice notice--danger" role="alert">
+                  {avail.error}{" "}
+                  <button type="button" className={`link ${styles.linkBtn}`} onClick={avail.reload}>
+                    Try again
+                  </button>
+                </div>
+              ) : null}
+              {avail.calendarError ? (
+                <p className={`notice ${styles.softNotice}`}>
+                  We couldn&rsquo;t double-check the live calendar just now. We confirm your time again at checkout.
                 </p>
               ) : null}
-            </div>
-          ) : null}
 
-          {durations.length > 1 ? (
-            <div>
-              <h4 className={styles.sideTitle} id={`${uid}-dur`}>
-                How long?
-              </h4>
-              <div className={styles.chips} role="group" aria-labelledby={`${uid}-dur`}>
-                {durations.map((o) => {
-                  const c = durationChip(exp, o.minutes, effectivePrivate);
-                  return (
-                    <button
-                      key={o.minutes}
-                      type="button"
-                      className={styles.chip}
-                      aria-pressed={o.minutes === duration}
-                      onClick={() => {
-                        setDuration(o.minutes);
-                        setPickedStart(null);
-                      }}
-                    >
-                      {c.title}
-                      <small>{c.price}</small>
-                    </button>
-                  );
-                })}
+              {date && state === "full" ? (
+                <WaitlistForm key={`${exp.slug}-${date}`} experience={exp.slug} date={date} guests={guests} />
+              ) : (
+                <SlotPicker
+                  slots={day?.slots ?? []}
+                  selected={start}
+                  onSelect={(iso) => {
+                    setPickedStart(iso);
+                    const left = seatsOf(iso);
+                    if (!effectivePrivate && left && guests > left) setGuests(left);
+                  }}
+                  loading={loading}
+                  priceOf={
+                    priced
+                      ? (s) => {
+                          const cents = slotSubtotal(s.adjustPercent);
+                          return cents === null ? null : { price: formatMoney(cents), label: (s.adjustPercent ?? 0) < 0 ? copy.offPeak : undefined };
+                        }
+                      : undefined
+                  }
+                  priceNote={priced ? copy.note : undefined}
+                  emptyText={
+                    avail.status === "ready" && !date
+                      ? effectivePrivate
+                        ? "No open private times this month. Try Shared or check next month."
+                        : "No open times this month. Try the next one."
+                      : "Pick a day on the calendar to see what's open."
+                  }
+                />
+              )}
+
+              <GuestStepper
+                value={guests}
+                min={minGuestsFor(exp, effectivePrivate)}
+                max={effectivePrivate ? exp.maxGuests : Math.min(exp.maxGuests, startSlot?.seatsLeft ?? exp.maxGuests)}
+                onChange={setGuests}
+                hint={
+                  !effectivePrivate && startSlot?.seatsLeft
+                    ? `${startSlot.seatsLeft} ${startSlot.seatsLeft === 1 ? "spot" : "spots"} left at this time`
+                    : groupHint(exp, effectivePrivate)
+                }
+              />
+
+              <div className={styles.summary} data-sticky={!compact || undefined}>
+                <div className={styles.summaryLine} aria-live="polite">
+                  {summary}
+                </div>
+                <div className={styles.total}>
+                  <span>
+                    {fromCents === null ? "Total" : "From"}
+                    {quote && !priced ? (
+                      effectivePrivate ? (
+                        <small className="muted">
+                          {" "}
+                          {quote.privateBuyoutApplied
+                            ? "Private buyout"
+                            : exp.pricingMode === "per_person"
+                              ? `${formatMoney((quote.baseCents - quote.extraTimeCents) / guests)} × ${guests} · Private`
+                              : "Private session"}
+                          {quote.extraTimeCents > 0 ? ` + ${formatMoney(quote.extraTimeCents)}` : ""}
+                        </small>
+                      ) : exp.pricingMode === "per_person" && (guests > 1 || quote.extraTimeCents > 0) ? (
+                        <small className="muted">
+                          {" "}
+                          {formatMoney((quote.baseCents - quote.extraTimeCents) / guests)} × {guests}
+                          {quote.extraTimeCents > 0 ? ` + ${formatMoney(quote.extraTimeCents)}` : ""}
+                        </small>
+                      ) : null
+                    ) : null}
+                  </span>
+                  <strong className="tabular">{quote ? formatMoney(fromCents ?? quote.subtotalCents) : "—"}</strong>
+                </div>
+                {href ? (
+                  <Link href={href} className={`btn btn--accent btn--block ${styles.cta}`}>
+                    {ctaLabel}
+                  </Link>
+                ) : (
+                  <button type="button" className={`btn btn--accent btn--block ${styles.cta}`} disabled>
+                    {ctaLabel}
+                  </button>
+                )}
+                <p className={styles.fine}>
+                  {cancellationLine(exp)}
+                  <span className={styles.fineMore}> You won&rsquo;t be charged until the next step. Secure payment by Stripe.</span>
+                </p>
+                <p className={styles.rating}>
+                  <span aria-hidden="true">★</span> {BUSINESS.airbnbRating.score.toFixed(2)} from {BUSINESS.airbnbRating.count} Airbnb
+                  reviews · <Link href="/gift-cards" className="link">Gift cards</Link>
+                </p>
               </div>
             </div>
-          ) : null}
-
-          {avail.status === "error" ? (
-            <div className="notice notice--danger" role="alert">
-              {avail.error}{" "}
-              <button type="button" className={`link ${styles.linkBtn}`} onClick={avail.reload}>
-                Try again
-              </button>
-            </div>
-          ) : null}
-          {avail.calendarError ? (
-            <p className={`notice ${styles.softNotice}`}>
-              We couldn&rsquo;t double-check the live calendar just now. We confirm your time again at checkout.
-            </p>
-          ) : null}
-
-          {date && state === "full" ? (
-            <WaitlistForm key={`${exp.slug}-${date}`} experience={exp.slug} date={date} guests={guests} />
-          ) : (
-            <SlotPicker
-              slots={day?.slots ?? []}
-              selected={start}
-              onSelect={(iso) => {
-                setPickedStart(iso);
-                const left = seatsOf(iso);
-                if (!effectivePrivate && left && guests > left) setGuests(left);
-              }}
-              loading={loading}
-              priceOf={
-                priced
-                  ? (s) => {
-                      const cents = slotSubtotal(s.adjustPercent);
-                      return cents === null ? null : { price: formatMoney(cents), label: (s.adjustPercent ?? 0) < 0 ? copy.offPeak : undefined };
-                    }
-                  : undefined
-              }
-              priceNote={priced ? copy.note : undefined}
-              emptyText={
-                avail.status === "ready" && !date
-                  ? effectivePrivate
-                    ? "No open private times this month. Try Shared or check next month."
-                    : "No open times this month. Try the next one."
-                  : "Pick a day on the calendar to see what's open."
-              }
-            />
-          )}
-
-          <GuestStepper
-            value={guests}
-            min={minGuestsFor(exp, effectivePrivate)}
-            max={effectivePrivate ? exp.maxGuests : Math.min(exp.maxGuests, startSlot?.seatsLeft ?? exp.maxGuests)}
-            onChange={setGuests}
-            hint={
-              !effectivePrivate && startSlot?.seatsLeft
-                ? `${startSlot.seatsLeft} ${startSlot.seatsLeft === 1 ? "spot" : "spots"} left at this time`
-                : groupHint(exp, effectivePrivate)
-            }
-          />
-
-          <div className={styles.summary} data-sticky={!compact || undefined}>
-            <div className={styles.summaryLine} aria-live="polite">
-              {summary}
-            </div>
-            <div className={styles.total}>
-              <span>
-                {fromCents === null ? "Total" : "From"}
-                {quote && !priced ? (
-                  effectivePrivate ? (
-                    <small className="muted">
-                      {" "}
-                      {quote.privateBuyoutApplied
-                        ? "Private buyout"
-                        : exp.pricingMode === "per_person"
-                          ? `${formatMoney((quote.baseCents - quote.extraTimeCents) / guests)} × ${guests} · Private`
-                          : "Private session"}
-                      {quote.extraTimeCents > 0 ? ` + ${formatMoney(quote.extraTimeCents)}` : ""}
-                    </small>
-                  ) : exp.pricingMode === "per_person" && (guests > 1 || quote.extraTimeCents > 0) ? (
-                    <small className="muted">
-                      {" "}
-                      {formatMoney((quote.baseCents - quote.extraTimeCents) / guests)} × {guests}
-                      {quote.extraTimeCents > 0 ? ` + ${formatMoney(quote.extraTimeCents)}` : ""}
-                    </small>
-                  ) : null
-                ) : null}
-              </span>
-              <strong className="tabular">{quote ? formatMoney(fromCents ?? quote.subtotalCents) : "—"}</strong>
-            </div>
-            {href ? (
-              <Link href={href} className={`btn btn--accent btn--block ${styles.cta}`}>
-                {ctaLabel}
-              </Link>
-            ) : (
-              <button type="button" className={`btn btn--accent btn--block ${styles.cta}`} disabled>
-                {ctaLabel}
-              </button>
-            )}
-            <p className={styles.fine}>
-              {cancellationLine(exp)}
-              <span className={styles.fineMore}> You won&rsquo;t be charged until the next step. Secure payment by Stripe.</span>
-            </p>
-            <p className={styles.rating}>
-              <span aria-hidden="true">★</span> {BUSINESS.airbnbRating.score.toFixed(2)} from {BUSINESS.airbnbRating.count} Airbnb
-              reviews · <Link href="/gift-cards" className="link">Gift cards</Link>
-            </p>
-          </div>
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

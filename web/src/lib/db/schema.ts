@@ -539,7 +539,7 @@ export const eventRsvps = pgTable(
 export const inquiries = pgTable("inquiries", {
   id: id(),
   kind: text("kind")
-    .$type<"group" | "private_event" | "corporate" | "general" | "press">()
+    .$type<"group" | "private_event" | "corporate" | "general" | "press" | "dates">()
     .notNull()
     .default("general"),
   name: text("name").notNull(),

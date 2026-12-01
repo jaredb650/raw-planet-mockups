@@ -61,6 +61,7 @@ export default async function EditExperiencePage({
         sub={
           <>
             {x.active ? <Pill tone="success">Live</Pill> : <Pill tone="neutral">Hidden</Pill>}{" "}
+            {meta.inquiryOnly ? <Pill tone="warning">Ask about dates</Pill> : null}{" "}
             <a className={a.ext} href={`/experiences/${x.slug}`} target="_blank" rel="noreferrer">
               /experiences/{x.slug}
             </a>
@@ -83,6 +84,16 @@ export default async function EditExperiencePage({
               <span>
                 <strong>Live on website</strong>
                 <span className={a.cellSub}>Untick to hide it from the site and stop new bookings. Existing bookings stay.</span>
+              </span>
+            </label>
+            <label className={a.check}>
+              <input type="checkbox" name="onlineBooking" defaultChecked={!meta.inquiryOnly} />
+              <span>
+                <strong>Guests can book online</strong>
+                <span className={a.cellSub}>
+                  Untick while the dates aren’t set. The page stays on the site, but instead of the calendar guests see an “Ask about dates” form.
+                  Their requests land in Inquiries, and you can still add a booking yourself. Tick it again when the calendar is ready.
+                </span>
               </span>
             </label>
             <label className={a.check}>

@@ -7,7 +7,18 @@ import styles from "./StickyBookBar.module.css";
  * Phone-only bottom bar with the price and a "Check dates" jump. Hides itself
  * while the booking section is on screen so it never covers the widget.
  */
-export function StickyBookBar({ price, unit, targetId = "book" }: { price: string; unit: string; targetId?: string }) {
+export function StickyBookBar({
+  price,
+  unit,
+  targetId = "book",
+  label = "Check dates",
+}: {
+  price: string;
+  unit: string;
+  targetId?: string;
+  /** Button wording; "Ask about dates" when the experience's online booking is switched off. */
+  label?: string;
+}) {
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
@@ -36,7 +47,7 @@ export function StickyBookBar({ price, unit, targetId = "book" }: { price: strin
         <span>{unit}</span>
       </p>
       <a href={`#${targetId}`} className="btn btn--accent" tabIndex={hidden ? -1 : undefined}>
-        Check dates
+        {label}
       </a>
     </div>
   );

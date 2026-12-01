@@ -211,12 +211,14 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
       perfectFor: lines(fd, "perfectFor").slice(0, 12),
       flowTitle: str(fd, "flowTitle").slice(0, 100) || "How the session goes",
       faqs,
+      inquiryOnly: !bool(fd, "onlineBooking"),
       customized: true,
     });
 
     // The public pages read experiences too.
     revalidatePath("/", "layout");
-    return values.active ? "Saved. Live on the website." : "Saved. Hidden from the website.";
+    if (!values.active) return "Saved. Hidden from the website.";
+    return bool(fd, "onlineBooking") ? "Saved. Live on the website." : "Saved. Live on the website, with “Ask about dates” instead of the calendar.";
   });
 }
 

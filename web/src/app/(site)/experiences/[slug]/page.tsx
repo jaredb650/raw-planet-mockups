@@ -18,7 +18,7 @@ import { StickyBookBar } from "@/components/site/StickyBookBar";
 import { Breadcrumbs } from "@/components/site/PageHeader";
 import { SiteImage } from "@/components/site/SiteImage";
 import { EXPERIENCE_FAQ } from "@/content/site";
-import { defaultMetaForSlug, isLocalAsset, isOriginalExperienceSlug } from "@/lib/experience-meta";
+import { defaultMetaForSlug, isInquiryOnly, isLocalAsset, isOriginalExperienceSlug } from "@/lib/experience-meta";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
 import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-view";
@@ -80,6 +80,9 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
       })();
   const others = experiences.filter((x) => x.slug !== e.slug);
   const isGroupOnly = e.minGuests >= 5;
+  // Online booking is off (dates not set yet): every "check dates" on the page becomes "ask about dates".
+  const askOnly = isInquiryOnly(e);
+  const datesCta = askOnly ? "Ask about dates" : "Check dates";
   const paragraphs = (e.description || e.summary).split(/\n{2,}/).filter(Boolean);
   const age = ageLabel(e);
   const extraHour = extraHourCents(e);
@@ -257,14 +260,24 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
                 </>
               )}
               {isGroupOnly ? (
-                <p className={styles.groupNote}>
-                  Shared sessions start at {e.minGuests} guests and hold up to {e.maxGuests}. Want the room exclusively for a smaller group? Toggle{" "}
-                  <strong>Private</strong> on the calendar below, or{" "}
-                  <Link href={`/groups?experience=${e.slug}`} className="link">
-                    send a custom inquiry
-                  </Link>{" "}
-                  for larger groups or corporate events.
-                </p>
+                askOnly ? (
+                  <p className={styles.groupNote}>
+                    Shared sessions start at {e.minGuests} guests and hold up to {e.maxGuests}. Coming with fewer, or want the room to yourselves?{" "}
+                    <a href="#book" className="link">
+                      Tell us below
+                    </a>{" "}
+                    and we&rsquo;ll work it out.
+                  </p>
+                ) : (
+                  <p className={styles.groupNote}>
+                    Shared sessions start at {e.minGuests} guests and hold up to {e.maxGuests}. Want the room exclusively for a smaller group? Toggle{" "}
+                    <strong>Private</strong> on the calendar below, or{" "}
+                    <Link href={`/groups?experience=${e.slug}`} className="link">
+                      send a custom inquiry
+                    </Link>{" "}
+                    for larger groups or corporate events.
+                  </p>
+                )
               ) : null}
             </section>
           ) : null}
@@ -322,19 +335,27 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
               </li>
             </ul>
             <a href="#book" className="btn btn--accent btn--block">
-              Check dates
+              {datesCta}
             </a>
-            <ul className={styles.assure}>
-              <li>Book shared or private directly online</li>
-              <li>Free cancellation up to {e.cancellationHours}h before</li>
-              <li>Move your booking yourself, online</li>
-            </ul>
+            {askOnly ? (
+              <ul className={styles.assure}>
+                <li>Dates are being scheduled now</li>
+                <li>Tell us when suits you and how many of you</li>
+                <li>Nothing to pay until a date is set</li>
+              </ul>
+            ) : (
+              <ul className={styles.assure}>
+                <li>Book shared or private directly online</li>
+                <li>Free cancellation up to {e.cancellationHours}h before</li>
+                <li>Move your booking yourself, online</li>
+              </ul>
+            )}
             <p className={styles.giftLine}>
               <Link href="/gift-cards" className="link">
                 Give it as a gift
               </Link>
               {" · "}
-              {privateCents ? (
+              {privateCents && !askOnly ? (
                 <Link href={`/book/${e.slug}?private=1`} className="link">
                   Book private
                 </Link>
@@ -353,11 +374,15 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
         <div className="wrap">
           <div className={styles.bookHead}>
             <div>
-              <p className="eyebrow">Find your time</p>
-              <h2 id="book-title">{isGroupOnly ? "Pick a date for your group" : "Pick a date and time"}</h2>
+              <p className="eyebrow">{askOnly ? "Dates coming soon" : "Find your time"}</p>
+              <h2 id="book-title">{askOnly ? "Be first to hear about dates" : isGroupOnly ? "Pick a date for your group" : "Pick a date and time"}</h2>
             </div>
             <p>
-              Times are shown in New York time. You&rsquo;ll see the total before you pay, and you can move or cancel from your confirmation email.
+              {askOnly ? (
+                <>The calendar for this experience isn&rsquo;t open yet. Leave your details and you&rsquo;ll hear from us before dates go public.</>
+              ) : (
+                <>Times are shown in New York time. You&rsquo;ll see the total before you pay, and you can move or cancel from your confirmation email.</>
+              )}
             </p>
           </div>
           <BookingSlot experiences={experiences} initialSlug={e.slug} compact />
@@ -445,7 +470,7 @@ export default async function ExperiencePage({ params }: PageProps<"/experiences
         </section>
       ) : null}
 
-      <StickyBookBar price={priceLabel(e).replace(/ per .*$/, "")} unit={priceUnit(e)} />
+      <StickyBookBar price={priceLabel(e).replace(/ per .*$/, "")} unit={priceUnit(e)} label={datesCta} />
     </div>
   );
 }

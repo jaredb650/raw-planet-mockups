@@ -6,7 +6,8 @@ import { firstName, type Lang } from "../i18n";
 import { ACCENTS, C } from "../theme";
 import type { EmailOutput } from "../types";
 
-export type InquiryKind = "group" | "private_event" | "corporate" | "general" | "press";
+/** "dates": sent from an experience whose online booking is off, asking when it runs. */
+export type InquiryKind = "group" | "private_event" | "corporate" | "general" | "press" | "dates";
 
 export type InquiryView = {
   lang: Lang;
@@ -33,6 +34,7 @@ const KIND: Record<InquiryKind, { en: string; es: string }> = {
   corporate: { en: "Team / corporate", es: "Empresa / equipo" },
   general: { en: "Question", es: "Consulta" },
   press: { en: "Press", es: "Prensa" },
+  dates: { en: "Date request", es: "Consulta de fechas" },
 };
 
 export function inquiryAutoReplyEmail(v: InquiryView): EmailOutput {
@@ -56,13 +58,22 @@ export function inquiryAutoReplyEmail(v: InquiryView): EmailOutput {
           v.groupSize ? { label: es ? "Tamaño del grupo" : "Group size", value: String(v.groupSize) } : null,
         ]}
       />
-      <P>
-        {es ? (
-          <>Mientras tanto, quizá encuentres tu respuesta en las <A href={v.faqUrl}>preguntas frecuentes</A>. Y si tu grupo cabe en una sesión normal, puedes <A href={v.bookUrl}>reservar directamente</A>.</>
-        ) : (
-          <>Meanwhile, your answer might already be in the <A href={v.faqUrl}>FAQ</A>. And if your group fits a regular session, you can <A href={v.bookUrl}>book it directly</A>.</>
-        )}
-      </P>
+      {v.kind === "dates" ? (
+        // Online booking is off for this experience, so there is nothing to "book directly" yet.
+        <P>
+          {es
+            ? "Estamos cerrando las fechas de esta experiencia. Te escribimos en cuanto haya una que te funcione."
+            : "We're setting the dates for this one right now. We'll write as soon as there's one that works for you."}
+        </P>
+      ) : (
+        <P>
+          {es ? (
+            <>Mientras tanto, quizá encuentres tu respuesta en las <A href={v.faqUrl}>preguntas frecuentes</A>. Y si tu grupo cabe en una sesión normal, puedes <A href={v.bookUrl}>reservar directamente</A>.</>
+          ) : (
+            <>Meanwhile, your answer might already be in the <A href={v.faqUrl}>FAQ</A>. And if your group fits a regular session, you can <A href={v.bookUrl}>book it directly</A>.</>
+          )}
+        </P>
+      )}
       <P small muted>{es ? "¿Quieres añadir algo? Responde a este correo." : "Want to add something? Just reply to this email."}</P>
       <NoteFromAlex accent={ACCENTS.brand.strong} signoff={signoff(v.lang)}>
         {es ? "¡Qué bueno que escribiste! Hablamos pronto." : "Really glad you reached out. Talk soon."}

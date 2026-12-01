@@ -10,7 +10,7 @@ import { sendInquiryEmails } from "@/lib/email/notify";
 import { cleanPhone } from "@/lib/phone";
 
 const Body = z.object({
-  kind: z.enum(["group", "private_event", "corporate", "general", "press"]).default("general"),
+  kind: z.enum(["group", "private_event", "corporate", "general", "press", "dates"]).default("general"),
   name: z.string({ error: "Please add your name." }).trim().min(1, { error: "Please add your name." }).max(120),
   email: z.email({ error: "Please check your email address." }).trim().toLowerCase().max(200),
   phone: z.string().max(60).optional().transform((v) => (v ? cleanPhone(v).slice(0, 40) || null : null)),

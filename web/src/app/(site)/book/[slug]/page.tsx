@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getAvailability, getExperienceBySlugOrId } from "@/lib/booking/availability";
 import { expireBooking, getBookingForCustomer } from "@/lib/booking/service";
+import { isInquiryOnly } from "@/lib/experience-meta";
 import { getPublicExperience } from "@/lib/queries/public";
 import { getWaiverContent } from "@/lib/site-content-db";
 import { localDateKey } from "@/lib/time";
@@ -46,6 +47,8 @@ export default async function BookExperiencePage({ params, searchParams }: Props
     notice = "No payment was taken and your spot was released. Pick a time again whenever you're ready.";
   }
 
+  // Online booking is switched off: the picker below shows the "ask about dates" form, and a time in the URL is ignored.
+  const askOnly = isInquiryOnly(experience);
   const privateParam = one(sp.private);
   const isPrivate = (privateParam === "1" || privateParam === "true") && Boolean(privateRateOf(experience));
   const durationParam = Number(one(sp.duration));
@@ -60,7 +63,7 @@ export default async function BookExperiencePage({ params, searchParams }: Props
 
   // A specific time was chosen: re-check it's still free before asking for details.
   let slot: { start: string; end: string; adjustPercent?: number; seatsLeft?: number } | null = null;
-  if (!cancelled && startDate && !Number.isNaN(startDate.getTime())) {
+  if (!askOnly && !cancelled && startDate && !Number.isNaN(startDate.getTime())) {
     dateKey = localDateKey(startDate);
     const db = await getDb();
     const full = await getExperienceBySlugOrId(db, experience.slug);
@@ -131,8 +134,8 @@ export default async function BookExperiencePage({ params, searchParams }: Props
       <div className="wrap">
         <header className={styles.head}>
           <div>
-            <p className="eyebrow">Book {experience.shortName.toLowerCase()}</p>
-            <h1 className={styles.title}>Pick a time</h1>
+            <p className="eyebrow">{askOnly ? "Dates coming soon" : `Book ${experience.shortName.toLowerCase()}`}</p>
+            <h1 className={styles.title}>{askOnly ? "Ask about dates" : "Pick a time"}</h1>
           </div>
           <p className="lede">
             {experience.name}.{" "}

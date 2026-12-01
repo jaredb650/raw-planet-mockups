@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { isLocalAsset } from "@/lib/experience-meta";
+import { isInquiryOnly, isLocalAsset } from "@/lib/experience-meta";
 import type { PublicExperience } from "@/lib/queries/public";
 import { quickFacts, themeOf } from "./format";
 import { LoopVideo } from "./LoopVideo";
@@ -37,6 +37,7 @@ function ExperienceRow({ e, index, pickable }: { e: PublicExperience; index: num
   const clip = phoneClipFor(e);
   const facts = quickFacts(e);
   const flip = index % 2 === 1;
+  const datesCta = isInquiryOnly(e) ? "Ask about dates" : "Check dates";
 
   return (
     <article className={styles.row} data-theme={theme} data-flip={flip || undefined} aria-labelledby={`exp-${e.slug}`}>
@@ -77,11 +78,11 @@ function ExperienceRow({ e, index, pickable }: { e: PublicExperience; index: num
         <div className={styles.ctas}>
           {pickable ? (
             <PickExperienceLink slug={e.slug} className="btn btn--accent">
-              Check dates
+              {datesCta}
             </PickExperienceLink>
           ) : (
             <Link href={`/experiences/${e.slug}#book`} className="btn btn--accent">
-              Check dates
+              {datesCta}
             </Link>
           )}
           <Link href={`/experiences/${e.slug}`} className="btn btn--ghost">

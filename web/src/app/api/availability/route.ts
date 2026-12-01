@@ -13,7 +13,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { getAvailability, getExperienceBySlugOrId } from "@/lib/booking/availability";
 import { adjustedCents, durationPrice, isHigherPriceSlot } from "@/lib/booking/pricing";
-import { getBookingForCustomer } from "@/lib/booking/service";
+import { INQUIRY_ONLY_MESSAGE, getBookingForCustomer } from "@/lib/booking/service";
 import { getExperienceMeta } from "@/lib/experience-meta-db";
 import { addDaysKey } from "@/lib/time";
 import { LIMITS, clientIp, dateKeySchema, fieldErrors, jsonError, rateLimit, tooMany } from "../_lib/http";
@@ -65,6 +65,9 @@ export async function GET(req: NextRequest) {
   }
 
   const isPrivate = ownBooking ? ownBooking.isPrivate : q.private === "1" || q.private === "true";
+  const meta = await getExperienceMeta(experience.id, experience.slug);
+  // Online booking is switched off for this experience. Guests moving a booking they already hold still see times.
+  if (meta.inquiryOnly && !ownBooking) return jsonError(409, INQUIRY_ONLY_MESSAGE);
 
   const { days, calendarError } = await getAvailability({
     experience,
@@ -76,9 +79,8 @@ export async function GET(req: NextRequest) {
     isPrivate,
   });
   const durOpt = experience.durationOptions.find((o) => o.minutes === q.duration);
-  const meta = isPrivate && !ownBooking ? await getExperienceMeta(experience.id, experience.slug) : null;
   const baseUnit =
-    isPrivate && meta?.privateRateCents
+    isPrivate && !ownBooking && meta.privateRateCents
       ? meta.privateRateCents
       : (durOpt?.priceCents ?? durationPrice(experience, q.duration));
   const unitCents = baseUnit + (durOpt?.flatCents ?? 0);

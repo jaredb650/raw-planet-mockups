@@ -173,6 +173,35 @@
 .waitlistFields { display: grid; gap: 8px; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
 
+/* "Ask about dates": takes the calendar's place while an experience's online booking is switched off */
+.askIntro {
+  padding: 22px 18px; border-bottom: 2px solid var(--ink); min-width: 0;
+  background: var(--accent-soft); display: flex; flex-direction: column; gap: 14px;
+}
+.askIntro p { margin: 0; }
+.askTitle { font-size: 1.7rem; margin: 0; }
+.askPoints { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-weight: 600; font-size: 0.97rem; }
+.askPoints li { position: relative; padding-left: 22px; }
+.askPoints li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); }
+.askForm { display: grid; gap: 16px; }
+.askRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.askNote { min-height: 76px; }
+.askForm .cta { margin-top: 0; }
+.askForm .fine { margin: 0; }
+.askDone { display: grid; gap: 8px; background: var(--success-soft); border-radius: var(--r-md); padding: 20px; }
+.askDone strong { font-size: 1.15rem; }
+.askDone p { margin: 0; color: var(--ink-soft); }
+@container bw (min-width: 560px) {
+  .askIntro { padding: 28px; }
+  .askRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@container bw (min-width: 800px) {
+  .askIntro { border-bottom: 0; border-right: 2px solid var(--ink); padding: 32px; }
+}
+@container bw (max-width: 330px) {
+  .askIntro { padding-left: 14px; padding-right: 14px; }
+}
+
 .softNotice { margin: 0; font-size: 0.9rem; }
 .linkBtn { background: none; border: 0; padding: 0; font-weight: 700; cursor: pointer; }
 

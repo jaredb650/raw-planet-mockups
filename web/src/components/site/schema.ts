@@ -1,5 +1,6 @@
 /** schema.org builders shared by pages. */
 import { BUSINESS, siteUrl } from "@/lib/config";
+import { isInquiryOnly } from "@/lib/experience-meta";
 import type { PublicEvent, PublicExperience, PublicReview } from "@/lib/queries/public";
 import { publicImageForMeta, sameAsUrlsFromBusiness, type BusinessContent } from "@/lib/site-content";
 import { fromPriceCents } from "./format";
@@ -70,7 +71,8 @@ export function experienceJsonLd(
       lowPrice: (fromPriceCents(e) / 100).toFixed(2),
       highPrice: (Math.max(0, ...e.durationOptions.map((o) => o.priceCents)) / 100).toFixed(2),
       offerCount: e.durationOptions.length,
-      availability: "https://schema.org/InStock",
+      // Not bookable online while its dates are being set: don't tell search engines it's in stock.
+      availability: isInquiryOnly(e) ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
       url: `${url}#book`,
       seller: { "@id": ORG_ID },
     },

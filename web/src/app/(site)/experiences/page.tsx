@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { siteUrl } from "@/lib/config";
+import { isInquiryOnly } from "@/lib/experience-meta";
 import { formatMoney } from "@/lib/money";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { getPagesContent } from "@/lib/site-content-view";
@@ -128,7 +129,8 @@ export default async function ExperiencesPage() {
                   {experiences.map((e) => (
                     <td key={e.slug} data-theme={themeOf(e)}>
                       <Link href={`/experiences/${e.slug}#book`} className="btn btn--accent btn--sm">
-                        Check dates<span className="sr-only"> for {e.shortName}</span>
+                        {isInquiryOnly(e) ? "Ask about dates" : "Check dates"}
+                        <span className="sr-only"> for {e.shortName}</span>
                       </Link>
                     </td>
                   ))}

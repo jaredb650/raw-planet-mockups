@@ -23,6 +23,11 @@ export type ExperienceMeta = {
   perfectFor: string[];
   flowTitle: string;
   faqs: ExperienceFaqItem[];
+  /**
+   * Online booking is switched off: the page stays live, but guests get an "ask about dates" form instead of the
+   * calendar and the checkout refuses new bookings. For sessions whose dates aren't set yet.
+   */
+  inquiryOnly: boolean;
   customized?: boolean;
 };
 
@@ -67,6 +72,7 @@ export function defaultMetaForSlug(slug: string): ExperienceMeta {
       perfectFor: [...(PERFECT_FOR.production ?? [])],
       flowTitle: SESSION_FLOW_TITLE.production ?? "How the session goes",
       faqs: [],
+      inquiryOnly: false,
     };
   }
   if (slug === "dj-session") {
@@ -79,6 +85,7 @@ export function defaultMetaForSlug(slug: string): ExperienceMeta {
       perfectFor: [...(PERFECT_FOR.dj ?? [])],
       flowTitle: SESSION_FLOW_TITLE.dj ?? "How the session goes",
       faqs: [],
+      inquiryOnly: false,
     };
   }
   if (slug === "sound-meditation") {
@@ -91,6 +98,8 @@ export function defaultMetaForSlug(slug: string): ExperienceMeta {
       perfectFor: [...(PERFECT_FOR.wellness ?? [])],
       flowTitle: SESSION_FLOW_TITLE.wellness ?? "How the session flows",
       faqs: [],
+      // Its dates depend on the shared studio and aren't set yet; switched on from the admin once they are.
+      inquiryOnly: true,
     };
   }
   return {
@@ -102,6 +111,7 @@ export function defaultMetaForSlug(slug: string): ExperienceMeta {
     perfectFor: [],
     flowTitle: "How the session goes",
     faqs: [],
+    inquiryOnly: false,
   };
 }
 
@@ -117,8 +127,14 @@ export function resolveExperienceMeta(slug: string, stored?: Partial<ExperienceM
     perfectFor: Array.isArray(stored.perfectFor) ? stored.perfectFor : base.perfectFor,
     flowTitle: typeof stored.flowTitle === "string" && stored.flowTitle.trim() ? stored.flowTitle.trim() : base.flowTitle,
     faqs: Array.isArray(stored.faqs) ? stored.faqs : base.faqs,
+    inquiryOnly: typeof stored.inquiryOnly === "boolean" ? stored.inquiryOnly : base.inquiryOnly,
     customized: Boolean(stored.customized),
   };
+}
+
+/** True when guests ask about dates instead of booking this experience online. */
+export function isInquiryOnly(e: { meta?: Pick<ExperienceMeta, "inquiryOnly"> | null }): boolean {
+  return Boolean(e.meta?.inquiryOnly);
 }
 
 export function isLocalAsset(src: string): boolean {

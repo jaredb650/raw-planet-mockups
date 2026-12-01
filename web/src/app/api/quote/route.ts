@@ -8,7 +8,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { getExperienceBySlugOrId } from "@/lib/booking/availability";
-import { buildQuote } from "@/lib/booking/service";
+import { INQUIRY_ONLY_MESSAGE, buildQuote } from "@/lib/booking/service";
+import { getExperienceMeta } from "@/lib/experience-meta-db";
 import { LIMITS, clientIp, domainErrorResponse, fieldErrors, jsonError, rateLimit, readJson, tooMany } from "../_lib/http";
 
 const quoteSchema = z.object({
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
     const db = await getDb();
     const experience = await getExperienceBySlugOrId(db, q.experience);
     if (!experience || !experience.active) return jsonError(404, "That experience isn't available.");
+    if ((await getExperienceMeta(experience.id, experience.slug)).inquiryOnly) return jsonError(409, INQUIRY_ONLY_MESSAGE);
     const { quote, giftCardError } = await buildQuote(db, {
       experienceId: experience.id,
       start: q.start,

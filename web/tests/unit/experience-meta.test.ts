@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultMetaForSlug,
+  isInquiryOnly,
   isLocalAsset,
   isOriginalExperienceSlug,
   isSafePhotoSrc,
@@ -42,6 +43,26 @@ describe("experience-meta", () => {
     expect(merged.hasDeliverable).toBe(false);
     expect(merged.videos).toEqual([]);
     expect(merged.hostsLabel).toBe("Alex Gentil and Guest Host");
+  });
+
+  it("keeps online booking off for meditation until the admin switches it on", () => {
+    // Its dates aren't set yet, so it launches as "ask about dates"; everything else books online.
+    expect(defaultMetaForSlug("sound-meditation").inquiryOnly).toBe(true);
+    expect(defaultMetaForSlug("music-production").inquiryOnly).toBe(false);
+    expect(defaultMetaForSlug("dj-session").inquiryOnly).toBe(false);
+    expect(defaultMetaForSlug("beat-making-for-kids").inquiryOnly).toBe(false);
+
+    // Settings saved before the switch existed carry no value: the default still applies.
+    expect(resolveExperienceMeta("sound-meditation", { hostsLabel: "Alex Gentil", customized: true }).inquiryOnly).toBe(true);
+    expect(resolveExperienceMeta("dj-session", { hostsLabel: "Alex Gentil", customized: true }).inquiryOnly).toBe(false);
+
+    // The admin's choice wins either way.
+    expect(resolveExperienceMeta("sound-meditation", { inquiryOnly: false }).inquiryOnly).toBe(false);
+    expect(resolveExperienceMeta("dj-session", { inquiryOnly: true }).inquiryOnly).toBe(true);
+
+    expect(isInquiryOnly({ meta: defaultMetaForSlug("sound-meditation") })).toBe(true);
+    expect(isInquiryOnly({ meta: null })).toBe(false);
+    expect(isInquiryOnly({})).toBe(false);
   });
 
   it("parses YouTube, Vimeo, and direct video sources cleanly", () => {

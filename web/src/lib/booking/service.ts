@@ -50,6 +50,9 @@ import * as notify from "@/lib/email/notify";
 import { getExperienceMeta } from "@/lib/experience-meta-db";
 import { syncCalendarFeedsIfStale } from "@/lib/feeds";
 
+/** Shown when someone tries to book an experience whose online booking is switched off (dates not set yet). */
+export const INQUIRY_ONLY_MESSAGE = "Online booking isn't open for this experience yet. Send us a note and we'll find a date together.";
+
 export class BookingError extends Error {
   constructor(
     message: string,
@@ -262,6 +265,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   if ((await liveHolds(db, eq(bookings.contactEmail, contactEmail))).n >= 2)
     throw new BookingError("You already have checkouts in progress. Finish or cancel those first, or wait 30 minutes.", "policy");
   const { experience, quote, promoId, giftCardId, giftCardError } = await buildQuote(db, input);
+  // Public checkout only: the host can still add these sessions by hand from the admin (createManualBooking).
+  if ((await getExperienceMeta(experience.id, experience.slug)).inquiryOnly) throw new BookingError(INQUIRY_ONLY_MESSAGE, "policy");
   if (quote.promoError && input.promoCode) throw new BookingError(quote.promoError);
   if (giftCardError) throw new BookingError(giftCardError);
   if (input.expectedTotalCents != null && input.expectedTotalCents !== quote.totalCents)

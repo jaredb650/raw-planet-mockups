@@ -3,6 +3,7 @@ import { asc, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { addons, bookings, experiences } from "@/lib/db/schema";
+import { getAllExperienceMeta } from "@/lib/experience-meta-db";
 import { formatMoney } from "@/lib/money";
 import { fmtDuration } from "@/lib/time";
 import { PageHeader, Panel } from "@/components/admin/PageHeader";
@@ -28,6 +29,7 @@ export default async function ExperiencesPage() {
     db.select({ id: addons.id, experienceId: addons.experienceId, active: addons.active }).from(addons),
   ]);
   const up = (id: string) => Number(upcoming.find((u) => u.id === id)?.n ?? 0);
+  const metaById = await getAllExperienceMeta(rows);
 
   return (
     <div className={a.page}>
@@ -47,7 +49,10 @@ export default async function ExperiencesPage() {
               <div className={e.cardBody}>
                 <div className={a.rowBetween}>
                   <ExpName theme={x.theme} name={x.name} />
-                  {x.active ? <Pill tone="success">Live</Pill> : <Pill tone="neutral">Hidden</Pill>}
+                  <span className={a.row}>
+                    {metaById.get(x.id)?.inquiryOnly ? <Pill tone="warning">Ask about dates</Pill> : null}
+                    {x.active ? <Pill tone="success">Live</Pill> : <Pill tone="neutral">Hidden</Pill>}
+                  </span>
                 </div>
                 <p className={`${a.small} ${a.muted}`}>{x.tagline || x.summary.slice(0, 90)}</p>
                 <dl className={e.facts}>
