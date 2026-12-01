@@ -18,6 +18,7 @@ import { PREVIEW_HEADER, parsePreviewValue, type PreviewMode } from "@/lib/cms/p
 import { getAllContentWithDrafts, resolveVersion } from "@/lib/cms/store";
 import type { AllSiteContent } from "@/lib/site-content";
 import * as live from "@/lib/site-content-db";
+import { withUploadedImagePaths } from "@/lib/uploaded-images";
 
 
 /** Null for every normal visitor. Only a signed-in admin request that came through the preview URL gets a mode. */
@@ -39,9 +40,13 @@ const loadPreview = cache(async (mode: PreviewMode): Promise<AllSiteContent> => 
   return merged;
 });
 
+/**
+ * Visitors get uploaded photos as `/uploads/…` addresses instead of inline data (lib/uploaded-images.ts).
+ * A preview keeps them inline: a draft photo is not published yet, so it has no public address.
+ */
 async function section<K extends keyof AllSiteContent>(key: K, fallback: () => Promise<AllSiteContent[K]>): Promise<AllSiteContent[K]> {
   const mode = await getPreviewMode();
-  return mode ? (await loadPreview(mode))[key] : fallback();
+  return mode ? (await loadPreview(mode))[key] : withUploadedImagePaths(await fallback());
 }
 
 export const getHostContent = () => section("host", live.getHostContent);
@@ -54,5 +59,5 @@ export const getWaiverContent = () => section("waiver", live.getWaiverContent);
 
 export async function getAllSiteContent(): Promise<AllSiteContent> {
   const mode = await getPreviewMode();
-  return mode ? loadPreview(mode) : live.getAllSiteContent();
+  return mode ? loadPreview(mode) : withUploadedImagePaths(await live.getAllSiteContent());
 }

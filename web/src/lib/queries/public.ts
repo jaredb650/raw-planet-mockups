@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { addons, eventRsvps, events, experiences, pricingRules, reviews, type Experience } from "@/lib/db/schema";
 import { defaultMetaForSlug, type ExperienceMeta } from "@/lib/experience-meta";
 import { getAllExperienceMeta } from "@/lib/experience-meta-db";
+import { uploadedImagePath, withUploadedImagePaths } from "@/lib/uploaded-images";
 import { isSafeHttpUrl } from "@/app/api/_lib/http";
 import { getAllReviewSourceUrls } from "@/lib/review-source-urls";
 import { getBusinessContent } from "@/lib/site-content-db";
@@ -36,12 +37,12 @@ function toPublic(
   return {
     id: e.id, slug: e.slug, name: e.name, shortName: e.shortName, tagline: e.tagline, summary: e.summary,
     description: e.description, theme: e.theme, highlights: e.highlights, includes: e.includes, goodToKnow: e.goodToKnow,
-    media: e.media, pricingMode: e.pricingMode, durationOptions: e.durationOptions, includedGuests: e.includedGuests,
+    media: withUploadedImagePaths(e.media), pricingMode: e.pricingMode, durationOptions: e.durationOptions, includedGuests: e.includedGuests,
     extraGuestCents: e.extraGuestCents, minGuests: e.minGuests, maxGuests: e.maxGuests, minAge: e.minAge,
     locationArea: e.locationArea, address: e.address, cancellationHours: e.cancellationHours, leadTimeHours: e.leadTimeHours,
     maxAdvanceDays: e.maxAdvanceDays, isPlaceholder: e.isPlaceholder, airbnbUrl: e.airbnbUrl, waiverRequired: e.waiverRequired,
     priceVaries: rules.some((r) => (!r.experienceIds?.length || r.experienceIds.includes(e.id)) && (!r.dateTo || r.dateTo >= today)),
-    meta: meta ?? defaultMetaForSlug(e.slug),
+    meta: withUploadedImagePaths(meta ?? defaultMetaForSlug(e.slug)),
     addons: addonRows
       .filter((a) => a.active && (a.experienceId === null || a.experienceId === e.id))
       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -158,7 +159,7 @@ async function toPublicEvent(e: typeof events.$inferSelect): Promise<PublicEvent
   return {
     id: e.id, slug: e.slug, title: e.title, summary: e.summary, description: e.description,
     startAt: e.startAt.toISOString(), endAt: e.endAt.toISOString(), venue: e.venue, address: e.address,
-    imageUrl: e.imageUrl, meetupUrl: e.meetupUrl, externalTicketUrl: e.externalTicketUrl, rsvpEnabled: e.rsvpEnabled,
+    imageUrl: e.imageUrl ? uploadedImagePath(e.imageUrl) : null, meetupUrl: e.meetupUrl, externalTicketUrl: e.externalTicketUrl, rsvpEnabled: e.rsvpEnabled,
     priceCents: e.priceCents, capacity: e.capacity, spotsLeft, status: e.status,
   };
 }
