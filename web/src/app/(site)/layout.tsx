@@ -2,6 +2,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { PreviewBridge } from "@/components/site/PreviewBridge";
+import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 import { getBusinessContent, getPreviewMode } from "@/lib/site-content-view";
 import styles from "./site.module.css";
 
@@ -22,6 +23,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <SiteFooter experiences={experiences} business={business} />
       {preview ? <PreviewBridge kind={preview.kind} /> : null}
+      {/* Visitor stats only on the Vercel deploy (the script is served by Vercel), and never for the owner's editor preview. */}
+      {!preview && process.env.VERCEL === "1" ? <SiteAnalytics /> : null}
     </div>
   );
 }

@@ -433,7 +433,8 @@ export function BookingPicker({
               </button>
             )}
             <p className={styles.fine}>
-              {cancellationLine(exp)} You won&rsquo;t be charged until the next step. Secure payment by Stripe.
+              {cancellationLine(exp)}
+              <span className={styles.fineMore}> You won&rsquo;t be charged until the next step. Secure payment by Stripe.</span>
             </p>
             <p className={styles.rating}>
               <span aria-hidden="true">★</span> {BUSINESS.airbnbRating.score.toFixed(2)} from {BUSINESS.airbnbRating.count} Airbnb

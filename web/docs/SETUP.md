@@ -23,6 +23,8 @@ Budget about two hours. Do them in this order.
    ```
    Run `npm run db:migrate` again after any future schema change.
 5. Add your domain under **Settings → Domains**.
+   - **Visitor stats:** open the project's **Analytics** tab and click **Enable**. The site already includes Vercel Web
+     Analytics (cookieless; private booking links are never reported), so numbers appear after the next deploy.
 6. **Cron:** `vercel.json` runs `/api/cron/run` once a day, because Vercel's free
    (Hobby) plan rejects anything more frequent. For every 10 minutes, either use
    Pro and set `*/10 * * * *`, or create a free

@@ -1005,7 +1005,7 @@ export function defaultPoliciesContent(): PoliciesContent {
           "- **Booking and contact details:** your name, email address, phone number (if you give it), preferred language, the session you booked, group size, occasion, gift recipient details and any notes you add.",
           "- **Payment details:** payments are handled by **Stripe**. We receive confirmation that you paid, the amount and a Stripe reference. We don't receive or store your full card number or security code.",
           "- **Waivers and reviews:** when you sign a waiver or leave a review, we keep the name you typed, a minor's name if you signed for one, your consent choices and the time. For signed waivers we also keep your IP address and browser details as a record of the signature.",
-          "- **Technical information:** like most websites, we process IP addresses and basic request details to keep the site running and to prevent spam and abuse.",
+          "- **Technical information:** like most websites, we process IP addresses and basic request details to keep the site running and to prevent spam and abuse. We also count page visits in aggregate with our hosting provider's analytics, which doesn't use cookies and doesn't identify you or follow you to other sites.",
           "",
           "### 2. How we use it",
           "- To take, confirm, change, refund and deliver your bookings and anything you make in a session.",

@@ -21,6 +21,7 @@
     "@electric-sql/pglite": "^0.5.15",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.2.0",
+    "@vercel/analytics": "^2.0.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.2.15",
