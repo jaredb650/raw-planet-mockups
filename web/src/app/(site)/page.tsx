@@ -13,9 +13,7 @@ import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
 import { businessJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
 import { Stars } from "@/components/site/Stars";
-import { PRIVATE_SESSION_CENTS } from "@/content/site";
 import { BUSINESS } from "@/lib/config";
-import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary, getUpcomingEvents } from "@/lib/queries/public";
 import { getAllSiteContent } from "@/lib/site-content-view";
 import styles from "./home.module.css";
@@ -47,9 +45,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const leadQuote = lead ? pullQuote(lead.body) : null;
   const quotes = rest.slice(0, 4);
   const nameBySlug = Object.fromEntries(experiences.map((e) => [e.slug, e.shortName]));
-  const privateRates = experiences
-    .map((e) => ({ e, cents: e.meta ? e.meta.privateRateCents : (PRIVATE_SESSION_CENTS[e.theme] ?? null) }))
-    .filter((x): x is { e: (typeof experiences)[number]; cents: number } => Boolean(x.cents && x.cents > 0));
 
   return (
     <MoodProvider items={experiences.map((e) => ({ slug: e.slug, theme: e.theme }))} initialSlug={initialSlug} initialPicked={Boolean(requestedSlug)}>
@@ -286,21 +281,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <p>{home.groupsBody}</p>
             </div>
             <div className={styles.extraFoot}>
-              <ul className={styles.chips} aria-label="Private session buyout minimums">
-                {privateRates.map(({ e, cents }) => (
-                  <li key={e.slug}>
-                    {e.shortName} {formatMoney(cents)}
-                  </li>
-                ))}
-              </ul>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <Link href="/book?private=1" className="btn btn--light">
-                  Book private
-                </Link>
-                <Link href="/groups" className="btn btn--ghost">
-                  Custom inquiry
-                </Link>
-              </div>
+              {/* Custom requests and questions only. Private sessions and their prices live on the calendar. */}
+              <Link href="/groups" className="btn btn--light">
+                Send an inquiry
+              </Link>
             </div>
           </div>
         </div>
