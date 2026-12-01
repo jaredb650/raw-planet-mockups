@@ -100,11 +100,6 @@ export function splitParagraphs(text: string): string[] {
 /* 1. Host & About                                                     */
 /* ------------------------------------------------------------------ */
 
-export type HostCredit = {
-  label: string;
-  value: string;
-};
-
 export type EditableCoHost = {
   id: string;
   name: string;
@@ -124,9 +119,6 @@ export type HostContent = {
   jobTitle: string;
   intro: string;
   paragraphs: string[];
-  credits: HostCredit[];
-  yearsLabel: string;
-  yearsValue: string;
   moreLinkLabel: string;
   bookCtaLabel: string;
   photo: EditablePhoto;
@@ -174,9 +166,6 @@ export function defaultHostContent(): HostContent {
     jobTitle: "DJ, music producer and audio engineer",
     intro: HOST.intro,
     paragraphs: [...HOST.paragraphs],
-    credits: HOST.credits.map((c) => ({ ...c })),
-    yearsLabel: "Years in the studio",
-    yearsValue: "10+",
     moreLinkLabel: "More about your host",
     bookCtaLabel: "Book a session with Alex",
     photo: {
@@ -188,6 +177,8 @@ export function defaultHostContent(): HostContent {
       ? {
           src: SITE_MEDIA.hostAlt.src,
           alt: SITE_MEDIA.hostAlt.alt,
+          // Tall portrait in a square frame: anchor to the top so the face stays in view.
+          objectPosition: "50% 0%",
         }
       : null,
     whyTitle: "Why Raw Planet?",
@@ -198,25 +189,26 @@ export function defaultHostContent(): HostContent {
     ],
     reviewsHeading: "What guests say about Alex",
     followHeading: "Listen and follow",
-    coHostsIntro:
-      "Alex leads most sessions himself. On some dates a co-host joins him in the room or steps in to run the session, so here is who you might meet.",
+    coHostsIntro: "",
     coHosts,
     unlistedCoHosts,
   };
 }
+
+/** A saved photo that is still the launch photo, with no position chosen, keeps the launch crop. */
+function withDefaultPosition(photo: EditablePhoto | null, fallback: EditablePhoto | null): EditablePhoto | null {
+  if (!photo || photo.objectPosition || !fallback?.objectPosition || photo.src !== fallback.src) return photo;
+  return { ...photo, objectPosition: fallback.objectPosition };
+}
+
+const LAUNCH_COHOSTS_INTRO =
+  "Alex leads most sessions himself. On some dates a co-host joins him in the room or steps in to run the session, so here is who you might meet.";
 
 export function resolveHostContent(stored?: Partial<HostContent> | null): HostContent {
   const base = defaultHostContent();
   if (!stored || typeof stored !== "object") return base;
 
   const paragraphs = Array.isArray(stored.paragraphs) ? stored.paragraphs.map((p) => String(p).trim()).filter(Boolean) : base.paragraphs;
-
-  const credits = Array.isArray(stored.credits)
-    ? stored.credits
-        .filter((c): c is HostCredit => Boolean(c && typeof c === "object"))
-        .map((c) => ({ label: String(c.label ?? "").trim(), value: String(c.value ?? "").trim() }))
-        .filter((c) => c.label && c.value)
-    : base.credits;
 
   const coHosts = Array.isArray(stored.coHosts)
     ? stored.coHosts
@@ -252,20 +244,21 @@ export function resolveHostContent(stored?: Partial<HostContent> | null): HostCo
     jobTitle: strOr(stored.jobTitle, base.jobTitle),
     intro: optStr(stored.intro, base.intro),
     paragraphs,
-    credits,
-    yearsLabel: typeof stored.yearsLabel === "string" ? stored.yearsLabel.trim() : base.yearsLabel,
-    yearsValue: typeof stored.yearsValue === "string" ? stored.yearsValue.trim() : base.yearsValue,
     // "More about Alex" was the label before the About page also introduced the co-hosts.
     moreLinkLabel: stored.moreLinkLabel?.trim() === "More about Alex" ? base.moreLinkLabel : optStr(stored.moreLinkLabel, base.moreLinkLabel),
     bookCtaLabel: optStr(stored.bookCtaLabel, base.bookCtaLabel),
     photo: sanitizePhoto(stored.photo, base.photo),
-    secondaryPhoto: stored.secondaryPhoto === undefined ? base.secondaryPhoto : sanitizeOptionalPhoto(stored.secondaryPhoto),
+    secondaryPhoto: stored.secondaryPhoto === undefined ? base.secondaryPhoto : withDefaultPosition(sanitizeOptionalPhoto(stored.secondaryPhoto), base.secondaryPhoto),
     whyTitle: optStr(stored.whyTitle, base.whyTitle),
     whyLead: typeof stored.whyLead === "string" ? stored.whyLead.trim() : base.whyLead,
     whyBody: Array.isArray(stored.whyBody) ? stored.whyBody.map((p) => String(p).trim()).filter(Boolean) : base.whyBody,
     reviewsHeading: optStr(stored.reviewsHeading, base.reviewsHeading),
     followHeading: optStr(stored.followHeading, base.followHeading),
-    coHostsIntro: typeof stored.coHostsIntro === "string" ? stored.coHostsIntro.trim() : base.coHostsIntro,
+    // The launch sentence was removed; a saved copy of it counts as blank.
+    coHostsIntro:
+      typeof stored.coHostsIntro === "string" && stored.coHostsIntro.trim() !== LAUNCH_COHOSTS_INTRO
+        ? stored.coHostsIntro.trim()
+        : base.coHostsIntro,
     coHosts,
     unlistedCoHosts,
   };

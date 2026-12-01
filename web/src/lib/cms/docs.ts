@@ -280,31 +280,6 @@ export const DOCS: Doc[] = [
         ],
       },
       {
-        id: "credits",
-        title: "Background facts",
-        about: "The short label-and-detail rows under the bio (Worked with, Styles…).",
-        region: "host.credits",
-        page: "/about",
-        fields: [
-          { kind: "text", path: "yearsValue", label: "Big number", hint: "For example “10+”.", maxLength: 30, half: true },
-          { kind: "text", path: "yearsLabel", label: "What the number means", maxLength: 60, half: true },
-          {
-            kind: "list",
-            path: "credits",
-            label: "Rows",
-            itemNoun: "row",
-            titleField: "label",
-            inline: true,
-            fields: [
-              { kind: "text", path: "label", label: "Label", required: true, maxLength: 80, placeholder: "Worked with" },
-              { kind: "text", path: "value", label: "Details", required: true, maxLength: 400, placeholder: "Names, styles, languages…" },
-            ],
-            blank: { label: "", value: "" },
-            maxItems: 12,
-          },
-        ],
-      },
-      {
         id: "cohosts",
         title: "Co-hosts",
         about: "Each co-host gets a profile on the About page: photo, name, role, and a bio. The first paragraph of the bio always shows; the rest opens with “Read full bio”.",

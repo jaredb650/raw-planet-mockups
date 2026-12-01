@@ -40,24 +40,18 @@ describe("site-content resolvers and defaults", () => {
   it("preserves host defaults and applies partial overrides safely", () => {
     const base = defaultHostContent();
     expect(base.intro).toBe("Hi, I'm Alex.");
-    expect(base.credits.length).toBe(3);
     expect(base.coHosts.length).toBeGreaterThanOrEqual(2);
 
     const updated = resolveHostContent({
       eyebrow: "Studio founder",
       intro: "Hi, I'm Cristian.",
       paragraphs: ["Paragraph one.", "Paragraph two."],
-      credits: [
-        { label: "Worked with", value: "New Artist" },
-        { label: "", value: "Ignored empty label" },
-      ],
       photo: { src: "https://cdn.example.com/alex.jpg", alt: "New headshot", objectPosition: "50% 20%" },
       secondaryPhoto: null,
     });
     expect(updated.eyebrow).toBe("Studio founder");
     expect(updated.intro).toBe("Hi, I'm Cristian.");
     expect(updated.paragraphs).toEqual(["Paragraph one.", "Paragraph two."]);
-    expect(updated.credits).toEqual([{ label: "Worked with", value: "New Artist" }]);
     expect(updated.photo).toEqual({
       src: "https://cdn.example.com/alex.jpg",
       alt: "New headshot",

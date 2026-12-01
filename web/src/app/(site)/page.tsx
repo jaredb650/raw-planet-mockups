@@ -261,16 +261,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             {host.paragraphs.map((p, idx) => (
               <p key={`${idx}-${p.slice(0, 20)}`}>{p}</p>
             ))}
-            {host.credits.length ? (
-              <dl className={styles.credits}>
-                {host.credits.map((c, idx) => (
-                  <div key={`${idx}-${c.label}`}>
-                    <dt>{c.label}</dt>
-                    <dd>{c.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
             {host.moreLinkLabel ? (
               <Link href="/about" className="link">
                 {host.moreLinkLabel}

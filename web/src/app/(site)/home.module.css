@@ -100,17 +100,6 @@
 .hostPhoto { position: relative; }
 .hostImg { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; }
 .hostTitle { margin: 10px 0 28px; font-size: clamp(3rem, 6.4vw, 5.6rem); }
-.credits {
-  margin: 28px 0;
-  padding-top: 24px;
-  border-top: 2px solid var(--ink);
-  display: grid;
-  gap: 10px;
-  font-size: 1rem;
-}
-.credits > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; }
-.credits dt { font-weight: 700; }
-.credits dd { margin: 0; color: var(--ink-soft); }
 
 /* Reviews */
 .reviews { padding: 120px 0 128px; background: var(--accent-soft); transition: background-color 0.4s; }
@@ -202,7 +191,6 @@
   .score strong { font-size: 3.8rem; }
   .leadQuote { margin-bottom: 48px; }
   .extra { padding: 30px 24px; min-height: 0; }
-  .credits > div { grid-template-columns: 1fr; gap: 2px; }
   .eventsEmpty { padding: 24px; }
 }
 

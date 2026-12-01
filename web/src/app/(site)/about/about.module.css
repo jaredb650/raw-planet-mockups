@@ -11,9 +11,6 @@
 .photos { position: relative; padding: 0 0 60px 0; }
 .photoMain { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--accent-soft); }
 .photoSmall { position: absolute; left: -48px; bottom: 0; width: 44%; aspect-ratio: 1; border-radius: 18px; overflow: hidden; border: 6px solid var(--bg); box-shadow: var(--shadow-lg); transform: rotate(-4deg); }
-.creditGrid { margin: 72px 0 0; padding-top: 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 0.6fr repeat(3, 1fr); gap: 32px; }
-.creditGrid dt { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--band-accent, var(--ink-soft)); margin-bottom: 10px; }
-.creditGrid dd { margin: 0; font: 800 1.6rem/1.05 var(--display); text-transform: uppercase; }
 
 /* Co-hosts: one wide profile each, so a long bio opens sideways as well as down */
 .team { padding: 112px 0; }
@@ -87,7 +84,6 @@
   .teamHead { align-items: start; margin-bottom: 40px; }
   .photos { max-width: 460px; margin: 0 auto; width: 100%; }
   .photoSmall { left: -12px; }
-  .creditGrid { grid-template-columns: 1fr 1fr; margin-top: 56px; }
   .person { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 28px; }
   .quoteGrid { grid-template-columns: 1fr; }
   .followGrid { grid-template-columns: 1fr; justify-items: start; }
@@ -99,11 +95,9 @@
 }
 @media (max-width: 600px) {
   .hero { padding: 32px 0 56px; }
-  .creditGrid { grid-template-columns: 1fr; gap: 20px; }
   .why, .quotes, .team, .rooms, .follow { padding: 72px 0; }
 }
 
 :global(:root[data-style="future"]) .rating strong { font-size: 2.4rem; }
-:global(:root[data-style="future"]) .creditGrid dd { font-size: 1rem; line-height: 1.25; }
 :global(:root[data-style="future"]) .personBody h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
 :global(:root[data-style="future"]) .room strong { font-size: 1.05rem; line-height: 1.15; }

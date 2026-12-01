@@ -79,16 +79,6 @@ const hostSchema = z.object({
   jobTitle: z.string().trim().min(1, "Role / title is required.").max(140),
   intro: z.string().trim().max(120),
   paragraphs: z.array(z.string().trim().min(1).max(2000)).max(12),
-  credits: z
-    .array(
-      z.object({
-        label: z.string().trim().min(1, "Each detail row needs a label.").max(80),
-        value: z.string().trim().min(1, "Each detail row needs some details.").max(400),
-      }),
-    )
-    .max(12),
-  yearsLabel: z.string().trim().max(60),
-  yearsValue: z.string().trim().max(30),
   moreLinkLabel: z.string().trim().max(80),
   bookCtaLabel: z.string().trim().max(80),
   photo: photoSchema,

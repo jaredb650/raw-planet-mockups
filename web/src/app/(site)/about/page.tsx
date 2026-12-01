@@ -51,7 +51,6 @@ export default async function AboutPage() {
       return `${firstWord} also works with ${countWord(n)}${more} co-host${n === 1 ? "" : "s"} on ${names}.`;
     });
   const hasAnyCoHosts = host.coHosts.length > 0 || unlistedNotes.length > 0;
-  const hasCredits = Boolean((host.yearsLabel && host.yearsValue) || host.credits.length);
   // Headings, the story and the closing button may be left empty in Admin → Website & legal; empty pieces are left off.
   const hasStory = Boolean(host.whyTitle || host.whyLead || host.whyBody.length);
 
@@ -129,24 +128,6 @@ export default async function AboutPage() {
             ) : null}
           </div>
         </div>
-        {hasCredits ? (
-          <div className="wrap" data-cms="host.credits">
-            <dl className={styles.creditGrid}>
-              {host.yearsLabel && host.yearsValue ? (
-                <div>
-                  <dt>{host.yearsLabel}</dt>
-                  <dd>{host.yearsValue}</dd>
-                </div>
-              ) : null}
-              {host.credits.map((c, idx) => (
-                <div key={`${idx}-${c.label}`}>
-                  <dt>{c.label}</dt>
-                  <dd>{c.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ) : null}
       </section>
 
       {hasAnyCoHosts ? (

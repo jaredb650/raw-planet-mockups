@@ -14,11 +14,6 @@ export const HOST = {
     "I'm a New York-based DJ, producer and audio engineer from Colombia, and I've been doing this professionally for more than ten years. Techno is where my heart is, but my days in the studio have run from electronic music to hip hop to salsa.",
     "Some guests know me as Cristian. Either works. What I love most is the moment someone hears their own idea come out of the big speakers for the first time. You bring the curiosity; I'll take care of the rest.",
   ],
-  credits: [
-    { label: "Worked with", value: "Jay Critch, Ron Suno, Ruben Blades, Making Movies" },
-    { label: "Styles", value: "Electronic, techno, hip hop, salsa" },
-    { label: "Sessions in", value: "English and Spanish" },
-  ],
 };
 
 export type CoHost = {
