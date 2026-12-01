@@ -106,9 +106,33 @@ function whereValue(v: BookingView) {
   );
 }
 
-function waHref(raw: string): string {
+function waHref(raw: string, text?: string): string {
   const digits = raw.replace(/[^\d]/g, "");
-  return `https://wa.me/${digits.length === 10 ? `1${digits}` : digits}`;
+  return `https://wa.me/${digits.length === 10 ? `1${digits}` : digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
+/**
+ * Direct line to Alex for paying guests: questions, running late, or help moving a session.
+ * His number is only ever in booking emails (Admin → Settings), never on the public site.
+ */
+function WhatsAppNote({ v }: { v: BookingView }) {
+  if (!v.hostWhatsapp) return null;
+  const hello = es(v) ? `Hola Alex, soy ${v.guestFirstName} (reserva ${v.code}).` : `Hi Alex, it's ${v.guestFirstName} (booking ${v.code}).`;
+  return (
+    <>
+      <H2>{es(v) ? "Escríbeme por WhatsApp" : "Reach out to me via WhatsApp"}</H2>
+      <P>
+        {es(v)
+          ? "¿Una pregunta, vas con retraso o necesitas ayuda para cambiar tu sesión? Escríbeme directamente y te respondo yo."
+          : "Got a question, running late, or need a hand moving your session? Text me directly and I'll get back to you myself."}
+      </P>
+      <Actions>
+        <Btn href={waHref(v.hostWhatsapp, hello)} variant="secondary">
+          {es(v) ? "Escribir a Alex por WhatsApp" : "Message Alex on WhatsApp"}
+        </Btn>
+      </Actions>
+    </>
+  );
 }
 
 function hostContactRow(v: BookingView) {
@@ -317,6 +341,7 @@ export function bookingConfirmationEmail(v: BookingView): EmailOutput {
 
       <Details rows={sessionRows(v, { notes: true })} accent={accent.strong} />
       <CalendarButtons v={v} />
+      <WhatsAppNote v={v} />
       <WaiverNote v={v} />
 
       {v.theme === "dj" ? (
@@ -424,6 +449,7 @@ export function giftBookingRecipientEmail(
       ) : null}
       <Details rows={sessionRows(v, { code: true })} accent={accent.strong} />
       <CalendarButtons v={v} manage={false} />
+      <WhatsAppNote v={v} />
       <WaiverNote v={v} />
       {v.theme === "dj" ? (
         <Panel bg={accent.soft}>
@@ -684,6 +710,7 @@ export function bookingReminderEmail(
           hostContactRow(v),
         ]}
       />
+      <WhatsAppNote v={v} />
       <WaiverNote v={v} />
       {bring.length ? (
         <>

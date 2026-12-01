@@ -311,8 +311,8 @@ export function defaultHomeContent(): HomeContent {
   return {
     heroTitle: "Music experiences",
     heroTitleAccent: "in New York City",
-    heroPrimaryCta: "See the experiences",
-    heroSecondaryCta: "See open times",
+    heroPrimaryCta: "Book Now",
+    heroSecondaryCta: "",
     heroStatLengthValue: "2 hours",
     heroStatLengthLabel: "every experience",
     heroStatLangValue: "EN / ES",
@@ -360,8 +360,9 @@ export function resolveHomeContent(stored?: Partial<HomeContent> | null): HomeCo
   return {
     heroTitle: strOr(stored.heroTitle, base.heroTitle),
     heroTitleAccent: typeof stored.heroTitleAccent === "string" ? stored.heroTitleAccent.trim() : base.heroTitleAccent,
-    heroPrimaryCta: strOr(stored.heroPrimaryCta, base.heroPrimaryCta),
-    heroSecondaryCta: strOr(stored.heroSecondaryCta, base.heroSecondaryCta),
+    // The hero has one button now. A saved copy of the old two-button default counts as "not customised".
+    heroPrimaryCta: stored.heroPrimaryCta === "See the experiences" ? base.heroPrimaryCta : strOr(stored.heroPrimaryCta, base.heroPrimaryCta),
+    heroSecondaryCta: "",
     heroStatLengthValue: strOr(stored.heroStatLengthValue, base.heroStatLengthValue),
     heroStatLengthLabel: strOr(stored.heroStatLengthLabel, base.heroStatLengthLabel),
     heroStatLangValue: strOr(stored.heroStatLangValue, base.heroStatLangValue),
@@ -930,7 +931,7 @@ export function defaultPoliciesContent(): PoliciesContent {
         showCancellationTable: true,
         body: [
           "- **Free cancellation before the cutoff.** Cancel from the “Manage your booking” link in your confirmation email before the cutoff shown above, and we refund what you paid to your original payment method. Any part paid with a gift card goes back onto that gift card.",
-          "- **Moving your session.** You can move your booking to another open time yourself from the same link, up to the same cutoff. You can do this online up to {{rescheduleLimit}} per booking; after that, please contact us.",
+          "- **Moving your session.** You can move your booking to another open time yourself from the same link, up to the same cutoff. You can do this online {{rescheduleLimit}} per booking, to any open time at the same price or lower (times that cost more, such as peak or seasonal rates, aren't offered); after that, please contact us.",
           "- **After the cutoff.** After the cutoff, bookings can't be cancelled or moved online and are generally not refundable, because the studio and your host are reserved for you. If something comes up, reply to your confirmation email and we'll do what we reasonably can.",
           "- **No-shows.** If you don't arrive for your session and didn't cancel before the cutoff, the booking isn't refundable.",
           "- **If we have to cancel.** If we need to cancel or move a session (for example because of illness, a problem at the studio or severe weather), you can choose a new time or a full refund.",

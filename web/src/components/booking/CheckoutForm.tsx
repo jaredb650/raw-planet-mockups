@@ -595,7 +595,7 @@ export function CheckoutForm({
               </li>
               <li>
                 <IconCheck />
-                Move your session online, up to twice.
+                Move your session online once, to a time at the same price or lower.
               </li>
               <li>
                 <IconCheck />

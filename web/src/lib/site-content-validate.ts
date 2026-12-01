@@ -116,7 +116,7 @@ const homeSchema = z.object({
   heroTitle: z.string().trim().min(1, "Hero headline is required.").max(120),
   heroTitleAccent: z.string().trim().max(120),
   heroPrimaryCta: z.string().trim().min(1).max(60),
-  heroSecondaryCta: z.string().trim().min(1).max(60),
+  heroSecondaryCta: z.string().trim().max(60).optional().default(""),
   heroStatLengthValue: z.string().trim().min(1).max(40),
   heroStatLengthLabel: z.string().trim().min(1).max(60),
   heroStatLangValue: z.string().trim().min(1).max(40),

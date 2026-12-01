@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { breadcrumbJsonLd } from "@/components/site/schema";
 import { getStringSetting } from "@/lib/automation/settings";
-import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
+import { rescheduleLimitWords } from "@/lib/booking/service";
 import { getActiveExperiences } from "@/lib/queries/public";
 import { parseInlineTokens, parsePolicyBlocks, type CookieRow } from "@/lib/site-content";
 import { getBusinessContent, getPoliciesContent } from "@/lib/site-content-view";
@@ -86,15 +86,13 @@ function CookiesTable({ rows }: { rows: CookieRow[] }) {
 }
 
 export default async function PoliciesPage() {
-  const [experiences, postalAddress, hostPhone, policies, business] = await Promise.all([
+  const [experiences, postalAddress, policies, business] = await Promise.all([
     getActiveExperiences(),
     getStringSetting("postalAddress"),
-    getStringSetting("hostPhone"),
     getPoliciesContent(),
     getBusinessContent(),
   ]);
-  const max: number = MAX_CUSTOMER_RESCHEDULES;
-  const times = max === 1 ? "once" : max === 2 ? "twice" : `${max} times`;
+  const times = rescheduleLimitWords();
   const tokens: Record<string, string> = {
     legalName: business.legalName,
     businessName: business.name,
@@ -188,7 +186,6 @@ export default async function PoliciesPage() {
                       <a href={`mailto:${business.contactEmail}`} className="link">
                         {business.contactEmail}
                       </a>
-                      {hostPhone ? <> &middot; Phone: {hostPhone}</> : null}
                     </p>
                   </div>
                 ) : null}

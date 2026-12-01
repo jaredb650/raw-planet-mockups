@@ -1006,7 +1006,9 @@ export async function cancelBooking(
 /* Reschedule                                                            */
 /* ------------------------------------------------------------------ */
 
-export const MAX_CUSTOMER_RESCHEDULES = 2;
+export const MAX_CUSTOMER_RESCHEDULES = 1;
+/** "once" / "twice" / "3 times", for guest-facing copy. */
+export const rescheduleLimitWords = (n: number = MAX_CUSTOMER_RESCHEDULES) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 
 export async function rescheduleBooking(
   bookingId: string,
@@ -1027,7 +1029,7 @@ export async function rescheduleBooking(
     if (new Date() > deadline)
       throw new BookingError(`Changes are possible up to ${experience.cancellationHours} hours before your session.`, "policy");
     if (b.rescheduleCount >= MAX_CUSTOMER_RESCHEDULES)
-      throw new BookingError("This booking has already been moved twice — reply to your confirmation email and we'll help.", "policy");
+      throw new BookingError(`This booking has already been moved ${rescheduleLimitWords()} — reply to your confirmation email and we'll help.`, "policy");
     if (newStart.getTime() !== b.startAt.getTime()) {
       const rules = await loadPriceRules(db);
       const targetRule = pickPriceRule(rules, experience.id, newStart, new Date());
@@ -1050,7 +1052,7 @@ export async function rescheduleBooking(
       if (new Date() > deadline)
         throw new BookingError(`Changes are possible up to ${experience.cancellationHours} hours before your session.`, "policy");
       if (fresh.rescheduleCount >= MAX_CUSTOMER_RESCHEDULES)
-        throw new BookingError("This booking has already been moved twice — reply to your confirmation email and we'll help.", "policy");
+        throw new BookingError(`This booking has already been moved ${rescheduleLimitWords()} — reply to your confirmation email and we'll help.`, "policy");
     }
     if (!opts.force) {
       const free = await isSlotFree(tx, {

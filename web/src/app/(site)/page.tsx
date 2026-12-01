@@ -82,11 +82,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               {home.heroTitleAccent ? <span className={styles.heroTitleAccent}>{home.heroTitleAccent}</span> : null}
             </h1>
             <div className={styles.heroCtas}>
-              <a href="#experiences" className="btn btn--accent">
+              <a href="#book" className="btn btn--accent">
                 {home.heroPrimaryCta}
-              </a>
-              <a href="#book" className={`btn btn--ghost ${styles.heroGhost}`}>
-                {home.heroSecondaryCta}
               </a>
             </div>
             <dl className={styles.heroMeta}>

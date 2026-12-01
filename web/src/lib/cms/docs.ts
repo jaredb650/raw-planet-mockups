@@ -147,8 +147,7 @@ export const DOCS: Doc[] = [
         fields: [
           { kind: "text", path: "heroTitle", label: "Headline", required: true, maxLength: 120 },
           { kind: "text", path: "heroTitleAccent", label: "Headline, second part", hint: "Shown in the highlight color. Leave empty for a one-part headline.", maxLength: 120 },
-          { kind: "text", path: "heroPrimaryCta", label: "Main button", required: true, maxLength: 60, half: true },
-          { kind: "text", path: "heroSecondaryCta", label: "Second button", required: true, maxLength: 60, half: true },
+          { kind: "text", path: "heroPrimaryCta", label: "Button", hint: "Jumps to the booking calendar.", required: true, maxLength: 60 },
           { kind: "text", path: "heroStatLengthValue", label: "Quick fact 1", required: true, maxLength: 40, half: true },
           { kind: "text", path: "heroStatLengthLabel", label: "Quick fact 1, small text", required: true, maxLength: 60, half: true },
           { kind: "text", path: "heroStatLangValue", label: "Quick fact 2", required: true, maxLength: 40, half: true },

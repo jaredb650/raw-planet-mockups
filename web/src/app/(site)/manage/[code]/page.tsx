@@ -4,7 +4,7 @@ import Link from "next/link";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { bookingEvents, experiences } from "@/lib/db/schema";
-import { MAX_CUSTOMER_RESCHEDULES, getBookingForCustomer } from "@/lib/booking/service";
+import { MAX_CUSTOMER_RESCHEDULES, getBookingForCustomer, rescheduleLimitWords } from "@/lib/booking/service";
 import { refundForCancellation } from "@/lib/booking/pricing";
 import { BUSINESS } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
@@ -183,7 +183,7 @@ export default async function ManageBookingPage({ params, searchParams }: Props)
                   </p>
                 ) : movesLeft === 0 ? (
                   <p className="muted" style={{ margin: 0 }}>
-                    This booking has been moved twice already. Reply to your confirmation email and we&rsquo;ll help.
+                    This booking has already been moved {rescheduleLimitWords()}. Reply to your confirmation email and we&rsquo;ll help.
                   </p>
                 ) : (
                   <>

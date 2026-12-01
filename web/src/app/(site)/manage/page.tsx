@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ManageFinder } from "@/components/booking/ManageFinder";
 import { noticeLabel } from "@/components/booking/format";
 import { getActiveExperiences } from "@/lib/queries/public";
-import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking/service";
+import { rescheduleLimitWords } from "@/lib/booking/service";
 import { getBusinessContent, getPagesContent } from "@/lib/site-content-view";
 import styles from "@/components/booking/pages.module.css";
 import { requestManageLinks } from "./actions";
@@ -47,7 +47,7 @@ export default async function ManagePage() {
                     {e.shortName}: free cancellation up to {noticeLabel(e.cancellationHours)} before.
                   </li>
                 ))}
-                <li>You can move your session yourself, up to {MAX_CUSTOMER_RESCHEDULES === 2 ? "twice" : `${MAX_CUSTOMER_RESCHEDULES} times`}.</li>
+                <li>You can move your session yourself, {rescheduleLimitWords()} per booking, to a time at the same price or lower.</li>
                 <li>Refunds go back to your card in 5 to 10 days.</li>
                 <li>Booked through Airbnb? Manage it in the Airbnb app.</li>
               </ul>
