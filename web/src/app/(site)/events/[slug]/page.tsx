@@ -13,7 +13,7 @@ import { getPublicEvent, getUpcomingEvents } from "@/lib/queries/public";
 import { fmt, fmtTimeRange } from "@/lib/time";
 import { Breadcrumbs } from "@/components/site/PageHeader";
 import styles from "./event.module.css";
-import { pageOpenGraph } from "@/lib/seo";
+import { metaDescription, pageOpenGraph, pageTitle } from "@/lib/seo";
 
 /** Most guests a single RSVP can bring. */
 const MAX_PARTY = 4;
@@ -24,8 +24,9 @@ export async function generateMetadata({ params }: PageProps<"/events/[slug]">):
   if (!ev) return { title: "Event not found" };
   const when = fmt(ev.startAt, "EEE, MMM d");
   return {
-    title: `${ev.title} · ${when}`,
-    description: `${ev.summary || ev.description}`.slice(0, 280) || `${ev.title} on ${when} in New York City.`,
+    title: pageTitle(`${ev.title} · ${when}`),
+    // The date leads, so a repeating meetup doesn't hand search engines the same description every time.
+    description: metaDescription(`${fmt(ev.startAt, "EEEE, MMMM d")} in New York City. ${ev.summary || ev.description || ev.title}`),
     alternates: { canonical: `/events/${ev.slug}` },
     openGraph: pageOpenGraph(`/events/${ev.slug}`, { images: [{ url: ev.imageUrl ?? SITE_MEDIA.community.src }] }),
   };

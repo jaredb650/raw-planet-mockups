@@ -14,7 +14,7 @@ import { pageOpenGraph } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Community events & meetups",
   description:
-    "Free meetups every three weeks for electronic music producers, DJs and musicians in New York City: production talk, live demos and track feedback at Mercy Sound Studios.",
+    "Free meetups every three weeks for electronic music producers, DJs and musicians in New York City: production talk, live demos and track feedback.",
   alternates: { canonical: "/events" },
   openGraph: pageOpenGraph("/events"),
 };

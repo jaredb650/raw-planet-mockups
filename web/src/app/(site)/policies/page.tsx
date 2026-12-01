@@ -10,12 +10,12 @@ import { getActiveExperiences } from "@/lib/queries/public";
 import { parseInlineTokens, parsePolicyBlocks, type CookieRow } from "@/lib/site-content";
 import { getBusinessContent, getPoliciesContent } from "@/lib/site-content-view";
 import styles from "./policies.module.css";
-import { pageOpenGraph } from "@/lib/seo";
+import { pageOpenGraph, pageTitle } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Policies: terms, privacy, cookies & cancellations",
+  title: pageTitle("Policies: terms, privacy, cookies & cancellations"),
   description:
-    "Cancellation and refund policy, gift card terms, Terms of Service, Privacy Policy, Cookie Policy, and Accessibility Statement for Raw Planet Experiences in New York City.",
+    "Cancellation and refund policy, gift card terms, Terms of Service, Privacy Policy, Cookie Policy and Accessibility Statement for Raw Planet Experiences.",
   alternates: { canonical: "/policies" },
   openGraph: pageOpenGraph("/policies"),
 };

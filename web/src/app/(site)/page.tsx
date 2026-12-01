@@ -11,19 +11,18 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { MoodProvider } from "@/components/site/MoodContext";
 import { ReviewCard } from "@/components/site/ReviewCard";
 import { pullQuote, reviewSourceLinkLabel } from "@/components/site/format";
-import { businessJsonLd } from "@/components/site/schema";
+import { businessJsonLd, websiteJsonLd } from "@/components/site/schema";
 import { SiteImage } from "@/components/site/SiteImage";
 import { Stars } from "@/components/site/Stars";
-import { BUSINESS } from "@/lib/config";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary, getUpcomingEvents } from "@/lib/queries/public";
 import { getAllSiteContent } from "@/lib/site-content-view";
 import styles from "./home.module.css";
-import { pageOpenGraph } from "@/lib/seo";
+import { pageOpenGraph, pageTitle } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: `${BUSINESS.name} · Music production, DJ & sound meditation in NYC` },
+  title: pageTitle("Music production, DJ & sound meditation in NYC"),
   description:
-    "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. Two hours, no experience needed, open to individual and group bookings.",
+    "Music production, DJ and meditation experiences in New York City with producer Alex Gentil. Two hours, no experience needed, for individuals and groups.",
   alternates: { canonical: "/" },
   openGraph: pageOpenGraph("/"),
 };
@@ -63,7 +62,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <MoodProvider items={experiences.map((e) => ({ slug: e.slug, theme: e.theme }))} initialSlug={initialSlug} initialPicked={Boolean(requestedSlug)}>
-      <JsonLd data={businessJsonLd(rating, home.heroMainPhoto.src, business, host.fullName || host.name)} />
+      <JsonLd data={[businessJsonLd(rating, home.heroMainPhoto.src, business, host.fullName || host.name), websiteJsonLd(business)]} />
 
       {/*
        * Order is the sales funnel: what it is → pick a time → proof for the unconvinced → objections →

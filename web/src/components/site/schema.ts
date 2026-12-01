@@ -37,6 +37,20 @@ export function businessJsonLd(
   };
 }
 
+/** Tells search engines the site's own name (shown above the address in results) and who runs it. */
+export function websiteJsonLd(biz?: Partial<BusinessContent>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl("/")}#website`,
+    url: siteUrl("/"),
+    name: biz?.name ?? BUSINESS.name,
+    alternateName: biz?.shortName ?? BUSINESS.shortName,
+    inLanguage: "en-US",
+    publisher: { "@id": ORG_ID },
+  };
+}
+
 export function reviewJsonLd(r: PublicReview) {
   return {
     "@type": "Review",

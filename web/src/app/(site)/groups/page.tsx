@@ -17,7 +17,7 @@ import { pageOpenGraph } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Groups & custom inquiries",
   description:
-    "Planning a corporate event, a very large group or something custom in NYC? Send an inquiry for music production, DJ and sound meditation experiences built around your group.",
+    "Planning a corporate event, a large group or something custom in NYC? Ask about music production, DJ and sound meditation experiences built around your group.",
   alternates: { canonical: "/groups" },
   openGraph: pageOpenGraph("/groups"),
 };

@@ -23,7 +23,7 @@ import { formatMoney } from "@/lib/money";
 import { getActiveExperiences, getPublishedReviews, getRatingSummary } from "@/lib/queries/public";
 import { getBusinessContent, getFaqContent, getHostContent } from "@/lib/site-content-view";
 import styles from "./experience.module.css";
-import { pageOpenGraph } from "@/lib/seo";
+import { descriptionWithFacts, pageOpenGraph, pageTitle, withCity } from "@/lib/seo";
 
 const DEFAULT_CUSTOM_FAQ = ["experience-needed", "late", "plans-change", "spanish"];
 
@@ -41,8 +41,8 @@ export async function generateMetadata({ params }: PageProps<"/experiences/[slug
   const photo = cardPhotoFor(e);
   const ogImages = photo.src.startsWith("data:") ? undefined : [{ url: photo.src, alt: photo.alt }];
   return {
-    title: `${e.name} in NYC`,
-    description: `${e.summary} ${priceLabel(e)}. ${durationLabel(e)}. Hosted by ${e.meta?.hostsLabel ?? host.name}.`.slice(0, 300),
+    title: pageTitle(withCity(e.name)),
+    description: descriptionWithFacts(e.summary || `${e.name} with ${e.meta?.hostsLabel ?? host.name}.`, [priceLabel(e), durationLabel(e)]),
     alternates: { canonical: `/experiences/${e.slug}` },
     openGraph: pageOpenGraph(`/experiences/${e.slug}`, { title: `${e.name} · ${business.shortName}`, ...(ogImages ? { images: ogImages } : {}) }),
   };
