@@ -26,14 +26,14 @@ test.describe("admin", () => {
   test.beforeEach(async ({ page }) => login(page));
 
   test("search opens from the keyboard, finds a page, and restores focus", async ({ page }) => {
-    await page.keyboard.press("Meta+k");
+    await page.keyboard.press("ControlOrMeta+k");
     const box = page.getByRole("combobox", { name: /Search pages/ });
     await expect(box).toBeFocused();
     await box.fill("reports");
     await expect(page.getByRole("option", { name: /Reports/ }).first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(box).toBeHidden();
-    await page.keyboard.press("Meta+k");
+    await page.keyboard.press("ControlOrMeta+k");
     await page.getByRole("combobox", { name: /Search pages/ }).fill("reports");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/admin\/reports/);

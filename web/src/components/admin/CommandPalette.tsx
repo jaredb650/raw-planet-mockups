@@ -44,18 +44,24 @@ const PAGES: Item[] = [
  * gives us the focus trap, Esc and focus return.
  */
 export function CommandPalette() {
-  const [open, setOpen] = useState(false);
+  // Each opening gets its own number. A dialog reports that it closed a moment after it closes, so
+  // numbering lets a new opening start straight away without the old one's report closing it too.
+  const [opening, setOpening] = useState<number | null>(null);
+  const count = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    const show = () => setOpening(++count.current);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (dialog.current) dialog.current.close();
-        else setOpen(true);
+        if (dialog.current?.open) dialog.current.close();
+        else show();
       }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      if (!dialog.current?.open) show();
+    };
     document.addEventListener("keydown", onKey);
     window.addEventListener("rp-open-palette", onOpen);
     return () => {
@@ -66,10 +72,11 @@ export function CommandPalette() {
 
   return (
     <>
-      <button type="button" className={`${a.btn} ${a.btnSm} ${a.iconBtn}`} onClick={() => setOpen(true)} aria-label="Search" aria-haspopup="dialog">
+      <button type="button" className={`${a.btn} ${a.btnSm} ${a.iconBtn}`} onClick={() => setOpening(++count.current)} aria-label="Search" aria-haspopup="dialog">
         <Icon name="search" size={17} />
       </button>
-      {open && createPortal(<Palette dialog={dialog} onClosed={() => setOpen(false)} />, document.body)}
+      {opening !== null &&
+        createPortal(<Palette key={opening} dialog={dialog} onClosed={() => setOpening((now) => (now === opening ? null : now))} />, document.body)}
     </>
   );
 }

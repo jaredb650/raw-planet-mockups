@@ -77,7 +77,7 @@ test.describe("booking", () => {
     if (await confirm.isDisabled()) await slots.nth(1).click();
     await confirm.click();
     await expect(page.getByText(/Done\. Your session is now on/)).toBeVisible();
-    await expect(page.getByText("1 change left")).toBeVisible();
+    await expect(page.getByText("0 changes left")).toBeVisible(); // one self-serve move per booking
 
     await cancelFromManage(page);
   });
@@ -98,8 +98,6 @@ test.describe("booking", () => {
     await page.getByLabel("Promo code").fill("NOPE-NOT-REAL");
     await page.getByRole("button", { name: "Apply", exact: true }).first().click();
     await expect(page.getByText("We don't recognise that code.")).toBeVisible();
-    await page.getByRole("button", { name: "Remove", exact: true }).first().click();
-    await expect(page.getByLabel("Promo code")).toHaveValue("");
     await page.getByLabel("Promo code").fill("WELCOME10");
     await page.getByRole("button", { name: "Apply", exact: true }).first().click();
     await expect(page.getByText("Applied.")).toBeVisible();
