@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { getActiveExperiences } from "@/lib/queries/public";
+import { getExperienceNav } from "@/lib/queries/public";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 /** Root 404: renders outside the (site) layout, so it brings its own header and footer. */
 export default async function NotFound() {
-  const experiences = (await getActiveExperiences().catch(() => [])).map((e) => ({ slug: e.slug, name: e.name, shortName: e.shortName, theme: e.theme }));
+  const experiences = await getExperienceNav().catch(() => []);
   return (
     <div data-site>
       <SiteHeader experiences={experiences} />

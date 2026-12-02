@@ -9,12 +9,12 @@ import {
   type ExperienceVideo,
 } from "@/lib/experience-meta";
 import type { ExperienceMedia } from "@/lib/db/schema";
+import { uploadPhotoFile } from "./upload-photo";
 import a from "./admin.module.css";
 import e from "./exp.module.css";
 
 const MAX_PHOTOS = 16;
 const MAX_VIDEOS = 8;
-const MAX_DIMENSION = 1400;
 
 const STUDIO_PHOTOS: { group: string; items: { src: string; alt: string; width: number; height: number }[] }[] = [
   { group: "Production studio", items: productionPhotos.map((p) => ({ src: p.src, alt: p.alt, width: p.width, height: p.height })) },
@@ -32,38 +32,6 @@ const STUDIO_VIDEOS = studioVideos
     caption: v.caption,
     aspect: (v.width > v.height ? "landscape" : "portrait") as "portrait" | "landscape",
   }));
-
-async function compressImageFile(file: File): Promise<{ src: string; width: number; height: number }> {
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Could not read image file."));
-      el.src = objectUrl;
-    });
-    const ratio = Math.min(1, MAX_DIMENSION / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-    const width = Math.max(1, Math.round((img.naturalWidth || 1200) * ratio));
-    const height = Math.max(1, Math.round((img.naturalHeight || 800) * ratio));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Browser canvas unavailable.");
-    ctx.drawImage(img, 0, 0, width, height);
-
-    let dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-    if (dataUrl.length > 480_000) {
-      dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-    }
-    if (dataUrl.length > 700_000) {
-      throw new Error(`${file.name} is still too large after compression. Try a smaller image or paste an image URL.`);
-    }
-    return { src: dataUrl, width, height };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 function altFromFilename(name: string): string {
   return name
@@ -107,17 +75,17 @@ export function ExperienceMediaEditor({
           setPhotoErr(`${file.name} is not an image file.`);
           continue;
         }
-        const compressed = await compressImageFile(file);
+        const uploaded = await uploadPhotoFile(file);
         next.push({
-          src: compressed.src,
+          src: uploaded.src,
           alt: altFromFilename(file.name) || "Experience photo",
-          width: compressed.width,
-          height: compressed.height,
+          width: uploaded.width,
+          height: uploaded.height,
         });
       }
       if (next.length) setPhotos((cur) => [...cur, ...next]);
     } catch (err) {
-      setPhotoErr(err instanceof Error ? err.message : "Could not process image.");
+      setPhotoErr(err instanceof Error ? err.message : "Could not upload image.");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

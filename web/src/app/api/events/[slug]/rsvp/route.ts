@@ -7,6 +7,7 @@ import { fail, json, limited, readBody, sameOrigin } from "@/components/site/ser
 import { getDb } from "@/lib/db";
 import { eventRsvps, events } from "@/lib/db/schema";
 import { sendEventRsvp } from "@/lib/email/notify";
+import { revalidatePublicCache } from "@/lib/cache";
 
 const MAX_PARTY = 4;
 
@@ -76,6 +77,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/events/[slug]/r
       : fail("Sorry, that event just filled up.", 409);
   }
 
+  revalidatePublicCache("events");
   try {
     await sendEventRsvp(result.id);
   } catch (err) {

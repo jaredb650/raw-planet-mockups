@@ -8,6 +8,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicCache } from "@/lib/cache";
 import { errorMessage } from "@/lib/admin/action";
 import { getDoc } from "@/lib/cms/docs";
 import {
@@ -47,6 +48,7 @@ function parse(json: string): unknown {
 }
 
 function refreshSite() {
+  revalidatePublicCache("siteContent", "reviews");
   revalidatePath("/", "layout");
 }
 

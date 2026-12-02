@@ -1,4 +1,5 @@
 import { ActionForm, InlineMessage, SubmitButton } from "./ActionForm";
+import { ImageUrlInput } from "./ImageUrlInput";
 import type { FormAction } from "./types";
 import type { CommunityEvent } from "@/lib/db/schema";
 import { fmt, localDateKey } from "@/lib/time";
@@ -104,7 +105,7 @@ export function EventForm({
         </div>
         <div className={a.field}>
           <label htmlFor="ev-img">Image (optional)</label>
-          <input id="ev-img" name="imageUrl" className={a.input} defaultValue={e?.imageUrl ?? ""} placeholder="/media/… or https://" />
+          <ImageUrlInput id="ev-img" name="imageUrl" defaultValue={e?.imageUrl ?? ""} />
         </div>
       </div>
       <label className={a.check}>

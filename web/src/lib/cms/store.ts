@@ -16,6 +16,7 @@ import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { getSetting, setSetting } from "@/lib/automation/settings";
+import { externalizeInlineImages } from "@/lib/r2";
 import { bumpWaiverVersion, waiverSnapshotFromContent, type AllSiteContent, type EditableWaiverContent, type PoliciesContent } from "@/lib/site-content";
 import {
   SITE_CONTENT_SECTIONS,
@@ -110,11 +111,12 @@ async function deleteKey(key: string) {
 }
 
 async function writeDraft(section: SiteContentSection, draft: Content, published: Content): Promise<boolean> {
-  if (isEqual(draft, published)) {
+  const cleanDraft = await externalizeInlineImages(draft);
+  if (isEqual(cleanDraft, published)) {
     await deleteKey(`${DRAFT}${section}`);
     return false;
   }
-  await setSetting(`${DRAFT}${section}`, draft);
+  await setSetting(`${DRAFT}${section}`, cleanDraft);
   return true;
 }
 
@@ -241,7 +243,8 @@ async function commit(
   extra: { kind: RevisionKind; note?: string; restoredFromAt?: string },
 ): Promise<PublishResult> {
   const section = doc.section;
-  const final = applyPublishRules(section, published, next);
+  const externalizedNext = await externalizeInlineImages(next);
+  const final = applyPublishRules(section, published, externalizedNext);
   const changes = diffDoc(doc, published, final);
 
   // Clear this page's part of the draft either way: what the owner sees is now what is live.

@@ -5,11 +5,10 @@ import { djPhotos, hostPhotos, meditationStills, productionPhotos } from "@/cont
 import { isSafePhotoSrc } from "@/lib/experience-meta";
 import type { EditablePhoto } from "@/lib/site-content";
 import { DeviceFocalEditor } from "./DeviceFocalEditor";
+import { uploadPhotoFile } from "./upload-photo";
 import a from "./admin.module.css";
 import e from "./exp.module.css";
 import c from "./content.module.css";
-
-const MAX_DIMENSION = 1400;
 
 export const STUDIO_PHOTO_GROUPS: {
   group: string;
@@ -20,38 +19,6 @@ export const STUDIO_PHOTO_GROUPS: {
   { group: "DJ studio", items: djPhotos.map((p) => ({ src: p.src, alt: p.alt, width: p.width, height: p.height })) },
   { group: "Sound meditation", items: meditationStills.map((p) => ({ src: p.src, alt: p.alt, width: p.width, height: p.height })) },
 ];
-
-export async function compressImageFile(file: File): Promise<{ src: string; width: number; height: number }> {
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Could not read image file."));
-      el.src = objectUrl;
-    });
-    const ratio = Math.min(1, MAX_DIMENSION / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-    const width = Math.max(1, Math.round((img.naturalWidth || 1200) * ratio));
-    const height = Math.max(1, Math.round((img.naturalHeight || 800) * ratio));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Browser canvas unavailable.");
-    ctx.drawImage(img, 0, 0, width, height);
-
-    let dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-    if (dataUrl.length > 480_000) {
-      dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-    }
-    if (dataUrl.length > 700_000) {
-      throw new Error(`${file.name} is still too large after compression. Try a smaller image or paste an image URL.`);
-    }
-    return { src: dataUrl, width, height };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 function altFromFilename(name: string): string {
   return name
@@ -120,14 +87,14 @@ export function SinglePhotoPicker({
     }
     setUploading(true);
     try {
-      const compressed = await compressImageFile(file);
+      const uploaded = await uploadPhotoFile(file);
       onChange({
-        src: compressed.src,
+        src: uploaded.src,
         alt: value?.alt || altFromFilename(file.name) || label,
         ...keepFocus(value),
       });
     } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : "Could not process image.");
+      setErr(ex instanceof Error ? ex.message : "Could not upload image.");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

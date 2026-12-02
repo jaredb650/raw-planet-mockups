@@ -15,6 +15,19 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 828, 1080, 1280, 1600, 2048],
+    remotePatterns: [
+      { protocol: "https", hostname: "**.r2.dev" },
+      ...(process.env.R2_PUBLIC_URL
+        ? (() => {
+            try {
+              const u = new URL(process.env.R2_PUBLIC_URL);
+              return [{ protocol: u.protocol.replace(":", "") as "https" | "http", hostname: u.hostname }];
+            } catch {
+              return [];
+            }
+          })()
+        : []),
+    ],
   },
   poweredByHeader: false,
   async headers() {

@@ -10,10 +10,14 @@ import { getDb } from "@/lib/db";
 import { reviews } from "@/lib/db/schema";
 import { adminAction, bool, int, optStr, str } from "@/lib/admin/action";
 import { fromLocal } from "@/lib/time";
+import { revalidatePublicCache } from "@/lib/cache";
 import type { ActionResult } from "@/components/admin/types";
 
 const id = (fd: FormData) => z.string().min(1).parse(str(fd, "id"));
-const publicPages = () => revalidatePath("/", "layout");
+const publicPages = () => {
+  revalidatePublicCache("reviews");
+  revalidatePath("/", "layout");
+};
 
 export async function setReviewStatusAction(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   return adminAction(async () => {

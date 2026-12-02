@@ -6,7 +6,7 @@ async function main() {
     const postgres = (await import("postgres")).default;
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const client = postgres(process.env.DATABASE_URL, { max: 1 });
+    const client = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
     await migrate(drizzle(client), { migrationsFolder: "drizzle" });
     await client.end();
   } else {

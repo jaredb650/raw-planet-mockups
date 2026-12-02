@@ -6,6 +6,7 @@ import { pricingRules } from "@/lib/db/schema";
 import { adminAction, bool, int, optInt, optStr, str } from "@/lib/admin/action";
 import { DISMISSED_SUGGESTIONS_KEY, ruleProblem, type DismissedMap } from "@/lib/admin/pricing";
 import { getSetting, setSetting } from "@/lib/automation/settings";
+import { revalidatePublicCache } from "@/lib/cache";
 import type { ActionResult } from "@/components/admin/types";
 
 function parsePercent(fd: FormData): number {
@@ -47,6 +48,7 @@ export async function saveRuleAction(_p: ActionResult, fd: FormData): Promise<Ac
       const db = await getDb();
       if (id) await db.update(pricingRules).set({ ...v, updatedAt: new Date() }).where(eq(pricingRules.id, id));
       else await db.insert(pricingRules).values(v);
+      revalidatePublicCache("experiences");
       return v.active ? `${v.name} saved and live.` : `${v.name} saved. It's off until you turn it on.`;
     },
     { revalidate: ["/", "/admin"] },
@@ -59,6 +61,7 @@ export async function toggleRuleAction(_p: ActionResult, fd: FormData): Promise<
       const db = await getDb();
       const active = bool(fd, "active");
       await db.update(pricingRules).set({ active, updatedAt: new Date() }).where(eq(pricingRules.id, str(fd, "id")));
+      revalidatePublicCache("experiences");
       return active ? "Rule turned on." : "Rule turned off.";
     },
     { revalidate: ["/", "/admin"] },
@@ -70,6 +73,7 @@ export async function deleteRuleAction(_p: ActionResult, fd: FormData): Promise<
     async () => {
       const db = await getDb();
       await db.delete(pricingRules).where(eq(pricingRules.id, str(fd, "id")));
+      revalidatePublicCache("experiences");
       return "Rule deleted. Past bookings keep the price they paid.";
     },
     { revalidate: ["/", "/admin"] },

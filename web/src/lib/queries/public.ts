@@ -3,9 +3,11 @@
  * are safe to pass to client components (no tokens). Addresses are public: the client lists them on the site.
  */
 import "server-only";
-import { and, asc, avg, count, desc, eq, gte, ne, sql } from "drizzle-orm";
+import { cache } from "react";
+import { and, asc, avg, count, desc, eq, gte, like, ne, sql } from "drizzle-orm";
+import { cachedPublicQuery } from "@/lib/cache";
 import { getDb } from "@/lib/db";
-import { addons, eventRsvps, events, experiences, pricingRules, reviews, type Experience } from "@/lib/db/schema";
+import { addons, eventRsvps, events, experiences, pricingRules, reviews, settings, type Experience } from "@/lib/db/schema";
 import { defaultMetaForSlug, type ExperienceMeta } from "@/lib/experience-meta";
 import { getAllExperienceMeta } from "@/lib/experience-meta-db";
 import { uploadedImagePath, withUploadedImagePaths } from "@/lib/uploaded-images";
@@ -13,6 +15,8 @@ import { isSafeHttpUrl } from "@/app/api/_lib/http";
 import { getAllReviewSourceUrls } from "@/lib/review-source-urls";
 import { getBusinessContent } from "@/lib/site-content-db";
 import { todayKey } from "@/lib/time";
+
+export type ExperienceNavItem = Pick<Experience, "id" | "slug" | "name" | "shortName" | "theme">;
 
 export type PublicExperience = Pick<
   Experience,
@@ -50,8 +54,40 @@ function toPublic(
   };
 }
 
+/** Lightweight nav list (no media, descriptions, addons, or metadata blobs). */
+async function loadExperienceNav(): Promise<ExperienceNavItem[]> {
+  const db = await getDb();
+  const [rows, unlistedRows] = await Promise.all([
+    db
+      .select({
+        id: experiences.id,
+        slug: experiences.slug,
+        name: experiences.name,
+        shortName: experiences.shortName,
+        theme: experiences.theme,
+      })
+      .from(experiences)
+      .where(eq(experiences.active, true))
+      .orderBy(asc(experiences.sortOrder)),
+    db
+      .select({ key: settings.key })
+      .from(settings)
+      .where(and(like(settings.key, "expMeta:%"), sql`${settings.value} ->> 'unlisted' = 'true'`)),
+  ]);
+  const unlistedIds = new Set(unlistedRows.map((r) => r.key.slice("expMeta:".length)));
+  return rows.filter((r) => !unlistedIds.has(r.id));
+}
+
+const getExperienceNavCached = cachedPublicQuery(loadExperienceNav, ["experiences:nav"], {
+  tags: ["experiences"],
+  revalidate: 300,
+});
+
+/** Header/footer/404 nav items without transferring full experience media or metadata. */
+export const getExperienceNav = cache(async (): Promise<ExperienceNavItem[]> => getExperienceNavCached());
+
 /** Everything guests can book, including link-only experiences that no public list shows. */
-async function getBookableExperiences(): Promise<PublicExperience[]> {
+async function loadBookableExperiences(): Promise<PublicExperience[]> {
   const db = await getDb();
   const [rows, addonRows, rules] = await Promise.all([
     db.select().from(experiences).where(eq(experiences.active, true)).orderBy(asc(experiences.sortOrder)),
@@ -62,16 +98,23 @@ async function getBookableExperiences(): Promise<PublicExperience[]> {
   return rows.map((e) => toPublic(e, addonRows, rules, metaMap.get(e.id)));
 }
 
+const getBookableExperiencesCached = cachedPublicQuery(loadBookableExperiences, ["experiences:bookable"], {
+  tags: ["experiences"],
+  revalidate: 300,
+});
+
+const getBookableExperiences = cache(async (): Promise<PublicExperience[]> => getBookableExperiencesCached());
+
 /** The experiences the site lists (menu, home, experience pages, sitemap). */
-export async function getActiveExperiences(): Promise<PublicExperience[]> {
+export const getActiveExperiences = cache(async (): Promise<PublicExperience[]> => {
   return (await getBookableExperiences()).filter((e) => !e.meta?.unlisted);
-}
+});
 
 /** One experience for the booking pages, found by its link even when it is link-only. */
-export async function getPublicExperience(slug: string): Promise<PublicExperience | null> {
+export const getPublicExperience = cache(async (slug: string): Promise<PublicExperience | null> => {
   const all = await getBookableExperiences();
   return all.find((e) => e.slug === slug) ?? null;
-}
+});
 
 export type PublicReview = {
   id: string; name: string; location: string | null; rating: number; body: string; source: string;
@@ -81,16 +124,16 @@ export type PublicReview = {
   sourceUrl: string | null;
 };
 
-export async function getPublishedReviews(opts: { experienceId?: string; limit?: number } = {}): Promise<PublicReview[]> {
+async function loadPublishedReviews(experienceId: string, limit: number): Promise<PublicReview[]> {
   const db = await getDb();
   const [rows, sourceUrls] = await Promise.all([
     db
       .select({ r: reviews, slug: experiences.slug, airbnbUrl: experiences.airbnbUrl })
       .from(reviews)
       .leftJoin(experiences, eq(reviews.experienceId, experiences.id))
-      .where(and(eq(reviews.status, "published"), opts.experienceId ? eq(reviews.experienceId, opts.experienceId) : undefined))
+      .where(and(eq(reviews.status, "published"), experienceId ? eq(reviews.experienceId, experienceId) : undefined))
       .orderBy(desc(reviews.featured), sql`coalesce(${reviews.reviewDate}, ${reviews.createdAt}) desc`)
-      .limit(opts.limit ?? 200),
+      .limit(limit),
     getAllReviewSourceUrls(),
   ]);
   return rows.map(({ r, slug, airbnbUrl }) => {
@@ -106,12 +149,16 @@ export async function getPublishedReviews(opts: { experienceId?: string; limit?:
   });
 }
 
-/**
- * Headline rating. Combines the Airbnb aggregate (107 ratings at 4.98, which
- * we can't import individually) with all non-Airbnb published reviews (direct,
- * Google, Viator, etc.) so manually added Google/Viator reviews count too.
- */
-export async function getRatingSummary(): Promise<{ score: number; count: number }> {
+const getPublishedReviewsCached = cachedPublicQuery(loadPublishedReviews, ["reviews:published"], {
+  tags: ["reviews"],
+  revalidate: 300,
+});
+
+export async function getPublishedReviews(opts: { experienceId?: string; limit?: number } = {}): Promise<PublicReview[]> {
+  return getPublishedReviewsCached(opts.experienceId ?? "", opts.limit ?? 200);
+}
+
+async function loadRatingSummary(): Promise<{ score: number; count: number }> {
   const db = await getDb();
   const [[nonAirbnb], biz] = await Promise.all([
     db
@@ -129,13 +176,25 @@ export async function getRatingSummary(): Promise<{ score: number; count: number
   return { score: Math.round(score * 100) / 100, count: total };
 }
 
+const getRatingSummaryCached = cachedPublicQuery(loadRatingSummary, ["reviews:rating-summary"], {
+  tags: ["reviews", "siteContent"],
+  revalidate: 300,
+});
+
+/**
+ * Headline rating. Combines the Airbnb aggregate (107 ratings at 4.98, which
+ * we can't import individually) with all non-Airbnb published reviews (direct,
+ * Google, Viator, etc.) so manually added Google/Viator reviews count too.
+ */
+export const getRatingSummary = cache(async (): Promise<{ score: number; count: number }> => getRatingSummaryCached());
+
 export type PublicEvent = {
   id: string; slug: string; title: string; summary: string; description: string; startAt: string; endAt: string;
   venue: string; address: string; imageUrl: string | null; meetupUrl: string | null; externalTicketUrl: string | null;
   rsvpEnabled: boolean; priceCents: number; capacity: number | null; spotsLeft: number | null; status: string;
 };
 
-export async function getUpcomingEvents(limit = 20): Promise<PublicEvent[]> {
+async function loadUpcomingEvents(limit: number): Promise<PublicEvent[]> {
   const db = await getDb();
   const rows = await db
     .select()
@@ -146,12 +205,28 @@ export async function getUpcomingEvents(limit = 20): Promise<PublicEvent[]> {
   return Promise.all(rows.map((e) => toPublicEvent(e)));
 }
 
-export async function getPublicEvent(slug: string): Promise<PublicEvent | null> {
+const getUpcomingEventsCached = cachedPublicQuery(loadUpcomingEvents, ["events:upcoming"], {
+  tags: ["events"],
+  revalidate: 120,
+});
+
+export async function getUpcomingEvents(limit = 20): Promise<PublicEvent[]> {
+  return getUpcomingEventsCached(limit);
+}
+
+async function loadPublicEvent(slug: string): Promise<PublicEvent | null> {
   const db = await getDb();
   const [e] = await db.select().from(events).where(eq(events.slug, slug)).limit(1);
   if (!e || e.status === "draft") return null;
   return toPublicEvent(e);
 }
+
+const getPublicEventCached = cachedPublicQuery(loadPublicEvent, ["events:by-slug"], {
+  tags: ["events"],
+  revalidate: 120,
+});
+
+export const getPublicEvent = cache(async (slug: string): Promise<PublicEvent | null> => getPublicEventCached(slug));
 
 async function toPublicEvent(e: typeof events.$inferSelect): Promise<PublicEvent> {
   let spotsLeft: number | null = null;

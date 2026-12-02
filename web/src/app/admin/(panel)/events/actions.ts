@@ -12,7 +12,13 @@ import { isSafeHttpUrl } from "@/app/api/_lib/http";
 import { adminAction, bool, cents, int, optInt, optStr, str } from "@/lib/admin/action";
 import { sendEventRsvp, tryEventRsvp } from "@/lib/email/notify";
 import { addDaysKey, fmt, fromLocal, isValidDateKey, localDateKey } from "@/lib/time";
+import { revalidatePublicCache } from "@/lib/cache";
 import type { ActionResult } from "@/components/admin/types";
+
+const refreshEvents = () => {
+  revalidatePublicCache("events");
+  revalidatePath("/", "layout");
+};
 
 const dateKey = z.string().refine(isValidDateKey, "Pick a valid date");
 const time = z.string().regex(/^\d{2}:\d{2}$/, "Pick a time");
@@ -93,7 +99,7 @@ export async function createEventAction(_p: ActionResult, fd: FormData): Promise
       ids.push(row.id);
     }
     const firstId = ids[0];
-    revalidatePath("/", "layout");
+    refreshEvents();
     redirect(`/admin/events/${firstId}?created=1`);
   });
 }
@@ -141,7 +147,7 @@ export async function updateEventAction(_p: ActionResult, fd: FormData): Promise
       }
       others = later.length;
     }
-    revalidatePath("/", "layout");
+    refreshEvents();
     const parts = [
       others ? `Saved, and updated ${others} later date${others === 1 ? "" : "s"} in the series.` : "Saved.",
       notified ? `Emailed ${notified} attendee${notified === 1 ? "" : "s"} about the cancellation.` : "",
@@ -185,7 +191,7 @@ export async function extendSeriesAction(_p: ActionResult, fd: FormData): Promis
       if (endAt <= startAt) endAt = fromLocal(addDaysKey(day, 1), endT);
       await db.insert(events).values({ ...copy, slug: await uniqueSlug(`${slugify(last.title)}-${day}`), startAt, endAt });
     }
-    revalidatePath("/", "layout");
+    refreshEvents();
     return `Added ${more} more date${more === 1 ? "" : "s"}.`;
   });
 }
@@ -197,7 +203,7 @@ export async function deleteEventAction(_p: ActionResult, fd: FormData): Promise
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(eventRsvps).where(and(eq(eventRsvps.eventId, id), eq(eventRsvps.status, "going")));
     if (Number(n) > 0) throw new Error("People have RSVP’d. Cancel the event instead so they can be told.");
     await db.delete(events).where(eq(events.id, id));
-    revalidatePath("/", "layout");
+    refreshEvents();
     redirect("/admin/events");
   });
 }
@@ -212,7 +218,7 @@ export async function cancelRsvpAction(_p: ActionResult, fd: FormData): Promise<
       .where(and(eq(eventRsvps.id, id), eq(eventRsvps.status, "going")))
       .returning({ id: eventRsvps.id });
     if (updated) await sendEventRsvp(updated.id);
-    revalidatePath("/", "layout");
+    refreshEvents();
     return updated ? "RSVP cancelled and attendee notified." : "RSVP already cancelled.";
   });
 }
@@ -228,7 +234,7 @@ export async function addRsvpAction(_p: ActionResult, fd: FormData): Promise<Act
       .insert(eventRsvps)
       .values({ eventId, name, email, guests, status: "going" })
       .onConflictDoUpdate({ target: [eventRsvps.eventId, eventRsvps.email], set: { name, guests, status: "going" } });
-    revalidatePath("/", "layout");
+    refreshEvents();
     return `${name} added to the list.`;
   });
 }

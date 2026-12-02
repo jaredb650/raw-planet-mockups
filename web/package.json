@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate-r2": "tsx scripts/migrate-images-to-r2.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "rm -rf .data/pglite && tsx scripts/seed.ts --demo",
     "admin:password": "tsx scripts/admin-password.ts",

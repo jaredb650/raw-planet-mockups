@@ -18,6 +18,8 @@ import {
   type ExperienceVideo,
 } from "@/lib/experience-meta";
 import { getExperienceMeta, saveExperienceMeta } from "@/lib/experience-meta-db";
+import { revalidatePublicCache } from "@/lib/cache";
+import { externalizeInlineImages } from "@/lib/r2";
 import type { ExperienceMedia } from "@/lib/db/schema";
 
 const THEMES = ["production", "dj", "wellness"] as const;
@@ -161,7 +163,7 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
       privateRateCents = parsed;
     }
 
-    const media = fd.has("mediaJson") ? parseMediaJson(str(fd, "mediaJson")) : undefined;
+    const media = fd.has("mediaJson") ? await externalizeInlineImages(parseMediaJson(str(fd, "mediaJson"))) : undefined;
     const videos = parseVideosJson(str(fd, "videosJson"));
     const faqs = parseFaqsJson(str(fd, "faqsJson"));
 
@@ -219,6 +221,7 @@ export async function updateExperienceAction(_p: ActionResult, fd: FormData): Pr
     });
 
     // The public pages read experiences too.
+    revalidatePublicCache("experiences");
     revalidatePath("/", "layout");
     if (!values.active) return "Saved. Hidden from the website.";
     if (unlisted) return "Saved. Not shown on the website: only people with its booking link can book it.";
@@ -261,6 +264,7 @@ export async function createExperienceAction(_p: ActionResult, fd: FormData): Pr
       })
       .returning({ id: experiences.id });
     const newId = row.id;
+    revalidatePublicCache("experiences");
     revalidatePath("/admin", "layout");
     redirect(`/admin/experiences/${newId}?created=1`);
   });
@@ -282,6 +286,7 @@ export async function saveAddonAction(_p: ActionResult, fd: FormData): Promise<A
     const db = await getDb();
     if (id) await db.update(addons).set(v).where(eq(addons.id, id));
     else await db.insert(addons).values(v);
+    revalidatePublicCache("experiences");
     revalidatePath("/", "layout");
     return id ? "Add-on saved." : "Add-on added.";
   });
@@ -291,6 +296,7 @@ export async function deleteAddonAction(_p: ActionResult, fd: FormData): Promise
   return adminAction(async () => {
     const db = await getDb();
     await db.delete(addons).where(eq(addons.id, z.string().min(1).parse(str(fd, "id"))));
+    revalidatePublicCache("experiences");
     revalidatePath("/", "layout");
     return "Add-on removed.";
   });
