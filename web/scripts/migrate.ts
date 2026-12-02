@@ -1,14 +1,14 @@
 /** Apply SQL migrations in ./drizzle to DATABASE_URL (or local PGlite). */
-import { createDb } from "../src/lib/db";
+import { buildPoolConfig, createDb } from "../src/lib/db";
 
 async function main() {
   if (process.env.DATABASE_URL) {
-    const postgres = (await import("postgres")).default;
-    const { drizzle } = await import("drizzle-orm/postgres-js");
-    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const client = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
-    await migrate(drizzle(client), { migrationsFolder: "drizzle" });
-    await client.end();
+    const { Pool } = await import("pg");
+    const { drizzle } = await import("drizzle-orm/node-postgres");
+    const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+    const pool = new Pool(buildPoolConfig(process.env.DATABASE_URL, { max: 1 }));
+    await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
+    await pool.end();
   } else {
     await createDb(); // PGlite migrates itself on open
   }

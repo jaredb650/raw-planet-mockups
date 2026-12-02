@@ -1,36 +1,55 @@
 /**
  * Database client.
  *
- * - Production / staging: set DATABASE_URL (Neon, Supabase, RDS… any Postgres).
+ * - Production / staging: set DATABASE_URL (Supabase, Neon, RDS… any Postgres).
+ *   Uses `node-postgres` (`pg.Pool`) rather than `postgres.js` so queries are
+ *   never pipelined over Supabase's Supavisor transaction pooler (:6543), which
+ *   otherwise hangs concurrent `Promise.all` queries in `ClientRead`.
  * - Local dev: no DATABASE_URL → embedded PGlite (real Postgres compiled to WASM)
  *   persisted under ./.data/pglite, migrated automatically on first use.
  */
-import { drizzle as drizzlePg } from "drizzle-orm/postgres-js";
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool, type PoolConfig } from "pg";
 import * as schema from "./schema";
 
-export type DB = PostgresJsDatabase<typeof schema>;
+export type DB = NodePgDatabase<typeof schema>;
 /** Transaction handle (same query API as `db`). */
 export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 
 type GlobalDb = { __rpDb?: Promise<DB> };
 const g = globalThis as unknown as GlobalDb;
 
+/**
+ * Builds a `pg.PoolConfig` compatible with Supabase Supavisor (self-signed
+ * pooler cert chain) as well as Neon, RDS, and local Postgres.
+ */
+export function buildPoolConfig(url: string, opts: { max?: number } = {}): PoolConfig {
+  const u = new URL(url);
+  const sslMode = u.searchParams.get("sslmode");
+  u.searchParams.delete("sslmode");
+  const isLocal = u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "::1";
+  const ssl: PoolConfig["ssl"] =
+    sslMode === "disable" || (isLocal && !sslMode)
+      ? false
+      : sslMode === "verify-full"
+        ? true
+        : { rejectUnauthorized: false };
+  return {
+    connectionString: u.toString(),
+    ssl,
+    max: opts.max ?? Number(process.env.DATABASE_POOL_MAX ?? 5),
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
+  };
+}
+
 async function create(): Promise<DB> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    const client = postgres(url, {
-      max: Number(process.env.DATABASE_POOL_MAX ?? 5),
-      prepare: false,
-      idle_timeout: 20,
-      connect_timeout: 10,
-      max_lifetime: 60 * 30,
-    });
-    const db = drizzlePg(client, { schema });
-    // Drizzle blanks this serializer, so a Date in a raw sql`` template (no column encoder) crashes on postgres-js but not PGlite.
-    client.options.serializers[1184] = (v: unknown) => (v instanceof Date ? v.toISOString() : v);
-    return db;
+    const pool = new Pool(buildPoolConfig(url));
+    return drizzlePg(pool, { schema });
   }
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_PGLITE_IN_PROD !== "1") {
     throw new Error("DATABASE_URL is not configured in production.");
